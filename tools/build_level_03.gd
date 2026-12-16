@@ -44,11 +44,8 @@ func _room_1() -> RoomBuilder:
 	rb.gate("Lever shelf 10 up", ["glide"])
 	rb.gate("Gate lever", ["lever"])
 	rb.gate("Exit ledge 11 up, both friends", ["hair_copter"], {"rise": 11})
-	rb.hint("Warm air lifts a glider:
-{tt}: jump + HOLD {tt.skill} in the dryer", Vector2(40, 330))
-	rb.hint("It lifts you both too!
-{tt}: grab {pomp}, then glide into the dryer
-({pomp} riding on {tt}'s head goes up faster)", Vector2(520, 330))
+	rb.hint("{tt}: jump and hold {tt.skill}\nin warm air to rise.", Vector2(40, 270), Vector2(340, 76))
+	rb.hint("Carry your friend into the warm air.\nRiding on your head rises faster.", Vector2(550, 220), Vector2(360, 76))
 	return rb
 
 
@@ -77,39 +74,58 @@ func _room_2() -> RoomBuilder:
 	rb.gate("17-wide dye pool from 9 up, both friends", ["carry"], {"gap": 17, "drop": 9})
 	rb.gate("Shower over the take-off counter", ["walk"])
 	rb.gate("Gel wall behind a shower", ["dash_gel"])
-	rb.hint("Wet tails can't glide - or carry!
-Go between sprays.
-Soaked? Step down, hair dries.", Vector2(450, 170))
-	rb.hint("A soggy pompadour
-bounces off gel.
-Dry off in the dryer,
-then cross between sprays", Vector2(900, 200))
+	rb.hint("Wet tails cannot glide or carry.\nCross between sprays.", Vector2(400, 180), Vector2(360, 76))
+	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(870, 200), Vector2(350, 76))
 	return rb
 
 
-## Room 3: both mechanics, twice. Up: carry P2 up the dryer column through a timed
-## shower that pours across it - soaked, you drop back into the warm air, which dries you
-## (the spray wins while it pours), so wait under it for a gap. Down: from the 12-up ledge,
-## carry P2 over an 18-wide dye pool (pompadour alone: 15) under a second timed shower;
-## soaked mid-flight, you both fall in. Take off the moment it stops.
+## Room 3: two complete ways across the dye basin (docs/levels/level_03.md).
+##  Direct: carry pompadour up the lift dryer through the column shower onto the 13-up
+##    take-off ledge, then ONE long carry over the basin, timed to the pool shower.
+##    Fewest steps, two timing checks; soaked over the basin, you fall in.
+##  Prepared: pompadour launches twin-tails onto the service shelf (one-way, 8 up, only
+##    a launch reaches it from the floor); she pulls the lever and the drying cart rises
+##    out of the basin's near end with its hood dryer on. She drops back down to the rim
+##    (safe), grabs pompadour, boards the cart (solid: rest, watch the shower), rides its
+##    warm air up and hovers, then glides over once the spray stops. More steps, but every
+##    stop is safe, and a soaked flier over the cart lands on it or is dried by its air.
+## Pompadour alone: can't climb either dryer, and from the 2-wide cart the landing is
+## 16 tiles away (her best measured jump-dash reaches ~14.4, 1.6 short). Twin-tails alone
+## can glide over - the exit's return dryer
+## lets her come back instead of stranding her friend.
 func _room_3() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room3", "3 - Rinse & Repeat", Color("f3e6f4"), "res://assets/art/l3/bg_l3_03_rinse.png"))
-	rb.solid(0, 19, 8, 22)        # start floor, at the foot of the dryer
+	rb.solid(0, 19, 16, 22)       # start floor, the passage under the ledge and the basin rim
 	rb.spawn(1, 2, 19)
 	rb.spawn(2, 3, 19)
 	rb.dryer("LiftDryer", 5, 3, 2, 18)
 	rb.shower("ColumnShower", 4, 1, 4, 12, 3.6, 1.2)
-	rb.solid(9, 7, 15, 22)        # upper ledge, 12 up
-	rb.dye_pool("DyePool", 16, 20, 18, 2)
-	rb.solid(16, 22, 33, 22)
+	rb.solid(8, 6, 12, 14)        # take-off ledge, 13 up, with a walk-through passage under it;
+	                              # a tile of air between it and the shelf, so a launch never clips it
+	rb.one_way(14, 15, 11)        # service shelf, 8 up: a launch from the rim lands on it
+	var lever := rb.lever("CartLever", 15, 10)
+	lever.one_shot = true
+	rb.dye_pool("DyePool", 17, 20, 18, 2)
+	rb.solid(17, 22, 34, 22)
+	# Drying cart: hidden in the dye (behind it) until the lever lifts it 3 tiles (top 1 above
+	# the rim); its hood dryer rides on it. 2 wide, so pompadour has no run-up on it.
+	# dryer rides on it and switches on with the lever.
+	var cart := rb.block("DryingCart", 17, 21, 2, 3, Vector2i(0, -3), lever, true)
+	var hood := rb.dryer("CartDryer", 0, 0, 2, 11)
+	hood.active = false
+	rb.node.remove_child(hood)
+	cart.add_child(hood)
+	hood.position = Vector2(0, -12 * TILE)
+	rb.link(lever, "toggled", hood, "set_active")
 	rb.shower("PoolShower", 23, 1, 3, 19, 3.4, 1.0, 1.0)
-	rb.solid(34, 19, 38, 22)      # landing
-	rb.exit(36, 16)
+	rb.solid(35, 19, 38, 22)      # landing
+	rb.dryer("ReturnDryer", 37, 6, 2, 18)
+	rb.exit(35, 16)
 	rb.gate("Dryer column under a timed shower, both friends", ["hair_copter"])
-	rb.gate("18-wide dye pool from 12 up under a shower, both friends", ["carry"], {"gap": 18, "drop": 12})
-	rb.hint("Carry {pomp} up the warm air.
-Soaked? You drop back in -
-wait for the spray to stop", Vector2(296, 262))
-	rb.hint("Fly the moment
-the spray stops!", Vector2(560, 300))
+	rb.gate("18-wide dye basin from 13 up under a shower, both friends", ["carry"], {"gap": 22, "drop": 13})
+	rb.gate("Service shelf 8 up", ["launch"], {"rise": 8})
+	rb.gate("Cart lever", ["lever"])
+	rb.gate("16 tiles from the cart, both friends", ["hair_copter"])
+	rb.hint("Ride the warm air up - or pull the service\nlever to raise a drying cart from the basin.", Vector2(560, 120), Vector2(420, 52))
+	rb.hint("Showers soak tails:\ncross when it stops.", Vector2(880, 250), Vector2(240, 52))
 	return rb

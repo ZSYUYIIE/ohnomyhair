@@ -45,7 +45,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if not active:
+	if not active or not monitoring:   # monitoring follows `active` one frame later
 		return
 	for body in get_overlapping_bodies():
 		if body is Player:

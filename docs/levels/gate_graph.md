@@ -52,10 +52,12 @@ flowchart LR
   G0_1 -.- V0_1(["catch_toss"])
   R1["2 - Scissor Corridor"]
   R0 --> R1
-  R1 --- G1_0{{"Two ceiling bells"}}
+  R1 --- G1_0{{"Any two of three ceiling bells"}}
   G1_0 -.- V1_0(["catch_toss"])
-  R1 --- G1_1{{"Clipper bots"}}
-  G1_1 -.- V1_1(["whip / parry / jump"])
+  R1 --- G1_1{{"Loft bell: launch while holding a caught scissor"}}
+  G1_1 -.- V1_1(["catch_toss"])
+  R1 --- G1_2{{"Clipper bots"}}
+  G1_2 -.- V1_2(["whip / parry / jump"])
 ```
 
 ## Chapter 3: Wash & Blow-Dry
@@ -87,8 +89,14 @@ flowchart LR
   R1 --> R2
   R2 --- G2_0{{"Dryer column under a timed shower, both friends"}}
   G2_0 -.- V2_0(["hair_copter"])
-  R2 --- G2_1{{"18-wide dye pool from 12 up under a shower, both friends"}}
+  R2 --- G2_1{{"18-wide dye basin from 13 up under a shower, both friends"}}
   G2_1 -.- V2_1(["carry"])
+  R2 --- G2_2{{"Service shelf 8 up"}}
+  G2_2 -.- V2_2(["launch"])
+  R2 --- G2_3{{"Cart lever"}}
+  G2_3 -.- V2_3(["lever"])
+  R2 --- G2_4{{"16 tiles from the cart, both friends"}}
+  G2_4 -.- V2_4(["hair_copter"])
 ```
 
 ## Chapter 4: The Assistant
@@ -133,7 +141,7 @@ flowchart LR
   G2_2 -.- V2_2(["walk"])
   R3["4 - The Runaway Assistant"]
   R2 --> R3
-  R3 --- G3_0{{"Daze Tony"}}
+  R3 --- G3_0{{"Daze the assistant"}}
   G3_0 -.- V3_0(["crash / parry"])
   R3 --- G3_1{{"Corner ledge 7 up, above the knob"}}
   G3_1 -.- V3_1(["launch"])

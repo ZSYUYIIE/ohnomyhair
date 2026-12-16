@@ -377,11 +377,13 @@ func own(parent: Node, child: Node) -> void:
 
 
 ## Room children were added before the room joined the level; point them at the root now.
+## Nodes inside an instanced prop keep their owner (the prop's own scene); a node the
+## builder added under one (e.g. a dryer riding a moving block) has none yet and is saved too.
 func _reown(node: Node) -> void:
 	for child in node.get_children():
-		child.owner = level_root
-		if child.scene_file_path == "":
-			_reown(child)
+		if child.owner == null:
+			child.owner = level_root
+		_reown(child)
 
 
 func _paint(tiles: TileMapLayer, grid: Array[PackedByteArray], col_offset: int) -> void:
