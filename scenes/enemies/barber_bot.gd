@@ -337,9 +337,10 @@ class BossBar extends CanvasLayer:
 
 	func _init(b: BarberBot) -> void:
 		boss = b
-		layer = 8
+		layer = 12
 
 	func _ready() -> void:
+		visible = false
 		_paper = UiTheme.card(UiTheme.CREAM, UiTheme.INK, 3, 16, 8)
 		_filled = UiTheme.card(UiTheme.PINK, UiTheme.INK, 2, 5, 0)
 		_empty = UiTheme.card(UiTheme.LILAC, UiTheme.INK, 2, 5, 0)
@@ -348,8 +349,8 @@ class BossBar extends CanvasLayer:
 		_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		_panel.offset_left = -190
 		_panel.offset_right = 190
-		_panel.offset_top = 82
-		_panel.offset_bottom = 134
+		_panel.offset_top = 10
+		_panel.offset_bottom = 62
 		_panel.draw.connect(_draw_bar)
 		add_child(_panel)
 

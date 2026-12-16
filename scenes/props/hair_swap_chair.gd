@@ -45,7 +45,7 @@ func _swap() -> void:
 	var level := owner as Level
 	if level:
 		level.flash_screen(1.0, Color("ff5fa2"))
-		level.show_banner("Haircuts swapped! Check your skills in the HUD.", 2.0)
+		level.show_banner("Haircuts swapped! F1 / H shows your skills.", 2.0)
 	swapped.emit()
 	queue_redraw()
 
@@ -59,4 +59,4 @@ func _draw() -> void:
 	var base := Vector2(size.x / 2.0, size.y)
 	draw_texture_rect(ART, Rect2(base - Vector2(DRAW_SIZE.x / 2.0, DRAW_SIZE.y), DRAW_SIZE), false, Color(0.72, 0.72, 0.78) if used else Color.WHITE)
 	if used:
-		draw_string(ThemeDB.fallback_font, base + Vector2(-22, -81), "snip!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff5fa2"))
+		draw_string(UiTheme.heading_font(), base + Vector2(-22, -81), "snip!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff5fa2"))

@@ -29,6 +29,10 @@ func _paint() -> void:
 		var x := 14.0 if p.player_id == 1 else width - 212.0
 		Crayon.picture(_view, PORTRAITS[p.hair], Rect2(x,7,94,60))
 		for i in p.max_hp: Crayon.heart(_view, Vector2(x+100+i*29,23), p.alive and i < p.hp)
+	# The active boss uses the central header slot; it never covers the room.
+	if level.room_index < level.rooms.size():
+		var boss := level.rooms[level.room_index].get_node_or_null("BarberBot")
+		if boss is BarberBot and boss.hp > 0: return
 	var count := level.rooms.size()
 	var step := minf(53.0, maxf(26.0,(width-470.0)/maxi(count,1)))
 	var start := (width-count*step)/2.0

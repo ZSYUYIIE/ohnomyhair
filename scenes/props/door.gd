@@ -60,4 +60,4 @@ func _draw_counter(ink: Color) -> void:
 		draw_circle(pip, 4.0, Color("f1c40f") if i < progress else Color("f4e9d8"))
 	var label := Rect2(Vector2(1, size.y * 0.6 + needed * 13 - 2), Vector2(size.x - 2, 13))
 	draw_rect(label, ink)
-	draw_string(ThemeDB.fallback_font, label.position + Vector2(0, 10.5), "%d/%d" % [progress, needed], HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 11, Color("f1c40f") if progress > 0 else Color("f4e9d8"))
+	draw_string(UiTheme.heading_font(), label.position + Vector2(0, 10.5), "%d/%d" % [progress, needed], HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 11, Color("f1c40f") if progress > 0 else Color("f4e9d8"))
