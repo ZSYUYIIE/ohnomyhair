@@ -1,8 +1,7 @@
 extends Control
-## Rebuilt from the recovered generated character strips, not replacement character art.
+## Rebuilt from the recovered generated story illustration, preserving both characters.
 const DESIGN := Vector2(1672, 941)
-const TWIN := preload("res://assets/art/characters/twin_tails/idle.png")
-const QUIFF := preload("res://assets/art/characters/pompadour/idle.png")
+const FRIENDS := preload("res://assets/art/opening/cutscene_10_trust_me.png")
 const ROBOT := preload("res://assets/art/crayon/barber_bot.png")
 var canvas: Control
 
@@ -28,8 +27,7 @@ func _paint() -> void:
 	Crayon.letters(canvas, "MY HAIR!", Vector2(74, 400), 147)
 	Crayon.line(canvas, Vector2(86, 428), Vector2(646, 416), Crayon.GOLD, 11.0)
 	# Large friends, medium scissors, small assistant: the agreed visual hierarchy.
-	canvas.draw_texture_rect_region(TWIN, Rect2(508, 408, 510, 480), Rect2(0, 0, 136, 128))
-	canvas.draw_texture_rect_region(QUIFF, Rect2(952, 390, 510, 480), Rect2(0, 0, 136, 128))
+	canvas.draw_texture_rect_region(FRIENDS, Rect2(600, 410, 920, 481.4), Rect2(405, 80, 430, 225))
 	Crayon.picture(canvas, ROBOT, Rect2(1410, 260, 133, 175))
 	_scissors(Vector2(1055, 156))
 	Crayon.loop(canvas, Rect2(54, 572, 455, 174), Crayon.GOLD, 11.0)

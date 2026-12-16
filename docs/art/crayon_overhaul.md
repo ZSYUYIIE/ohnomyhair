@@ -2,9 +2,9 @@
 
 The campaign uses white paper, empty space, hand lettering, pink twin tails and a blue forward quiff. Eyes are dots and the generated characters have no mouths. All interface text remains English. Yellow marks selection and primary actions.
 
-The title is now a responsive, hand-lettered composition assembled from the recovered generated character strips. The friends are the largest subjects, followed by the scissors, then the small assistant. PLAY has an irregular yellow loop. The chapter map uses four recovered generated prop cutouts, a dashed route and a single yellow selection ring. Only the selected chapter name and GO appear below the route. Locked stops explain how to unlock them.
+The title is now a responsive, hand-lettered composition assembled from the recovered generated story illustration. The friends are the largest subjects, followed by the scissors, then the small assistant. PLAY has an irregular yellow loop. The chapter map uses four recovered generated prop cutouts, a dashed route and a single yellow selection ring. Only the selected chapter name and GO appear below the route. Locked stops explain how to unlock them.
 
-The paper HUD contains portraits, hearts and room markers. The entire unchanged room is fitted below the header. Contextual hints appear individually near the players; the complete guide remains available through F1/H and pause. Pause, help, story collections, results and cutscenes share the hand-lettered paper theme.
+The paper HUD contains portraits, hearts and room markers. The entire unchanged room is fitted below the header; white side gutters hide neighboring rooms. Contextual hints appear individually near the players; the complete guide remains available through F1/H and pause. Pause, help, story collections, results and cutscenes share the hand-lettered paper theme.
 
 ## Recovered art and provenance
 

@@ -25,6 +25,11 @@ func _bind() -> void:
 func _paint() -> void:
 	var width := _view.size.x
 	_view.draw_rect(Rect2(0,0,width,HEADER_HEIGHT), Color.WHITE)
+	# The room is uniformly fitted; keep neighboring rooms out of its side gutters.
+	var room_scale := (720.0 - HEADER_HEIGHT) / 720.0
+	var gutter := maxf(0.0, (width - Room.SIZE.x * room_scale) * 0.5)
+	_view.draw_rect(Rect2(0,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
+	_view.draw_rect(Rect2(width-gutter,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
 	for p in level.players:
 		var x := 14.0 if p.player_id == 1 else width - 212.0
 		Crayon.picture(_view, PORTRAITS[p.hair], Rect2(x,7,94,60))
