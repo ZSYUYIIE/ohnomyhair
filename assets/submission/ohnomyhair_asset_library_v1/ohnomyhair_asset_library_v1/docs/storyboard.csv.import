@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://k0maxn5yj4aa"
+
+[deps]
+
+files=["res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.start.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.duration.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.image.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.framing.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.emotion.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.subtitle.translation"]
+
+source_file="res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.csv"
+dest_files=["res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.start.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.duration.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.image.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.framing.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.emotion.translation", "res://assets/submission/ohnomyhair_asset_library_v1/ohnomyhair_asset_library_v1/docs/storyboard.subtitle.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
