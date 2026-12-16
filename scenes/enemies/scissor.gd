@@ -113,6 +113,9 @@ const ART := preload("res://assets/art/enemies/enemy_scissor.png")
 
 
 func _draw() -> void:
-	# Frames: enemy (red) | parried (cyan) | golden. The node's rotation points it.
-	var frame := 2 if golden else 1 if deflected else 0
-	draw_texture_rect_region(ART, Rect2(-14, -8, 28, 16), Rect2(frame * 28, 0, 28, 16))
+	var tint := Color("ffe258") if golden else Color("60b9ff") if deflected else Color.WHITE
+	draw_set_transform(Vector2.ZERO,PI/2.0)
+	draw_texture_rect(preload("res://assets/art/crayon/scissor.png"),Rect2(-8,-14,16,28),false,tint)
+	draw_set_transform(Vector2.ZERO)
+	if golden: Crayon.loop(self,Rect2(-17,-11,34,22),Crayon.GOLD,2.0)
+	elif deflected: Crayon.line(self,Vector2(-18,10),Vector2(15,10),Color("2686ec"),2.0)

@@ -25,25 +25,25 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
 	var black := ColorRect.new()
-	black.color = Color.BLACK
+	black.color = Color.WHITE
 	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Let clicks fall through to this Control's _gui_input; only the Skip button catches its own.
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(black)
 	_image = TextureRect.new()
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_image)
 	_strip = ColorRect.new()
-	_strip.color = Color(0.13, 0.07, 0.20, 0.88)
+	_strip.color = Color(1,1,1,0.95)
 	_strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_strip.offset_top = -140
 	_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_strip)
-	_subtitle = UiTheme.label("", 28, UiTheme.CREAM)
+	_subtitle = UiTheme.label("", 28, UiTheme.INK)
 	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_subtitle.offset_left = 70
 	_subtitle.offset_right = -70
@@ -53,10 +53,10 @@ func _ready() -> void:
 	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_subtitle)
-	_counter = UiTheme.label("", 19, UiTheme.CREAM)
+	_counter = UiTheme.label("", 19, UiTheme.INK)
 	_counter.position = Vector2(30, 28)
 	_counter.add_theme_color_override("font_outline_color", UiTheme.INK)
-	_counter.add_theme_constant_override("outline_size", 5)
+	_counter.add_theme_constant_override("outline_size", 0)
 	add_child(_counter)
 	_skip = Button.new()
 	_skip.text = "Skip  (Esc)"

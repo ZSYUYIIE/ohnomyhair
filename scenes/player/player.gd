@@ -6,6 +6,7 @@ extends CharacterBody2D
 ## one-way pad on top of the head so the other can stand on it (for the launch).
 
 signal died(player: Player)
+signal appearance_changed
 
 enum Hair { TWIN_TAILS, POMPADOUR }
 
@@ -25,7 +26,10 @@ const WET_TINT := Color(0.72, 0.86, 1.0)
 const CARRY_HANG := Vector2(0, 30)
 
 @export var player_id := 1
-@export var hair := Hair.TWIN_TAILS
+@export var hair := Hair.TWIN_TAILS:
+	set(value):
+		hair = value
+		appearance_changed.emit()
 
 @export_group("Movement")
 @export var run_speed := 280.0
@@ -59,8 +63,14 @@ const CARRY_HANG := Vector2(0, 30)
 
 var ability: HairAbility
 var facing := 1.0
-var alive := true
-var hp := 3
+var alive := true:
+	set(value):
+		alive = value
+		appearance_changed.emit()
+var hp := 3:
+	set(value):
+		hp = value
+		appearance_changed.emit()
 ## Abilities lower this each tick (gliding); reset to max_fall_speed every frame.
 var fall_cap := 0.0
 ## Seconds during which input doesn't steer (knockback).

@@ -78,6 +78,6 @@ func _draw() -> void:
 	for i in streaks:
 		var x := 8.0 + i * 16.0
 		var y := size.y - fmod(_t * 220.0 + i * 57.0, size.y)
-		draw_line(Vector2(x, y), Vector2(x + sin(_t * 6.0 + i) * 3.0, y - 26.0), Color(1, 0.95, 0.85, 0.5), 3.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.85, 0.6, 0.06))
+		draw_line(Vector2(x, y), Vector2(x + sin(_t * 6.0 + i) * 3.0, y - 26.0), Color(0.93, 0.72, 0.02, 0.8), 3.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0))
 	draw_texture(ART, Vector2(size.x / 2.0 - 32.0, size.y - 64.0))

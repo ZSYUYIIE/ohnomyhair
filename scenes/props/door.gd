@@ -44,33 +44,15 @@ const ART := "res://assets/art/props/prop_door.png"
 
 
 func _draw() -> void:
-	var ink := Color("2b2140")
-	if is_open:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(ink, 0.25), false, 2.0)
-		if needed > 1:
-			_draw_counter(ink)
-		return
-	draw_style_box(PropArt.nine_slice(ART, 8.0), Rect2(Vector2.ZERO, size))
-	var window := Vector2(size.x / 2.0, minf(24.0, size.y / 4.0))
-	var r := minf(size.x / 2.0 - 5.0, 9.0)
-	draw_circle(window, r + 2.0, ink)
-	draw_circle(window, r, Color("bfe3ef"))
-	var plate := Rect2(Vector2(3, size.y * 0.45), Vector2(size.x - 6, 11))
-	draw_rect(plate.grow(1.5), ink)
-	draw_rect(plate, Color("f4e9d8"))
-	draw_string(ThemeDB.fallback_font, plate.position + Vector2(0, 9), "STAFF", HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, 7, Color("4a3426"))
-	if needed > 1:
-		_draw_counter(ink)
-		return
-	# One gold pip per bell still needed.
-	for i in maxi(locks, 1):
-		var pip := Vector2(size.x / 2.0, size.y * 0.62 + i * 12)
-		draw_circle(pip, 5.5, ink)
-		draw_circle(pip, 4.0, Color("f1c40f"))
+	var ink := Crayon.INK
+	if not is_open:
+		draw_texture_rect(preload("res://assets/art/crayon/door.png"), Rect2(Vector2.ZERO,size), false)
+	else:
+		Crayon.line(self,Vector2.ZERO,Vector2(0,size.y),Color("92bb77"),2.0)
+		Crayon.check(self,Vector2(size.x/2.0,size.y/2.0))
+	if needed > 1: _draw_counter(ink)
 
 
-## Multi-lock doors: a pip per bell needed (gold = rung, hollow = still to ring) and an
-## "n/N" count, so the state never rests on colour alone.
 func _draw_counter(ink: Color) -> void:
 	for i in needed:
 		var pip := Vector2(size.x / 2.0, size.y * 0.6 + i * 13)

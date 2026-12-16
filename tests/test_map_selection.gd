@@ -14,7 +14,7 @@ func run() -> void:
 	menu._open_chapters()
 	await frames(8)
 	# The front faces are visibly part of the stage platforms too, not empty road.
-	var points := [Vector2(300,636),Vector2(590,344),Vector2(1050,595),Vector2(1450,407)]
+	var points := [Vector2(210,540),Vector2(620,380),Vector2(1040,555),Vector2(1460,400)]
 	for i in 4:
 		menu._select_chapter((i+1)%4)
 		await click(menu._map_view.canvas.get_global_transform() * points[i])

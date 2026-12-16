@@ -52,8 +52,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# The barber chair's hydraulic pump handle: frame 0 off, frame 1 on. Its base sits
-	# on the floor at the bottom of the tile the lever is centred in.
-	draw_texture_rect_region(ART, Rect2(-24, -32, 48, 48), Rect2(48 if is_on else 0, 0, 48, 48))
-	if spring_time > 0.0 and is_on:
-		draw_rect(Rect2(-16, -30, 32.0 * _remaining / spring_time, 4), Color("f1c40f"))
+	draw_set_transform(Vector2.ZERO,0.0,Vector2(-1 if is_on else 1,1))
+	draw_texture_rect(preload("res://assets/art/crayon/lever.png"),Rect2(-24,-32,48,48),false)
+	draw_set_transform(Vector2.ZERO)
+	if is_on: Crayon.check(self,Vector2(16,-27))
+	if spring_time > 0.0 and is_on: Crayon.line(self,Vector2(-16,-30),Vector2(-16+32*_remaining/spring_time,-30),Crayon.GOLD,3.0)

@@ -1,178 +1,144 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
-<defs>
-<linearGradient id="body" x2="0" y2="1"><stop stop-color="#b69ab8"/><stop offset="1" stop-color="#8f729f"/></linearGradient>
-<linearGradient id="top" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset=".55" stop-color="#fff0ce"/><stop offset="1" stop-color="#dbb78e"/></linearGradient>
-</defs>
-<g transform="translate(0 0)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(0 0)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(32 0)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(32 0)"><rect width="32" height="32" fill="white"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(64 0)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(64 0)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(96 0)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(96 0)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(0 32)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(0 32)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(32 32)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(32 32)"><rect width="32" height="32" fill="white"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(64 32)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(64 32)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(96 32)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M1 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M4 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(96 32)"><rect width="32" height="32" fill="white"/>
+<polyline points="1.00,0.60 1.52,3.86 0.48,7.46 1.01,12.38 1.51,16.37 0.47,19.45 1.02,23.88 1.51,28.60 0.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.50,0.32 1.02,3.43 0.47,7.93 1.51,12.60 1.01,15.80 0.47,19.50 1.52,24.43 1.00,28.31 0.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="1.55,-0.25 0.51,3.53 0.95,8.47 1.54,12.26 0.50,15.42 0.96,20.00 1.54,24.58 0.50,27.73 0.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(0 64)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(0 64)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(32 64)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(32 64)"><rect width="32" height="32" fill="white"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(64 64)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(64 64)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(96 64)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M0 31H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 28H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(96 64)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,31.60 4.52,30.86 7.48,30.46 12.01,31.38 16.51,31.37 19.47,30.45 24.02,30.88 28.51,31.60 31.47,30.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,31.32 4.02,30.43 7.47,30.93 12.51,31.60 16.01,30.80 19.47,30.50 24.52,31.43 28.00,31.31 31.48,30.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,30.75 3.51,30.53 7.95,31.47 12.54,31.26 15.50,30.42 19.96,31.00 24.54,31.58 27.50,30.73 31.97,30.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(0 96)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(0 96)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(32 96)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<path d="M31 0V32" stroke="#35203e" stroke-width="2"/>
-<path d="M28 0V32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(32 96)"><rect width="32" height="32" fill="white"/>
+<polyline points="31.00,0.60 31.52,3.86 30.48,7.46 31.01,12.38 31.51,16.37 30.47,19.45 31.02,23.88 31.51,28.60 30.47,31.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.50,0.32 31.02,3.43 30.47,7.93 31.51,12.60 31.01,15.80 30.47,19.50 31.52,24.43 31.00,28.31 30.48,31.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="31.55,-0.25 30.51,3.53 30.95,8.47 31.54,12.26 30.50,15.42 30.96,20.00 31.54,24.58 30.50,27.73 30.97,31.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(64 96)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
-<rect y="1" width="32" height="9" fill="url(#top)"/>
-<path d="M0 1H32" stroke="#35203e" stroke-width="2"/>
-<path d="M0 11H32" stroke="#79536d" stroke-width="2"/>
+<g transform="translate(64 96)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
-<g transform="translate(96 96)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
+<g transform="translate(96 96)"><rect width="32" height="32" fill="white"/>
 </g>
-<g transform="translate(0 128)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
+<g transform="translate(0 128)"><rect width="32" height="32" fill="white"/>
 </g>
-<g transform="translate(32 128)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
+<g transform="translate(32 128)"><rect width="32" height="32" fill="white"/>
 </g>
-<g transform="translate(64 128)">
-<rect width="32" height="32" fill="url(#body)"/>
-<path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#e2c5c8" opacity=".66"/>
-<path d="M0 16H32M16 0V32" stroke="#fff6e7" opacity=".35" stroke-width="1"/>
+<g transform="translate(64 128)"><rect width="32" height="32" fill="white"/>
 </g>
-<g transform="translate(96 128)">
-<rect y="4" width="32" height="18" rx="2" fill="#79536d"/>
-<rect y="1" width="32" height="8" fill="url(#top)"/>
-<path d="M0 1H32M0 22H32" fill="none" stroke="#35203e" stroke-width="2"/>
+<g transform="translate(96 128)"><rect width="32" height="32" fill="white"/>
+<polyline points="0.00,1.60 4.52,0.86 7.48,0.46 12.01,1.38 16.51,1.37 19.47,0.45 24.02,0.88 28.51,1.60 31.47,0.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,1.32 4.02,0.43 7.47,0.93 12.51,1.60 16.01,0.80 19.47,0.50 24.52,1.43 28.00,1.31 31.48,0.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,0.75 3.51,0.53 7.95,1.47 12.54,1.26 15.50,0.42 19.96,1.00 24.54,1.58 27.50,0.73 31.97,0.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.00,5.60 4.52,4.86 7.48,4.46 12.01,5.38 16.51,5.37 19.47,4.45 24.02,4.88 28.51,5.60 31.47,4.84" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.50,5.32 4.02,4.43 7.47,4.93 12.51,5.60 16.01,4.80 19.47,4.50 24.52,5.43 28.00,5.31 31.48,4.43" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
+<polyline points="0.55,4.75 3.51,4.53 7.95,5.47 12.54,5.26 15.50,4.42 19.96,5.00 24.54,5.58 27.50,4.73 31.97,4.54" fill="none" stroke="#8b502c" stroke-width="0.9" opacity="0.85"/>
 </g>
 </svg>

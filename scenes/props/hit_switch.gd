@@ -27,7 +27,7 @@ const ART := preload("res://assets/art/props/prop_bell.png")
 
 
 func _draw() -> void:
-	# Frames: waiting (chrome dome) | rung (gold).
-	draw_texture_rect_region(ART, Rect2(-16, -16, 32, 36), Rect2(32 if pressed else 0, 0, 32, 36))
+	draw_texture_rect(preload("res://assets/art/crayon/bell.png"),Rect2(-16,-16,32,36),false,Color.WHITE if pressed else Color("d9d2bb"))
 	if pressed:
-		draw_string(ThemeDB.fallback_font, Vector2(-22, 36), "DING!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("b8860b"))
+		Crayon.check(self,Vector2(15,-14))
+		draw_string(UiTheme.heading_font(),Vector2(-22,36),"DING!",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Crayon.INK)

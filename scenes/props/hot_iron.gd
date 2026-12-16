@@ -52,27 +52,11 @@ func _touch(body: Node) -> void:
 
 
 func _draw() -> void:
-	var hot := is_active()
-	var frame := 2 if hot else 1 if _is_warning() else 0
-	var art_rect := Rect2(0, size.y - FRAME.y, size.x, FRAME.y)
-	if hot:
-		# Red-hot glow on the floor around it, pulsing.
-		var pulse := 0.5 + 0.5 * sin(_t * 14.0)
-		draw_rect(art_rect.grow_individual(10, 8, 10, 0), Color(1.0, 0.35, 0.15, 0.18 + 0.12 * pulse))
-	draw_texture_rect_region(ART, art_rect, Rect2(frame * FRAME.x, 0, FRAME.x, FRAME.y))
 	var top := size.y - FRAME.y
+	var hot := is_active()
+	draw_texture_rect(preload("res://assets/art/crayon/iron.png"),Rect2(0,top,size.x,FRAME.y),false,Color.WHITE if hot else Color("aca9b5"))
 	if hot:
-		# Heat shimmer rising off the plates.
-		var x := 8.0
-		while x < size.x - 4.0:
-			var sway := sin(_t * 9.0 + x) * 3.0
-			draw_line(Vector2(x, top + 6), Vector2(x + sway, top - 10), Color(1.0, 0.55, 0.2, 0.85), 2.5)
-			draw_line(Vector2(x + sway, top - 10), Vector2(x - sway, top - 26), Color(1.0, 0.75, 0.3, 0.5), 2.0)
-			x += 12.0
+		for x in range(8,int(size.x)-4,16):
+			Crayon.line(self,Vector2(x,top),Vector2(x+sin(_t*9+x)*4,top-22),Color("e66322"),2.5)
 	elif _is_warning():
-		# "!" bubble: about to heat up.
-		var c := Vector2(size.x / 2.0, top - 18)
-		draw_circle(c, 11.0, Color("2b2140"))
-		draw_circle(c, 8.5, Color("f1c40f"))
-		draw_rect(Rect2(c.x - 1.5, c.y - 5.5, 3, 7), Color("2b2140"))
-		draw_rect(Rect2(c.x - 1.5, c.y + 3, 3, 3), Color("2b2140"))
+		draw_string(UiTheme.heading_font(),Vector2(size.x/2-5,top-8),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,28,Color("d47900"))

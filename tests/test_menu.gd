@@ -177,7 +177,7 @@ func _run() -> void:
 		current_scene = probe
 		await _frames(5)
 		var hud: Hud = probe.get_children().filter(func(n): return n is Hud)[0]
-		var footer_top: float = hud._stage.get_parent().get_parent().get_global_rect().position.y
+		var header_bottom: float = Hud.HEADER_HEIGHT
 		for room in probe.rooms:
 			probe.camera.position = room.position
 			probe.camera.force_update_scroll()
@@ -185,7 +185,7 @@ func _run() -> void:
 			var screen := room.get_global_transform_with_canvas()
 			var top_left := screen * Vector2.ZERO
 			var bottom_right := screen * Vector2(1280, 720)
-			check(top_left.x >= 0 and top_left.y >= 0 and bottom_right.x <= root.get_visible_rect().size.x and bottom_right.y < footer_top, "%s / %s: entire room stays visible above HUD" % [entry.title, room.title])
+			check(top_left.x >= 0 and top_left.y >= header_bottom - 1 and bottom_right.x <= root.get_visible_rect().size.x + 1 and bottom_right.y <= root.get_visible_rect().size.y + 1, "%s / %s: entire room stays visible below the paper header" % [entry.title, room.title])
 		probe.queue_free()
 		await _frames(3)
 

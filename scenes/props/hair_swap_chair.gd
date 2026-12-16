@@ -50,7 +50,7 @@ func _swap() -> void:
 	queue_redraw()
 
 
-const ART := preload("res://assets/art/props/chair_flat.svg")
+const ART := preload("res://assets/art/crayon/chair.png")
 const DRAW_SIZE := Vector2(64, 75)
 
 

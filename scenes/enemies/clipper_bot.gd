@@ -72,7 +72,7 @@ func _draw() -> void:
 	# An electric hair clipper on the loose (tools/art/make_world_art.py), blades forward.
 	var stunned := stun > 0.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(direction, 1.0))
-	draw_texture_rect_region(ART, Rect2(-22, -31, 44, 32), Rect2(44 if stunned else 0, 0, 44, 32))
+	draw_texture_rect(preload("res://assets/art/crayon/clipper.png"), Rect2(-22,-31,44,32), false, Color("c9d4d0") if stunned else Color.WHITE)
 	draw_set_transform(Vector2.ZERO)
 	if stunned:
 		draw_circle(Vector2(0, -36), 4.0, Color.YELLOW)
