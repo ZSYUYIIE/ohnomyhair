@@ -41,7 +41,7 @@ func _run() -> void:
 	check(lever.is_on and events == [true], "first G pull turns the lever on once")
 	check(block.position.is_equal_approx(Vector2(200, -96)), "the connected platform moves out")
 	check(player.sprite.animation == &"pull", "an accepted pull plays its interaction animation")
-	check(player.sprite.scale.is_equal_approx(Vector2.ONE * PullFrames.SCALE), "pull uses the wider source frames at the original character scale")
+	check(player.sprite.scale.is_equal_approx(Vector2.ONE * PullFrames.SCALE), "pull uses the packed source frames at the original character scale")
 	await tap()
 	await ticks(8)
 	check(not lever.is_on and events == [true, false], "second G pull turns the lever back off")
@@ -96,8 +96,8 @@ func _run() -> void:
 	await ticks(8)
 	check(not spring.is_on, "timed levers still spring back automatically")
 	check(not _has_clipped_pull_frame(), "all six pull regions have clear borders around the full hair silhouette")
-	check(PullFrames.get_frames().get_frame_texture(&"pull", 1).region.end.x > 362,
-		"the extended tail beyond the old sprite-cell boundary is included")
+	check(PullFrames.get_frames().get_frame_texture(&"pull", 1).region.size == Vector2(136, 128),
+		"pull retains the shared 136x128 animation canvas")
 	arena.queue_free()
 	await ticks(3)
 	print("Results: %d passed, %d failed" % [passed, failed])

@@ -18,19 +18,23 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
           echo /tmp/godot >> "$GITHUB_PATH"
       - name: Import project
+        id: import_project
         run: |
           set -o pipefail
           Godot_v4.8-stable_linux.x86_64 --headless --path . --editor --import 2>&1 | tee import.log
           if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' import.log; then exit 1; fi
       - name: Gameplay and navigation regression
         run: |
+          failed=0
           for test in test_menu test_navigation test_opening test_ending test_postgame test_levers test_combos test_level_01 test_level_02 test_level_03 test_level_06 test_gates test_checkpoints test_boss_pairs test_story_roster; do
-            timeout 120 Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . --script res://tests/$test.gd
+            if ! timeout 120 Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . --script res://tests/$test.gd; then failed=1; fi
           done
+          exit "$failed"
       - name: Render layout and mouse checks
+        if: always() && steps.import_project.conclusion == 'success'
         run: |
-          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_ui_layout.gd
-          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_map_selection.gd
+          timeout 240 xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_ui_layout.gd
+          timeout 240 xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_map_selection.gd
       - uses: actions/upload-artifact@v4
         if: always()
         with:
