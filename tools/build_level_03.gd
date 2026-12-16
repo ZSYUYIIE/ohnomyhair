@@ -74,8 +74,9 @@ func _room_2() -> RoomBuilder:
 	rb.gate("17-wide dye pool from 9 up, both friends", ["carry"], {"gap": 17, "drop": 9})
 	rb.gate("Shower over the take-off counter", ["walk"])
 	rb.gate("Gel wall behind a shower", ["dash_gel"])
-	rb.hint("Wet tails cannot glide or carry.\nCross between sprays.", Vector2(400, 180), Vector2(360, 76))
-	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(870, 200), Vector2(350, 76))
+	# Hints sit on plain wall, clear of the painted bottle shelves (they used to cross them).
+	rb.hint("Wet tails cannot glide or carry.\nCross between sprays.", Vector2(450, 245), Vector2(330, 52))
+	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(845, 250), Vector2(300, 52))
 	return rb
 
 

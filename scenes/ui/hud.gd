@@ -59,7 +59,9 @@ func _process(_delta: float) -> void:
 		var attack := "F" if id == 1 else "L"
 		_keys[id].text = "%s %s  /  %s %s" % [skill, Player.HAIR_INFO[p.hair].skill, attack, Player.HAIR_INFO[p.hair].attack]
 		if p.is_wet():
-			_keys[id].text = "SOAKED  /  Find warm air to dry off"
+			# Say what the water blocks for THIS haircut and that it passes by itself.
+			var blocked := "can't glide or carry" if p.hair == Player.Hair.TWIN_TAILS else "dash can't break gel"
+			_keys[id].text = "SOAKED %ds  /  %s" % [ceili(p.wet_time), blocked]
 		_hearts[id].set_values(maxi(p.hp, 0) if p.alive else 0, p.max_hp)
 		_portraits[id].set_colors(p.ability.body_color, p.ability.get("HAIR_COLOR"))
 		_portraits[id].set_frames(p.ability.frames)
