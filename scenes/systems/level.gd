@@ -9,6 +9,7 @@ extends Node2D
 
 ## Emitted when restart_room() swaps this level for a fresh copy (tests follow it).
 signal replaced(fresh: Level)
+signal room_changed
 
 @export_file("*.tscn") var next_level := ""
 ## Handy while building: start the level in a later room.
@@ -46,10 +47,10 @@ var _room_t0 := 0.0
 func _ready() -> void:
 	# Fit the entire room above the HUD's reserved footer, including both text rows.
 	# Keep a uniform scale and center it horizontally; physics stays in room units.
-	var room_scale := (720.0 - Hud.FOOTER_HEIGHT) / 720.0
+	var room_scale := (720.0 - Hud.HEADER_HEIGHT) / 720.0
 	var side_margin := (1280.0 - 1280.0 * room_scale) / 2.0
 	camera.zoom = Vector2.ONE * room_scale
-	camera.offset = Vector2(-side_margin / room_scale, 0.0)
+	camera.offset = Vector2(-side_margin / room_scale, -Hud.HEADER_HEIGHT / room_scale)
 	add_child(Hud.new())
 	menu = LevelMenu.new()
 	add_child(menu)
@@ -178,6 +179,7 @@ func _load_fresh(room: int, time: float, death_count: int) -> void:
 ## reached stay frozen, so every room starts the same way when you get there (the boss
 ## doesn't charge around - or shoot - while you're still two rooms back).
 func _activate_room(index: int) -> void:
+	room_changed.emit()
 	for i in rooms.size():
 		rooms[i].process_mode = Node.PROCESS_MODE_INHERIT if i == index else Node.PROCESS_MODE_DISABLED
 

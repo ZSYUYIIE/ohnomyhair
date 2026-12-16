@@ -324,7 +324,7 @@ func _draw() -> void:
 		draw_arc(aim, 13, 0, TAU, 24, tint, 2, true)
 	var top := -SIZE.y
 	if state == State.DAZED:
-		draw_string(ThemeDB.fallback_font, Vector2(-44, top - 14), "STOMP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f1c40f"))
+		draw_string(UiTheme.heading_font(), Vector2(-44, top - 14), "STOMP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f1c40f"))
 
 
 ## Boss health bar at the top of the screen: name, phase and one red block per hair left.
@@ -348,8 +348,8 @@ class BossBar extends CanvasLayer:
 		_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		_panel.offset_left = -190
 		_panel.offset_right = 190
-		_panel.offset_top = 10
-		_panel.offset_bottom = 62
+		_panel.offset_top = 82
+		_panel.offset_bottom = 134
 		_panel.draw.connect(_draw_bar)
 		add_child(_panel)
 

@@ -3,15 +3,15 @@ extends RefCounted
 ## Shared look for menus and the HUD: cream salon cards with walnut borders,
 ## gold keyboard focus and ink button borders.
 
-const INK := Color("2b2140")
-const CREAM := Color("fff5e3")
-const WALNUT := Color("34263f")
-const MUTED := Color("786378")
+const INK := Color("40372e")
+const CREAM := Color.WHITE
+const WALNUT := Color("40372e")
+const MUTED := Color("807a70")
 const PINK := Color("f94b9c")
 const BLUE := Color("168ee1")
 const GOLD := Color("ffda47")
 const PEACH := Color("f9d9b3")
-const LILAC := Color("dcc8df")
+const LILAC := Color("f1efeb")
 const WOOD := Color("ae755b")
 
 static var _theme: Theme
@@ -22,7 +22,7 @@ static var _heading_font: FontVariation
 static func body_font() -> Font:
 	if not _body_font:
 		_body_font = FontVariation.new()
-		_body_font.base_font = preload("res://assets/fonts/Nunito.ttf")
+		_body_font.base_font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
 		_body_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
 		_body_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 750.0}
 	return _body_font
@@ -31,7 +31,7 @@ static func body_font() -> Font:
 static func heading_font() -> Font:
 	if not _heading_font:
 		_heading_font = FontVariation.new()
-		_heading_font.base_font = preload("res://assets/fonts/Fredoka.ttf")
+		_heading_font.base_font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
 		_heading_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
 		_heading_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600.0}
 	return _heading_font
@@ -49,8 +49,8 @@ static func get_theme() -> Theme:
 
 	t.set_stylebox("normal", "Button", button_skin(CREAM))
 	t.set_stylebox("hover", "Button", button_skin(Color("fffdf5"), true))
-	t.set_stylebox("pressed", "Button", button_skin(Color("ecd3b5"), false, true))
-	t.set_stylebox("disabled", "Button", card(Color("e8ded6"), Color("ae99aa"), 2, 18, 10))
+	t.set_stylebox("pressed", "Button", button_skin(Color("fff3bd"), false, true))
+	t.set_stylebox("disabled", "Button", card(Color("f4f2ed"), Color("ae99aa"), 2, 18, 10))
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
 	focus.set_border_width_all(4)
@@ -65,7 +65,7 @@ static func get_theme() -> Theme:
 	t.set_font("font", "Button", heading_font())
 	t.set_stylebox("panel", "TabContainer", card(CREAM, Color("c5b9c5"), 1, 10, 4))
 	t.set_stylebox("tab_selected", "TabBar", card(Color("f9e39b"), WALNUT, 2, 8, 10))
-	t.set_stylebox("tab_unselected", "TabBar", card(Color("eee6e1"), Color("c5b9c5"), 1, 8, 10))
+	t.set_stylebox("tab_unselected", "TabBar", card(Color.WHITE, Color("c5b9c5"), 1, 8, 10))
 	t.set_stylebox("focus", "TabBar", focus)
 	t.set_color("font_selected_color", "TabBar", INK)
 	t.set_color("font_unselected_color", "TabBar", MUTED)
@@ -75,9 +75,9 @@ static func get_theme() -> Theme:
 
 static func button_skin(fill: Color, hover := false, pressed := false) -> StyleBoxFlat:
 	var s := card(fill, INK, 3, 18, 12)
-	s.border_width_bottom = 3 if pressed else 7
+	s.border_width_bottom = 2
 	s.shadow_color = Color(0.12, 0.05, 0.20, 0.36)
-	s.shadow_size = 2 if pressed else 4
+	s.shadow_size = 0
 	s.shadow_offset = Vector2(0, 1 if pressed else (4 if hover else 6))
 	return s
 

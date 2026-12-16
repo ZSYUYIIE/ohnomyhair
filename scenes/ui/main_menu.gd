@@ -4,10 +4,11 @@ extends Control
 const Guide := preload("res://scenes/ui/controls_guide.gd")
 const Opening := preload("res://scenes/ui/opening_cutscene.gd")
 const Ending := preload("res://scenes/ui/ending_cutscene.gd")
-const COVER := preload("res://assets/art/crayon/title.png")
+const Cover := preload("res://scenes/ui/crayon_cover.gd")
+const COVER_SIZE := Vector2(1672, 941)
 ## Painted pills on the cover, in cover pixels; the cut-out sprites sit exactly on top.
-const START_RECT := Rect2(12, 561, 508, 268)
-const ABOUT_RECT := Rect2(20, 857, 175, 73)
+const START_RECT := Rect2(54, 572, 455, 174)
+const ABOUT_RECT := Rect2(70, 804, 210, 72)
 const SalonMap := preload("res://scenes/ui/salon_map.gd")
 var _play_buttons: Array[Button] = []
 var _menu_buttons: Array[Button] = []
@@ -41,23 +42,18 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
 	Sound.music("menu")
-	var art := TextureRect.new()
-	art.texture = COVER
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var art := Cover.new()
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(art)
 	var cover := Control.new()
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cover)
-	_start_button = _cover_button(preload("res://assets/art/ui/poster/title_button_start.png"), START_RECT, "Start Game", _enter_game)
+	_start_button = _cover_button(START_RECT, "Start Game", _enter_game)
 	cover.add_child(_start_button)
 	_menu_buttons.append(_start_button)
 	_chapters_button = _start_button
-	_controls_button = _cover_button(preload("res://assets/art/ui/poster/title_button_about.png"), ABOUT_RECT, "About", _toggle_controls)
+	_controls_button = _cover_button(ABOUT_RECT, "About", _toggle_controls)
 	cover.add_child(_controls_button)
 	_menu_buttons.append(_controls_button)
 	resized.connect(_place_cover_buttons)
@@ -78,18 +74,20 @@ func _ready() -> void:
 	_focus_latest()
 
 ## A painted pill from the cover, cut out so it can pop on hover and focus.
-func _cover_button(texture: Texture2D, rect: Rect2, label: String, action: Callable) -> Button:
+func _cover_button(rect: Rect2, label: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.name = label.replace(" ", "")
 	b.flat = true
 	b.set_meta("cover_rect", rect)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	var focus := UiTheme.button_skin(Color.WHITE)
-	focus.draw_center = false
-	focus.border_color = Crayon.GOLD
-	b.add_theme_stylebox_override("focus", focus)
-	b.add_theme_stylebox_override("hover", focus)
+	b.draw.connect(func():
+		if b.has_focus() or b.is_hovered():
+			Crayon.loop(b, Rect2(Vector2(5, 5), b.size - Vector2(10, 10)), Crayon.GOLD, 3.0))
+	b.focus_entered.connect(b.queue_redraw)
+	b.focus_exited.connect(b.queue_redraw)
+	b.mouse_entered.connect(b.queue_redraw)
+	b.mouse_exited.connect(b.queue_redraw)
 	b.tooltip_text = label
 	UiTheme.wire_button(b, 1.06)
 	b.pressed.connect(action)
@@ -97,7 +95,7 @@ func _cover_button(texture: Texture2D, rect: Rect2, label: String, action: Calla
 
 ## Keep the cut-outs glued to the painted pills however the cover is cropped.
 func _place_cover_buttons() -> void:
-	var image := Vector2(COVER.get_size())
+	var image := COVER_SIZE
 	var s := minf(size.x / image.x, size.y / image.y)
 	var offset := (size - image * s) / 2.0
 	for b in [_start_button, _controls_button]:

@@ -78,7 +78,7 @@ func _ready() -> void:
 	box.add_child(_close)
 	var bar := _tabs.get_tab_bar()
 	_tabs.add_theme_stylebox_override("tab_selected", UiTheme.card(Color("f9e39b"), UiTheme.WALNUT, 2, 8, 10))
-	_tabs.add_theme_stylebox_override("tab_unselected", UiTheme.card(Color("eee6e1"), Color("c5b9c5"), 1, 8, 10))
+	_tabs.add_theme_stylebox_override("tab_unselected", UiTheme.card(Color.WHITE, Color("c5b9c5"), 1, 8, 10))
 	_tabs.add_theme_color_override("font_selected_color", UiTheme.INK)
 	_tabs.add_theme_color_override("font_unselected_color", UiTheme.MUTED)
 	_tabs.add_theme_stylebox_override("tab_focus", theme.get_stylebox("focus", "Button"))
@@ -135,7 +135,7 @@ func _page(title: String) -> VBoxContainer:
 func _player_keys(id: int) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UiTheme.card(Color("fce3ed") if id == 1 else Color("e2effa"), UiTheme.WALNUT, 2, 10, 14))
+	panel.add_theme_stylebox_override("panel", UiTheme.card(Color.WHITE, UiTheme.WALNUT, 2, 10, 14))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
