@@ -136,7 +136,7 @@ func _paint() -> void:
 		if i == selected:
 			var f := minf(330.0/destination.size.x,240.0/destination.size.y)
 			var fit: Vector2 = destination.size*f
-			destination = Rect2(Vector2(clampf(rect.get_center().x,210,1462)-fit.x*0.5,370),fit)
+			destination = Rect2(Vector2(clampf(rect.get_center().x,235,1437)-fit.x*0.5,370),fit)
 		if i == 3 and Progress.is_unlocked(i):
 			canvas.draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),destination,Rect2(1480,507,153,190))
 		else:
@@ -145,13 +145,13 @@ func _paint() -> void:
 		if Progress.is_cleared(i): Crayon.check(canvas,rect.position+Vector2(146,22))
 		elif not Progress.is_unlocked(i) and i != 3:
 			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
-	var center: float = clampf(HIT_RECTS[selected].get_center().x,210,1462)
+	var center: float = clampf(HIT_RECTS[selected].get_center().x,235,1437)
 	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,5.0)
 	canvas.draw_texture_rect_region(SHEET,Rect2(center-150,622,300,120),Rect2(880,622,300,120))
 
 func refresh(index: int, names: Array[String]) -> void:
 	selected = index
-	footer.position.x = clampf(HIT_RECTS[index].get_center().x,210,1462)-195
+	footer.position.x = clampf(HIT_RECTS[index].get_center().x,235,1437)-195
 	stage_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for i in buttons.size():
 		var unlocked := Progress.is_unlocked(i)

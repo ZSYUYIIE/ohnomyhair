@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 		_image.modulate.a = minf(_image.modulate.a, (shots[_shot_index].seconds - _shot_elapsed) / fade_out)
 
 func _show_shot() -> void:
-var source: Texture2D = shots[_shot_index].texture
+	var source: Texture2D = shots[_shot_index].texture
 	if not _ink_cache.has(source):
 		var pixels := source.get_image()
 		var lo := Vector2(pixels.get_width(), pixels.get_height())
