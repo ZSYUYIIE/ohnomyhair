@@ -6,8 +6,9 @@ signal back_requested
 signal opening_requested
 signal rooms_requested
 const DESIGN := Vector2(1672, 941)
-const HIT_RECTS := [Rect2(101,318,386,317), Rect2(500,160,330,300), Rect2(900,330,370,310), Rect2(1300,170,300,320)]
-const ART := [preload("res://assets/art/crayon/chair.png"), preload("res://assets/art/crayon/dispenser.png"), preload("res://assets/art/crayon/dryer.png"), preload("res://assets/art/crayon/barber_bot.png")]
+const HIT_RECTS := [Rect2(55,350,300,355), Rect2(465,210,310,350), Rect2(840,295,430,445), Rect2(1370,235,250,370)]
+const SHEET := preload("res://assets/art/reference/map.webp")
+const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(870,385,350,232), Rect2(1380,310,230,285)]
 var canvas: Control
 var buttons: Array[Button] = []
 var hit_areas: Array[Button] = []
@@ -56,20 +57,24 @@ func _ready() -> void:
 		button.focus_entered.connect(button.queue_redraw)
 		button.focus_exited.connect(button.queue_redraw)
 		buttons.append(button)
-	back = _button("Back", Rect2(1442,35,170,70), 38)
+	back = _button("", Rect2(20,20,140,90), 38)
+	back.tooltip_text = "Back"
+	_empty(back)
 	back.pressed.connect(func(): back_requested.emit())
-	opening_button = _button("Story", Rect2(1250,35,170,70), 38)
+	opening_button = _button("Story", Rect2(1450,35,150,65), 38)
+	_empty(opening_button)
 	opening_button.pressed.connect(func(): opening_requested.emit())
-	rooms_button = _button("Rooms", Rect2(1058,35,170,70), 38)
+	rooms_button = _button("Rooms", Rect2(1280,35,150,65), 38)
+	_empty(rooms_button)
 	rooms_button.visible = Progress.campaign_completed()
 	rooms_button.pressed.connect(func(): rooms_requested.emit())
 	footer = VBoxContainer.new()
 	footer.name = "MapFooter"
-	footer.position = Vector2(360,735)
-	footer.size = Vector2(952,174)
+	footer.position = Vector2(0,748)
+	footer.size = Vector2(390,174)
 	footer.add_theme_constant_override("separation",12)
 	canvas.add_child(footer)
-	stage_name = UiTheme.heading("",48)
+	stage_name = UiTheme.heading("",36)
 	stage_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_child(stage_name)
 	stage_detail = UiTheme.label("",24)
@@ -77,11 +82,15 @@ func _ready() -> void:
 	footer.add_child(stage_detail)
 	play_button = Button.new()
 	play_button.text = "GO"
-	play_button.custom_minimum_size = Vector2(200,78)
+	play_button.custom_minimum_size = Vector2(132,78)
 	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	play_button.add_theme_font_size_override("font_size",46)
 	_empty(play_button)
-	play_button.draw.connect(func(): Crayon.loop(play_button,Rect2(Vector2(7,7),play_button.size-Vector2(14,14)),Crayon.GOLD,5.0))
+	play_button.draw.connect(func():
+		var w := play_button.size.x
+		Crayon.line(play_button,Vector2(w*0.5,3),Vector2(w-5,74),Crayon.GOLD,6.0)
+		Crayon.line(play_button,Vector2(w-5,74),Vector2(5,74),Crayon.GOLD,6.0)
+		Crayon.line(play_button,Vector2(5,74),Vector2(w*0.5,3),Crayon.GOLD,6.0))
 	play_button.resized.connect(play_button.queue_redraw)
 	play_button.pressed.connect(func(): play_requested.emit())
 	UiTheme.wire_button(play_button)
@@ -90,7 +99,7 @@ func _ready() -> void:
 	shortcuts.hide()
 	footer.add_child(shortcuts)
 	toast = UiTheme.label("",28)
-	toast.position = Vector2(330,660)
+	toast.position = Vector2(330,130)
 	toast.size = Vector2(1012,48)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -111,29 +120,39 @@ func _fit() -> void:
 	canvas.position = (size - DESIGN * factor) * 0.5
 
 func _paint() -> void:
-	Crayon.letters(canvas,"LET'S GO!",Vector2(72,125),66)
+	# Reuse the approved pencil marks as individual atlas regions. Selection and
+	# progression remain live: no baked checkmarks, chapter numbers or selected stop.
+	canvas.draw_texture_rect_region(SHEET,Rect2(450,0,800,130),Rect2(450,0,800,130))
+	canvas.draw_texture_rect_region(SHEET,Rect2(20,20,140,90),Rect2(20,20,140,90))
 	for i in 3:
 		var a: Vector2 = HIT_RECTS[i].get_center()
 		var b: Vector2 = HIT_RECTS[i+1].get_center()
 		for segment in range(5,16,2):
-			var t := float(segment) / 20.0
-			Crayon.line(canvas,a.lerp(b,t),a.lerp(b,t+0.045),Color("c9c6be"),2.4)
+			var t := float(segment)/20.0
+			Crayon.line(canvas,a.lerp(b,t),a.lerp(b,t+0.045),Color("aaa193"),5.0)
 	for i in 4:
 		var rect: Rect2 = HIT_RECTS[i]
-		var tint := Color.WHITE if Progress.is_unlocked(i) else Color(1,1,1,0.35)
-		Crayon.picture(canvas,ART[i],rect.grow(-40),tint)
-		if i == selected: Crayon.loop(canvas,rect.grow(-8),Crayon.GOLD,6.0)
-		canvas.draw_string(UiTheme.heading_font(),rect.position+Vector2(20,35),str(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,38,Crayon.INK)
-		if Progress.is_cleared(i): Crayon.check(canvas,rect.end-Vector2(45,30))
-		elif not Progress.is_unlocked(i):
-			var at := rect.end-Vector2(58,54)
-			Crayon.loop(canvas,Rect2(at-Vector2(0,15),Vector2(22,24)),Crayon.INK,2.0)
-			canvas.draw_rect(Rect2(at,Vector2(23,24)),Color.WHITE)
-			for edge in [Vector4(0,0,23,0),Vector4(23,0,23,24),Vector4(23,24,0,24),Vector4(0,24,0,0)]:
-				Crayon.line(canvas,at+Vector2(edge.x,edge.y),at+Vector2(edge.z,edge.w),Crayon.INK,2.0)
+		var destination: Rect2 = ICONS[i]
+		if i == selected:
+			var f := minf(330.0/destination.size.x,240.0/destination.size.y)
+			var fit: Vector2 = destination.size*f
+			destination = Rect2(Vector2(clampf(rect.get_center().x,210,1462)-fit.x*0.5,370),fit)
+		if i == 3 and Progress.is_unlocked(i):
+			canvas.draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),destination,Rect2(1480,507,153,190))
+		else:
+			canvas.draw_texture_rect_region(SHEET,destination,ICONS[i])
+		Crayon.letters(canvas,str(i+1),rect.position+Vector2(75,48),76,Color("854719"))
+		if Progress.is_cleared(i): Crayon.check(canvas,rect.position+Vector2(146,22))
+		elif not Progress.is_unlocked(i) and i != 3:
+			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
+	var center: float = clampf(HIT_RECTS[selected].get_center().x,210,1462)
+	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,5.0)
+	canvas.draw_texture_rect_region(SHEET,Rect2(center-150,622,300,120),Rect2(880,622,300,120))
 
 func refresh(index: int, names: Array[String]) -> void:
 	selected = index
+	footer.position.x = clampf(HIT_RECTS[index].get_center().x,210,1462)-195
+	stage_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for i in buttons.size():
 		var unlocked := Progress.is_unlocked(i)
 		buttons[i].disabled = not unlocked

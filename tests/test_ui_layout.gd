@@ -19,6 +19,11 @@ func _run() -> void:
 		check(root.gui_get_focus_owner() == menu._start_button,tag+": title has initial focus")
 		check(screen.encloses(menu._start_button.get_global_rect()),tag+": PLAY stays visible")
 		await shot(tag+"-title")
+		menu._toggle_controls()
+		await settle()
+		await shot(tag+"-about")
+		menu._controls.dismiss()
+		await settle()
 		menu._open_chapters()
 		await settle()
 		for chapter in 4:
@@ -45,6 +50,10 @@ func _run() -> void:
 			for player in level.players: player.set_frozen(true)
 			await settle()
 			for room in level.rooms:
+				level.room_index = level.rooms.find(room)
+				for player in level.players:
+					player.global_position = room.spawn_point(player.player_id)
+				level.room_changed.emit()
 				level.camera.position = room.position
 				level.camera.force_update_scroll()
 				await settle()
@@ -52,9 +61,23 @@ func _run() -> void:
 				var top := transform * Vector2.ZERO
 				var bottom := transform * Room.SIZE
 				check(top.y >= Hud.HEADER_HEIGHT-1 and bottom.y <= screen.size.y+1,tag+": room fits below header without bottom strip")
+				await shot(tag+"-"+entry.id+"-room-"+str(level.room_index))
 			await shot(tag+"-"+entry.id+"-hud")
 			level.queue_free()
 			await settle()
+	DisplayServer.window_set_size(Vector2i(1280,720))
+	var story := Control.new()
+	story.set_script(load("res://scenes/ui/storyboard_cutscene.gd"))
+	story.shots = load("res://scenes/ui/opening_cutscene.gd").SHOTS
+	root.add_child(story)
+	await settle()
+	story.set_process(false)
+	story._image.modulate.a = 1.0
+	check(story._subtitle.position.y-story._image.get_rect().end.y <= 20,"CG caption follows the actual illustration")
+	check(story.get("_counter") == null,"CG has no page counter")
+	await shot("1280x720-opening")
+	story.queue_free()
+	await settle()
 	Progress.reset()
 	var locked: MainMenu = load(Progress.MAIN_MENU).instantiate()
 	root.add_child(locked)

@@ -22,7 +22,7 @@ static var _heading_font: FontVariation
 static func body_font() -> Font:
 	if not _body_font:
 		_body_font = FontVariation.new()
-		_body_font.base_font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
+		_body_font.base_font = preload("res://assets/fonts/CabinSketch-Bold.ttf")
 		_body_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
 		_body_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 750.0}
 	return _body_font
@@ -31,7 +31,7 @@ static func body_font() -> Font:
 static func heading_font() -> Font:
 	if not _heading_font:
 		_heading_font = FontVariation.new()
-		_heading_font.base_font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
+		_heading_font.base_font = preload("res://assets/fonts/CabinSketch-Bold.ttf")
 		_heading_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
 		_heading_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600.0}
 	return _heading_font
@@ -128,6 +128,7 @@ static func card(bg: Color, border: Color, border_width := 3, radius := 12, pad 
 static func label(text: String, size := 20, color := INK) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.add_theme_font_override("font", body_font())
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l

@@ -7,8 +7,8 @@ const Ending := preload("res://scenes/ui/ending_cutscene.gd")
 const Cover := preload("res://scenes/ui/crayon_cover.gd")
 const COVER_SIZE := Vector2(1672, 941)
 ## Painted pills on the cover, in cover pixels; the cut-out sprites sit exactly on top.
-const START_RECT := Rect2(54, 572, 455, 174)
-const ABOUT_RECT := Rect2(70, 804, 210, 72)
+const START_RECT := Rect2(45, 590, 490, 225)
+const ABOUT_RECT := Rect2(25, 850, 190, 77)
 const SalonMap := preload("res://scenes/ui/salon_map.gd")
 var _play_buttons: Array[Button] = []
 var _menu_buttons: Array[Button] = []
@@ -107,11 +107,11 @@ func _quit_button() -> Button:
 	var b := _button("", _ask_quit)
 	b.name = "Quit"
 	b.tooltip_text = "Quit"
-	b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	b.offset_left = -82
 	b.offset_right = -28
-	b.offset_top = -82
-	b.offset_bottom = -28
+	b.offset_top = 24
+	b.offset_bottom = 78
 	var skins := {"normal": UiTheme.button_skin(UiTheme.CREAM), "hover": UiTheme.button_skin(Color("fff0af"), true), "pressed": UiTheme.button_skin(Color("edc95d"), false, true)}
 	for state in skins:
 		skins[state].set_corner_radius_all(27)

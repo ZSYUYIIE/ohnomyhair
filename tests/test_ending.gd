@@ -35,7 +35,7 @@ func _run() -> void:
 		var authored: Dictionary = timeline.shots[i]
 		check(shot.texture.resource_path.ends_with(authored.image.get_file()) and shot.seconds == authored.duration_seconds and shot.subtitle == authored.subtitle,
 			"panel %02d matches the supplied image, duration and subtitle" % [i + 1])
-		check(ending._shot_index == i and ending._subtitle.text == shot.subtitle and ending._counter.text == "%02d / 07" % [i + 1],
+		check(ending._shot_index == i and ending._subtitle.text == shot.subtitle,
 			"panel %02d displays at its timeline boundary" % [i + 1])
 		check(shot.texture.get_size() == Vector2(1280, 720) and ending._strip.visible == not shot.subtitle.is_empty(),
 			"panel %02d keeps native framing and the correct subtitle strip" % [i + 1])

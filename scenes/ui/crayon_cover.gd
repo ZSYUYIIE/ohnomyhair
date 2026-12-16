@@ -22,21 +22,5 @@ func _fit() -> void:
 	canvas.queue_redraw()
 
 func _paint() -> void:
-	canvas.draw_rect(Rect2(Vector2.ZERO, DESIGN), Color.WHITE)
-	Crayon.letters(canvas, "OH NO!", Vector2(78, 238), 154)
-	Crayon.letters(canvas, "MY HAIR!", Vector2(74, 400), 147)
-	Crayon.line(canvas, Vector2(86, 428), Vector2(646, 416), Crayon.GOLD, 11.0)
-	# Large friends, medium scissors, small assistant: the agreed visual hierarchy.
-	canvas.draw_texture_rect_region(FRIENDS, Rect2(600, 410, 920, 481.4), Rect2(405, 80, 430, 225))
-	Crayon.picture(canvas, ROBOT, Rect2(1410, 260, 133, 175))
-	_scissors(Vector2(1055, 156))
-	Crayon.loop(canvas, Rect2(54, 572, 455, 174), Crayon.GOLD, 11.0)
-	Crayon.letters(canvas, "PLAY", Vector2(146, 701), 112)
-	Crayon.letters(canvas, "about", Vector2(85, 857), 47)
-
-func _scissors(at: Vector2) -> void:
-	Crayon.line(canvas, at + Vector2(43, 72), at + Vector2(-42, -31), Color("8e999b"), 10.0)
-	Crayon.line(canvas, at + Vector2(15, 79), at + Vector2(109, -25), Color("8e999b"), 9.0)
-	Crayon.loop(canvas, Rect2(at + Vector2(-16, 62), Vector2(57, 64)), Crayon.GOLD, 8.0)
-	Crayon.loop(canvas, Rect2(at + Vector2(40, 57), Vector2(59, 64)), Crayon.GOLD, 8.0)
-	canvas.draw_circle(at + Vector2(33, 45), 5, Crayon.INK)
+	# The approved painting is the actual menu, with separate accessible hit areas.
+	canvas.draw_texture_rect(preload("res://assets/art/reference/title.webp"), Rect2(Vector2.ZERO, DESIGN), false)

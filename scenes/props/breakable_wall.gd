@@ -68,6 +68,8 @@ func _player_inside() -> bool:
 
 
 func _draw() -> void:
-	draw_texture_rect(preload("res://assets/art/crayon/gel.png"),Rect2(Vector2.ZERO,size),false)
+	Crayon.hatch(self,Rect2(Vector2.ZERO,size),Color("e937ae"))
+	Crayon.line(self,Vector2.ZERO,Vector2(0,size.y),Color("9c1775"),3.0)
+	Crayon.line(self,Vector2(size.x,0),size,Color("9c1775"),3.0)
 	if regrow_time > 0.0:
 		for x in range(8,int(size.x),16): Crayon.line(self,Vector2(x,size.y-4),Vector2(x+2,size.y+4),Color("d426a0"),2.0)

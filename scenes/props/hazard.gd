@@ -46,7 +46,7 @@ func is_active() -> bool:
 
 
 func _draw() -> void:
-	draw_texture_rect(preload("res://assets/art/crayon/dye.png"),Rect2(Vector2.ZERO,size),false)
+	Crayon.hatch(self,Rect2(Vector2.ZERO,size),Color("a02ac8"))
 	# Explicit danger surface matches the original rectangular hazard.
 	for x in range(0,int(size.x),18):
 		Crayon.line(self,Vector2(x,3),Vector2(minf(x+9,size.x),0),Color("9222c7"),3.0)

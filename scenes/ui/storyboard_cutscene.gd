@@ -17,7 +17,7 @@ var _next_advance_at := INPUT_GRACE
 var _finished := false
 var _image: TextureRect
 var _subtitle: Label
-var _counter: Label
+var _ink_cache := {}
 var _strip: ColorRect
 var _skip: Button
 
@@ -53,13 +53,12 @@ func _ready() -> void:
 	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_subtitle)
-	_counter = UiTheme.label("", 19, UiTheme.INK)
-	_counter.position = Vector2(30, 28)
-	_counter.add_theme_color_override("font_outline_color", UiTheme.INK)
-	_counter.add_theme_constant_override("outline_size", 0)
-	add_child(_counter)
 	_skip = Button.new()
-	_skip.text = "Skip  (Esc)"
+	_skip.text = "skip  →"
+	_skip.tooltip_text = "Skip story (Esc)"
+	_skip.add_theme_font_size_override("font_size", 30)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		_skip.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_skip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_skip.offset_left = -255
 	_skip.offset_right = -26
@@ -69,6 +68,7 @@ func _ready() -> void:
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.pressed.connect(_try_skip)
 	add_child(_skip)
+	resized.connect(_layout_panel)
 	_show_shot()
 
 func _process(delta: float) -> void:
@@ -90,11 +90,26 @@ func _process(delta: float) -> void:
 		_image.modulate.a = minf(_image.modulate.a, (shots[_shot_index].seconds - _shot_elapsed) / fade_out)
 
 func _show_shot() -> void:
-	_image.texture = shots[_shot_index].texture
+var source: Texture2D = shots[_shot_index].texture
+	if not _ink_cache.has(source):
+		var pixels := source.get_image()
+		var lo := Vector2(pixels.get_width(), pixels.get_height())
+		var hi := Vector2.ZERO
+		for y in range(0, pixels.get_height(), 3):
+			for x in range(0, pixels.get_width(), 3):
+				var color := pixels.get_pixel(x,y)
+				if color.a > 0.1 and minf(color.r,minf(color.g,color.b)) < 0.72:
+					lo = lo.min(Vector2(x,y))
+					hi = hi.max(Vector2(x,y))
+		var atlas := AtlasTexture.new()
+		atlas.atlas = source
+		atlas.region = Rect2(lo-Vector2(12,12),hi-lo+Vector2(24,24)).intersection(Rect2(Vector2.ZERO,source.get_size())) if hi.x > lo.x else Rect2(Vector2.ZERO,source.get_size())
+		_ink_cache[source] = atlas
+	_image.texture = _ink_cache[source]
 	_image.modulate.a = minf(1.0, _shot_elapsed / FADE_IN)
 	_subtitle.text = shots[_shot_index].subtitle
 	_strip.visible = not _subtitle.text.is_empty()
-	_counter.text = "%02d / %02d" % [_shot_index + 1, shots.size()]
+	_layout_panel()
 
 ## Keyboard and controller. Mouse clicks arrive through _gui_input so the Skip button keeps its own.
 func _input(event: InputEvent) -> void:
@@ -139,3 +154,19 @@ func _finish() -> void:
 	if _finished: return
 	_finished = true
 	finished.emit()
+
+func _layout_panel() -> void:
+	if not is_instance_valid(_image) or not _image.texture: return
+	var art := _image.texture.get_size()
+	var available := Vector2(size.x*0.78, size.y*0.64)
+	var fitted := art * minf(available.x/art.x,available.y/art.y)
+	var top := maxf(82.0,(size.y-fitted.y-100.0)*0.5)
+	_image.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_image.position = Vector2((size.x-fitted.x)*0.5,top)
+	_image.size = fitted
+	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_subtitle.position = Vector2(size.x*0.08,top+fitted.y+14.0)
+	_subtitle.size = Vector2(size.x*0.84,80)
+	_strip.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_strip.position = _subtitle.position
+	_strip.size = _subtitle.size

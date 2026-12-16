@@ -7,28 +7,28 @@ const PINK := Color("ee62aa")
 const BLUE := Color("347de6")
 
 static func line(c: CanvasItem, a: Vector2, b: Vector2, color := INK, width := 2.0) -> void:
-	var steps := maxi(2, int(a.distance_to(b) / 9.0))
-	var normal := (b - a).normalized().orthogonal()
-	var points := PackedVector2Array()
-	for i in steps + 1:
-		var t := float(i) / steps
-		points.append(a.lerp(b, t) + normal * sin(i * 2.13 + a.x * 0.03) * sin(t * PI) * width * 0.32)
-	c.draw_polyline(points, color, width, true)
-	c.draw_polyline(points, Color(color, color.a * 0.22), width + 1.4, true)
+	var normal := (b-a).normalized().orthogonal()
+	var steps := maxi(2,int(a.distance_to(b)/3.0))
+	for strand in 6:
+		var points := PackedVector2Array()
+		for i in steps+1:
+			var t := float(i)/steps
+			var jitter := sin(i*2.13+strand*5.7+a.x)*0.42+cos(i*0.73+strand)*0.28
+			points.append(a.lerp(b,t)+normal*(jitter+float(strand)/6.0-0.5)*width)
+		c.draw_polyline(points,Color(color,color.a*0.64),maxf(0.65,width*0.22),true)
 
 static func loop(c: CanvasItem, rect: Rect2, color := GOLD, width := 3.0) -> void:
-	var points := PackedVector2Array()
-	for i in 65:
-		var t := float(i) / 64.0 * TAU
-		var wobble := 1.0 + sin(t * 5.0 + 0.7) * 0.028 + cos(t * 9.0) * 0.016
-		points.append(rect.get_center() + Vector2(cos(t), sin(t)) * rect.size * 0.5 * wobble)
-	c.draw_polyline(points, color, width, true)
-	for i in points.size(): points[i] += Vector2(sin(i * 0.8) * 1.2, cos(i * 1.3) * 1.5)
-	c.draw_polyline(points, Color(color, 0.42), width * 0.6, true)
+	for strand in 5:
+		var points := PackedVector2Array()
+		for i in 181:
+			var t := float(i)/180.0*TAU
+			var wobble := 1.0+sin(t*5.0+0.7)*0.025+sin(i*2.3+strand)*0.007
+			points.append(rect.get_center()+Vector2(cos(t),sin(t))*rect.size*0.5*wobble+Vector2(sin(i+strand),cos(i*1.7+strand))*width*0.5)
+		c.draw_polyline(points,Color(color,0.65),maxf(0.7,width*0.28),true)
 
 static func check(c: CanvasItem, at: Vector2) -> void:
-	line(c, at, at + Vector2(6, 7), Color("70a757"), 3.0)
-	line(c, at + Vector2(6, 7), at + Vector2(19, -9), Color("70a757"), 3.0)
+	line(c, at, at + Vector2(12, 14), Color("60bf46"), 5.0)
+	line(c, at + Vector2(12, 14), at + Vector2(38, -18), Color("60bf46"), 5.0)
 
 static func heart(c: CanvasItem, at: Vector2, filled: bool) -> void:
 	var points := PackedVector2Array()
@@ -53,3 +53,10 @@ static func letters(c: CanvasItem, text: String, at: Vector2, font_size: int, co
 		c.draw_string(font, Vector2.ZERO, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 		x += font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	c.draw_set_transform(Vector2.ZERO)
+
+## Diagonal wax hatching, clipped mathematically to a gameplay rectangle.
+static func hatch(c: CanvasItem, rect: Rect2, color: Color) -> void:
+	for offset in range(-int(rect.size.y),int(rect.size.x),5):
+		var a := Vector2(maxf(0,offset),rect.size.y-minf(rect.size.y,maxf(0,-offset)))
+		var b := Vector2(minf(rect.size.x,offset+rect.size.y),maxf(0,offset+rect.size.y-rect.size.x))
+		line(c,rect.position+a,rect.position+b,color,2.6)

@@ -105,6 +105,8 @@ func _ready() -> void:
 	add_to_group("players")
 	add_collision_exception_with(head_pad)
 	label.text = "P%d" % player_id
+	label.add_theme_font_override("font",UiTheme.body_font())
+	label.add_theme_constant_override("outline_size",2)
 	hp = max_hp
 	set_hair(hair)
 	visual.add_child(WetDrips.new(self))
