@@ -13,7 +13,7 @@ static func line(c: CanvasItem, a: Vector2, b: Vector2, color := INK, width := 2
 		var points := PackedVector2Array()
 		for i in steps+1:
 			var t := float(i)/steps
-			var jitter := sin(i*2.13+strand*5.7+a.x)*0.42+cos(i*0.73+strand)*0.28
+			var jitter := (fposmod(sin(i*127.1+strand*311.7+a.x*0.1+a.y)*43758.5453,1.0)-0.5)*0.85
 			points.append(a.lerp(b,t)+normal*(jitter+float(strand)/6.0-0.5)*width)
 		c.draw_polyline(points,Color(color,color.a*0.64),maxf(0.65,width*0.22),true)
 

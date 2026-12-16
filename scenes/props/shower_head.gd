@@ -51,16 +51,16 @@ func _draw() -> void:
 	var water := Color("4aa3df")
 	var top := 34.0
 	if is_active():
-		draw_rect(Rect2(cx - 24, top, 48, size.y - top), Color(water, 0.16))
+		pass # White paper remains visible between individual crayon water drops.
 		var lanes := 6
 		for i in lanes:
 			var x := cx - 22.0 + i * 44.0 / (lanes - 1)
 			var y := fmod(_t * 520.0 + i * 37.0, 60.0)
 			while y < size.y - top:
-				draw_line(Vector2(x, top + y), Vector2(x, top + y + 18), Color(water, 0.75), 2.0)
+				Crayon.line(self,Vector2(x,top+y),Vector2(x,top+y+18),Color(water,0.75),2.5)
 				y += 60.0
 	elif _is_warning():
 		for i in 3:
 			var y := fmod(_t * 200.0 + i * 20.0, 60.0)
 			draw_circle(Vector2(cx - 12.0 + i * 12.0, top + y), 3.0, water)
-	draw_texture(ART, Vector2(cx - 32.0, 0.0))
+	draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),Rect2(cx-42,-18,84,59),Rect2(1120,345,115,80))

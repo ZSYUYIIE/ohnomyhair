@@ -4,9 +4,10 @@ import math
 ROOT=Path(__file__).resolve().parents[2]
 def atlas():
  parts=['<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">']
+ parts.append('<defs><clipPath id="cell"><rect width="32" height="32"/></clipPath></defs>')
  for index in range(20):
   x=index%4*32;y=index//4*32
-  parts.append(f'<g transform="translate({x} {y})"><rect width="32" height="32" fill="white"/>')
+  parts.append(f'<g transform="translate({x} {y})" clip-path="url(#cell)"><rect width="32" height="32" fill="white"/>')
   mask=index if index<16 else 15
   edges=[]
   if index==19:edges=[(0,1,32,1),(0,5,32,5)]

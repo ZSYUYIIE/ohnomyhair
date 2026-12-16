@@ -44,7 +44,7 @@ func _physics_process(_delta: float) -> void:
 
 func _draw() -> void:
 	var door := door_rect()
-	draw_texture_rect(preload("res://assets/art/crayon/door.png"),door,false)
+	draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),door,Rect2(1480,507,153,190))
 	for i in 2:
 		var at := Vector2(door.get_center().x-16+i*24,door.position.y-18)
 		if i < _inside: Crayon.check(self,at)
@@ -52,7 +52,7 @@ func _draw() -> void:
 
 
 func door_rect() -> Rect2:
-	var ratio := float(ART.get_width()) / ART.get_height()
+	var ratio := 153.0 / 190.0
 	var h := minf(size.y, size.x / ratio)
 	var w := h * ratio
 	return Rect2(Vector2((size.x - w) / 2.0, size.y - h), Vector2(w, h))

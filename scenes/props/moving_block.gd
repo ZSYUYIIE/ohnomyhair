@@ -43,10 +43,8 @@ func _on_trigger_toggled(on: bool) -> void:
 
 
 func _draw() -> void:
-	var art := preload("res://assets/art/crayon/lift.png")
-	# Preserve trolley proportions; collision height must never squash the drawing.
-	var width := minf(size.x, 150.0)
-	var height := width * art.get_height() / float(art.get_width())
-	draw_texture_rect(art, Rect2((size.x-width)*0.5, 0, width, height), false)
+	var width := minf(size.x,150.0)
+	var height := width * 103.0 / 164.0
+	draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),Rect2((size.x-width)*0.5,0,width,height),Rect2(797,685,164,103))
 	# The top is the actual standing surface, regardless of trolley illustration bounds.
 	Crayon.line(self,Vector2.ZERO,Vector2(size.x,0),Crayon.INK,3.0)

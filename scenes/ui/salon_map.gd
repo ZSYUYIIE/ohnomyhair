@@ -9,6 +9,7 @@ const DESIGN := Vector2(1672, 941)
 const HIT_RECTS := [Rect2(55,350,300,355), Rect2(465,210,310,350), Rect2(840,295,430,445), Rect2(1370,235,250,370)]
 const SHEET := preload("res://assets/art/reference/map.webp")
 const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(870,385,350,232), Rect2(1380,310,230,285)]
+var friends: Node2D
 var canvas: Control
 var buttons: Array[Button] = []
 var hit_areas: Array[Button] = []
@@ -38,6 +39,13 @@ func _ready() -> void:
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	canvas.draw.connect(_paint)
+	friends = Node2D.new()
+	friends.set_script(preload("res://scenes/ui/reference_cutout.gd"))
+	friends.texture = SHEET
+	friends.source = Rect2(880,622,300,120)
+	friends.destination = Rect2(-150,622,300,120)
+	friends.reject_yellow = true
+	canvas.add_child(friends)
 	for i in 4:
 		var area := _button("", HIT_RECTS[i], 32)
 		area.name = "Stage%dHitArea" % (i + 1)
@@ -139,6 +147,12 @@ func _paint() -> void:
 			destination = Rect2(Vector2(clampf(rect.get_center().x,235,1437)-fit.x*0.5,370),fit)
 		if i == 3 and Progress.is_unlocked(i):
 			canvas.draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),destination,Rect2(1480,507,153,190))
+		elif i == 1:
+			# Exclude the old printed number/check above the scissors.
+			_piece(i,destination,PackedVector2Array([Vector2(470,300),Vector2(670,300),Vector2(670,268),Vector2(765,268),Vector2(765,523),Vector2(470,523)]))
+		elif i == 2:
+			# Keep the yellow warm-air strokes, but not the baked selection oval.
+			_piece(i,destination,PackedVector2Array([Vector2(870,415),Vector2(980,415),Vector2(980,389),Vector2(1195,389),Vector2(1212,425),Vector2(1212,617),Vector2(870,617)]))
 		else:
 			canvas.draw_texture_rect_region(SHEET,destination,ICONS[i])
 		Crayon.letters(canvas,str(i+1),rect.position+Vector2(75,48),76,Color("854719"))
@@ -147,7 +161,16 @@ func _paint() -> void:
 			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
 	var center: float = clampf(HIT_RECTS[selected].get_center().x,235,1437)
 	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,5.0)
-	canvas.draw_texture_rect_region(SHEET,Rect2(center-150,622,300,120),Rect2(880,622,300,120))
+	friends.position.x = center
+	friends.queue_redraw()
+
+func _piece(index: int, destination: Rect2, source_points: PackedVector2Array) -> void:
+	var positions := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for point in source_points:
+		positions.append(destination.position+(point-ICONS[index].position)*destination.size/ICONS[index].size)
+		uvs.append(point/SHEET.get_size())
+	canvas.draw_polygon(positions,PackedColorArray([Color.WHITE]),uvs,SHEET)
 
 func refresh(index: int, names: Array[String]) -> void:
 	selected = index

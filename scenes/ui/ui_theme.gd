@@ -22,19 +22,14 @@ static var _heading_font: FontVariation
 static func body_font() -> Font:
 	if not _body_font:
 		_body_font = FontVariation.new()
-		_body_font.base_font = preload("res://assets/fonts/CabinSketch-Bold.ttf")
+		_body_font.base_font = preload("res://assets/fonts/Schoolbell-Regular.ttf")
 		_body_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
-		_body_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 750.0}
+		_body_font.variation_embolden = 0.45
 	return _body_font
 
 
 static func heading_font() -> Font:
-	if not _heading_font:
-		_heading_font = FontVariation.new()
-		_heading_font.base_font = preload("res://assets/fonts/CabinSketch-Bold.ttf")
-		_heading_font.fallbacks = [preload("res://assets/fonts/SalonArrows.ttf"), preload("res://assets/fonts/SalonIcons.ttf")]
-		_heading_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600.0}
-	return _heading_font
+	return body_font()
 
 
 static func get_theme() -> Theme:

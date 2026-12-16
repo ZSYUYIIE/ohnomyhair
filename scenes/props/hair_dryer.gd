@@ -71,13 +71,17 @@ func _exit_tree() -> void:
 func _draw() -> void:
 	if not active:
 		# Switched off: just the dryer, cold (dimmed), no air.
-		draw_texture(ART, Vector2(size.x / 2.0 - 32.0, size.y - 64.0), Color(0.72, 0.72, 0.78))
+		_draw_dryer(Color(0.72,0.72,0.78))
 		return
 	# Warm air: faint cream streaks rising up the column (motion stays in code).
 	var streaks := int(size.x / 16.0)
 	for i in streaks:
 		var x := 8.0 + i * 16.0
 		var y := size.y - fmod(_t * 220.0 + i * 57.0, size.y)
-		draw_line(Vector2(x, y), Vector2(x + sin(_t * 6.0 + i) * 3.0, y - 26.0), Color(0.93, 0.72, 0.02, 0.8), 3.0)
+		Crayon.line(self,Vector2(x,y),Vector2(x+sin(_t*6.0+i)*3.0,y-26.0),Crayon.GOLD,3.5)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0))
-	draw_texture(ART, Vector2(size.x / 2.0 - 32.0, size.y - 64.0))
+	_draw_dryer(Color.WHITE)
+
+func _draw_dryer(tint: Color) -> void:
+	# Keep the hood, stand and foot in their painted proportions.
+	draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),Rect2(size.x*0.5-74,size.y-164,148,164),Rect2(194,522,275,305),tint)
