@@ -112,3 +112,4 @@ Then check the art in context with `godot --path . --script res://tools/render_r
 
 - HUD portraits could crop the idle frame's head instead of using colour blocks.
 - The dye pools in L1 rooms 2 and 3 sit mostly behind the bottom HUD bar: only the top 16 px of the dye shows. This is a layout issue, and it was already like this in the greybox.
+- 2026-12 visual audit (line weight, rendering systems, fonts, nearest filtering at the 0.878 room zoom) and the new assets the three-bell corridor and drying-cart room need: [visual_audit_2026-12.md](visual_audit_2026-12.md).

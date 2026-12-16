@@ -306,6 +306,115 @@
       "anchor": "feet y=104; face x=74",
       "source": "art_src/characters/four_haircuts_sheet.png",
       "status": "in game; Style Lab and styling chairs"
+    },
+    {
+      "path": "assets/art/props/prop_drying_cart.png",
+      "type": "prop",
+      "cell": [
+        64,
+        96
+      ],
+      "anchor": "top-left; top edge = standable surface",
+      "used_in": "chapter 3 room 3 (DryingCart)",
+      "states": [
+        "sunk (only the hood shows above the dye)",
+        "rising",
+        "up"
+      ],
+      "collision": "solid 64x96 box, code-owned",
+      "source": "to be drawn after the art direction is chosen",
+      "status": "requested P0 - placeholder: MovingBlock code-drawn gold box (docs/art/visual_audit_2026-12.md section 3, A1)"
+    },
+    {
+      "path": "assets/art/props/prop_dryer.png (off frame)",
+      "type": "prop_state",
+      "cell": [
+        64,
+        64
+      ],
+      "anchor": "bottom-centre of the warm-air column",
+      "used_in": "chapter 3 room 3 (CartDryer)",
+      "states": [
+        "off",
+        "on"
+      ],
+      "collision": "none (area only)",
+      "source": "variant of the existing dryer",
+      "status": "requested P1 - placeholder: the 'on' art drawn dimmed (A2)"
+    },
+    {
+      "path": "tiles: service shelf one-way plank",
+      "type": "tile_variant",
+      "cell": [
+        64,
+        8
+      ],
+      "anchor": "top-left",
+      "used_in": "chapter 3 room 3",
+      "collision": "one-way, top 8 px",
+      "source": "tileset variant",
+      "status": "requested P1 - placeholder: atlas one-way cell (A3)"
+    },
+    {
+      "path": "tiles: storage loft",
+      "type": "tile_variant",
+      "cell": [
+        192,
+        32
+      ],
+      "anchor": "top-left",
+      "used_in": "chapter 2 room 2 (loft under the loft bell)",
+      "collision": "solid; blocks tosses from below",
+      "source": "tileset variant",
+      "status": "requested P1 - placeholder: plain wall tiles over the painted tool board (A4)"
+    },
+    {
+      "path": "assets/art/props/prop_door.png (counter variant)",
+      "type": "prop_state",
+      "cell": [
+        32,
+        128
+      ],
+      "anchor": "top-left",
+      "used_in": "chapter 2 room 2 (StaffDoor, any 2 of 3 bells)",
+      "states": [
+        "0/2",
+        "1/2",
+        "2/2 open"
+      ],
+      "collision": "solid while shut",
+      "source": "variant of the existing door; numbers stay code-drawn",
+      "status": "requested P1 - placeholder: code-drawn pips and n/2 text (A5)"
+    },
+    {
+      "path": "assets/art/props/prop_bell.png (marked variants)",
+      "type": "prop_variant",
+      "cell": [
+        32,
+        36
+      ],
+      "anchor": "centre",
+      "used_in": "chapter 2 room 2 (NearBell, FarBell, LoftBell)",
+      "states": [
+        "waiting",
+        "rung"
+      ],
+      "collision": "28x28",
+      "source": "variant of the existing bell",
+      "status": "requested P2 - only if playtests show the three bells get confused (A6)"
+    },
+    {
+      "path": "assets/art/ui/icon_soaked.png",
+      "type": "ui_icon",
+      "cell": [
+        16,
+        16
+      ],
+      "anchor": "centre",
+      "used_in": "HUD player card while soaked",
+      "source": "to be drawn",
+      "status": "requested P2 - placeholder: text 'SOAKED 3s / ...' (A7)"
     }
-  ]
+  ],
+  "requests_2026_12": "New level assets for the three-bell corridor and the drying-cart room; audit and constraints: docs/art/visual_audit_2026-12.md"
 }
