@@ -15,10 +15,22 @@ extends Area2D
 @export var carry_lift_speed := 160.0
 @export var lift_accel := 1800.0
 @export var warm_fall_speed := 260.0
+## Off = no warm air at all (no lift, no drying, no slow fall). A lever can switch it on.
+@export var active := true
 
 const ART := preload("res://assets/art/props/prop_dryer.png")
 
 var _t := 0.0
+
+
+## Lever hook (Lever.toggled): switching on lifts whoever is already in the column.
+func set_active(on: bool) -> void:
+	active = on
+	set_deferred("monitoring", on)
+	if not on:
+		for p: Player in get_tree().get_nodes_in_group("players"):
+			p.updrafts.erase(self)
+	queue_redraw()
 
 
 func _ready() -> void:
@@ -26,12 +38,15 @@ func _ready() -> void:
 	collision_mask = Layers.PLAYERS
 	monitorable = false
 	Player.add_rect_shape(self, size, size / 2.0)
+	monitoring = active
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if not active:
+		return
 	for body in get_overlapping_bodies():
 		if body is Player:
 			body.dry()
@@ -54,6 +69,10 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
+	if not active:
+		# Switched off: just the dryer, cold (dimmed), no air.
+		draw_texture(ART, Vector2(size.x / 2.0 - 32.0, size.y - 64.0), Color(0.72, 0.72, 0.78))
+		return
 	# Warm air: faint cream streaks rising up the column (motion stays in code).
 	var streaks := int(size.x / 16.0)
 	for i in streaks:

@@ -1,9 +1,13 @@
 extends PlayBot
 ## Bot playthrough of L2 "Return to Sender": parry + Hair Catch rings the service bells.
-## Room 1 teaches it with one bell; room 2 needs two bells and a clipper bot cleared.
+## Room 1 teaches it with one bell. Room 2 has three bells and any two open the door:
+## every pair is played end to end (near+far, near+loft, far+loft), plus a repeat toss into
+## a rung bell, the third bell after opening, and counter-checks on the loft.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_level_02.gd
 
 const LevelScene := preload("res://scenes/levels/level_02.tscn")
+
+var _p1_max_x := 0.0
 
 
 func _run() -> void:
@@ -11,7 +15,12 @@ func _run() -> void:
 	await _room_1()
 	if failed == 0:
 		await _room_2()
+	if failed == 0:
+		await _room_2_near_loft()
+	if failed == 0:
+		await _room_2_far_loft()
 	begin_counter_checks()  # the rest kills P1 on purpose to test the popup
+	await _loft_counter_checks()
 	if failed == 0:
 		await _restart_and_pause()
 	finish()
@@ -50,56 +59,262 @@ func _room_1() -> void:
 	await enter_exit(room, 1)
 
 
+## Room 2, first pass (straight from room 1): near + far bell, the classic way.
 func _room_2() -> void:
 	var room := level.get_node("Rooms/Room2")
 	var o: float = room.global_position.x
 	var door: Door = room.get_node("StaffDoor")
-	var bells: Array[HitSwitch] = [room.get_node("Bell22"), room.get_node("Bell30")]
-	var corridor_bot: ClipperBot = room.get_node("CorridorBot")
-	var dispenser: ScissorTurret = room.get_node("Dispenser")
-
+	var t0: float = level.level_time
 	check(await _smash_from_safety(room.get_node("ClipperBot"), o + 3.75 * TILE), "R2: P2 dashes the clipper bot from outside its patrol")
 	check(p2.alive and p2.hp >= 2, "R2: ...and P2 is still in good shape")
-	# P2 takes the front of the parry stripes and guards while P1 slips past into the trench.
+	await _both_to_walkway(o)
+	check(p1.global_position.y < 15 * TILE and p2.global_position.y < 15 * TILE, "R2: both climb the shelves to the walkway")
+	await _near_bell(room, o)
+	check(door.progress == 1 and not door.is_open, "R2 near+far: one bell is 1/2, door still shut")
+	await _far_bell(room, o)
+	check(door.is_open and door.progress == 2, "R2 near+far: near + far bells open the staff door (2/2)")
+	print("  ROUTE %s: door open %.1f s into the room" % ["near+far", level.level_time - t0])
+	await _exit_room(room, o)
+
+
+## Fresh room 2: near bell + loft bell (no corridor bot, no walk along the walkway).
+func _room_2_near_loft() -> void:
+	await load_level(LevelScene, 1)
+	var room := level.get_node("Rooms/Room2")
+	var o: float = room.global_position.x
+	var door: Door = room.get_node("StaffDoor")
+	var t0: float = level.level_time
+	await _clear_floor_bot(room, o)
+	_p1_max_x = 0.0
+	physics_frame.connect(_track_p1)
+	await _both_to_walkway(o)
+	await _near_bell(room, o)
+	# Same bell again: a second toss into a rung bell must not count twice.
+	await walk_to(p2, o + 20.5 * TILE)
+	await walk_to(p1, o + 23 * TILE)
+	await _parry_and_catch()
+	hold(p1, "skill", false)
+	await _ticks(40)
+	check(door.progress == 1 and not door.is_open, "R2 near+loft: a second toss into the rung near bell doesn't count")
+	check(await _loft_bell(room, o), "R2 near+loft: catch, launch while holding, toss from the loft rings the loft bell")
+	physics_frame.disconnect(_track_p1)
+	check(_p1_max_x < o + 24 * TILE, "R2 near+loft: P1 never had to cross the walkway past trench 1 (max x=%.1f tiles)" % ((_p1_max_x - o) / TILE))
+	check(door.is_open and door.progress == 2, "R2 near+loft: near + loft bells open the door")
+	print("  ROUTE %s: door open %.1f s into the room" % ["near+loft", level.level_time - t0])
+	await _exit_room(room, o)
+
+
+## Fresh room 2: far bell + loft bell, then the third (near) bell after the door opened.
+func _room_2_far_loft() -> void:
+	await load_level(LevelScene, 1)
+	var room := level.get_node("Rooms/Room2")
+	var o: float = room.global_position.x
+	var door: Door = room.get_node("StaffDoor")
+	var t0: float = level.level_time
+	await _clear_floor_bot(room, o)
+	await _both_to_walkway(o)
 	await walk_to(p2, o + 20.5 * TILE)
 	walk_to(p1, o + 18 * TILE)
 	await guard_until(p2, func(): return p1.global_position.x > o + 17.5 * TILE and p1.global_position.y < 15 * TILE and p1.is_on_floor(), 900)
-	# P1 must step past P2 into the scissor line to reach the trench: jam the dispenser first.
-	await _jam(dispenser)
+	await _far_bell(room, o)
+	check(door.progress == 1, "R2 far+loft: far bell alone is 1/2")
+	check(await _loft_bell(room, o), "R2 far+loft: the loft bell from the far side of the room")
+	check(door.is_open and door.progress == 2, "R2 far+loft: far + loft bells open the door")
+	# The third bell after the door is open: still rings, changes nothing, no errors.
+	await walk_to(p2, o + 20.5 * TILE)
+	var climbing := [true]
+	guard_until(p2, func(): return not climbing[0], 1500)
+	await _to_walkway(p1, o)
+	climbing[0] = false
+	await _near_bell(room, o)
+	check((room.get_node("NearBell") as HitSwitch).pressed and door.is_open and door.progress == 2, "R2 far+loft: the third bell rings after the door opened, nothing breaks")
+	print("  ROUTE %s: door open %.1f s into the room" % ["far+loft", level.level_time - t0])
+	await _exit_room(room, o)
+
+
+## Counter-checks: the loft bell can't be rung from below, and the loft is out of a
+## plain jump's reach (it takes a launch).
+func _loft_counter_checks() -> void:
+	await load_level(LevelScene, 1)
+	var room := level.get_node("Rooms/Room2")
+	var o: float = room.global_position.x
+	var loft_bell: HitSwitch = room.get_node("LoftBell")
+	room.get_node("ClipperBot").free()
+	# Rule checks, not a playthrough: no dispenser knocking the jumper around.
+	room.get_node("Dispenser").process_mode = Node.PROCESS_MODE_DISABLED
+	# A golden scissor tossed straight up from the floor under the bell hits the loft's underside.
+	var s := Scissor.new()
+	s.position = Vector2(loft_bell.position.x, 20 * TILE)
+	room.add_child(s)
+	await physics_frame
+	s.deflected = true
+	s.collision_mask = Layers.WORLD | Layers.ENEMIES | Layers.INTERACTABLES
+	s.toss(loft_bell.global_position.x)
+	await _ticks(60)
+	check(not loft_bell.pressed, "loft: a toss from the floor under the loft bell hits the loft, not the bell")
+	# Twin-tails' best jump from the walkway's left end tops out under the loft.
+	await _to_walkway(p1, o)
+	await walk_to(p1, o + 17.5 * TILE)
+	hold(p1, "left", true)
+	hold(p1, "jump", true)
+	var best := INF
+	for i in 90:
+		await physics_frame
+		best = minf(best, p1.global_position.y + Player.HALF_SIZE.y)
+	hold(p1, "left", false)
+	hold(p1, "jump", false)
+	await wait_until(func(): return p1.is_on_floor(), 120)
+	check(best > 10 * TILE and p1.global_position.y > 10 * TILE, "loft: a plain jump from the walkway can't reach the loft (feet peaked at row %.1f)" % (best / TILE))
+
+
+## P2 climbs first, then guards the walkway (parrying) while P1 climbs up behind her.
+func _both_to_walkway(o: float) -> void:
+	await _to_walkway(p2, o)
+	var climbing := [true]
+	guard_until(p2, func(): return not climbing[0], 1500)
+	await _to_walkway(p1, o)
+	climbing[0] = false
+	await _ticks(2)
+
+
+## Up the two shelves onto the walkway. P2 goes on to the parry stripes' front (x=20.5),
+## P1 stops at the walkway's left end, so nobody lands on the other's head.
+func _to_walkway(p: Player, o: float) -> void:
+	if p.global_position.y < 15 * TILE:
+		return
+	await walk_to(p, o + 12.5 * TILE)
+	await jump_up(p)
+	await walk_to(p, o + 14.6 * TILE)
+	await jump_up(p)
+	await walk_to(p, o + (20.5 if p == p2 else 18.0) * TILE)
+
+
+## Near bell: P2 parries at the stripes, P1 catches in trench 1.
+func _near_bell(room: Node, o: float) -> void:
+	var bell: HitSwitch = room.get_node("NearBell")
+	await walk_to(p2, o + 20.5 * TILE)
+	walk_to(p1, o + 18 * TILE)
+	await guard_until(p2, func(): return p1.global_position.x > o + 17.5 * TILE and p1.global_position.y < 15 * TILE and p1.is_on_floor(), 900)
+	await _jam(room.get_node("Dispenser"))
 	await walk_to(p1, o + 23 * TILE)
 	await wait_until(func(): return p1.is_on_floor(), 60)
-	check(p2.global_position.y < 15 * TILE and p1.global_position.y > 15 * TILE, "R2: P2 on the walkway, P1 in the first trench")
+	check(await _volley_until(bell), "R2: hair catch from trench 1 rings the near bell")
 
-	check(await _volley_until(bells[0]), "R2: hair catch rings the first bell")
-	check(not door.is_open, "R2: one bell isn't enough")
 
-	# The bot shields the far trench: parried scissors that P1 lets pass knock it out.
-	for i in 8:
+## Far bell: the corridor bot soaks up parried scissors until it breaks; then jam the
+## dispenser and walk P1 to trench 2 while P2 keeps parrying.
+func _far_bell(room: Node, o: float) -> void:
+	var bell: HitSwitch = room.get_node("FarBell")
+	var corridor_bot = room.get_node_or_null("CorridorBot")
+	var dispenser: ScissorTurret = room.get_node("Dispenser")
+	await walk_to(p2, o + 20.5 * TILE)
+	for i in 10:
 		if not is_instance_valid(corridor_bot):
 			break
 		await parry_next_scissor(p2, 600)
-		await guard_until(p2, func(): return false, 60)  # keep parrying, like a person
+		await guard_until(p2, func(): return false, 60)
 	check(not is_instance_valid(corridor_bot), "R2: parried scissors take out the corridor bot")
-
-	# With the bot gone a lone parry jams the dispenser: that's P1's window to move.
 	await _jam(dispenser)
 	var moving := [true]
-	guard_until(p2, func(): return not moving[0], 900)  # P2 keeps parrying while P1 moves
+	guard_until(p2, func(): return not moving[0], 900)
 	await walk_to(p1, o + 31 * TILE)
 	moving[0] = false
-	check(p1.global_position.y > 15 * TILE and p1.alive, "R2: P1 moves to the far trench while it's jammed")
-	check(await _volley_until(bells[1]), "R2: hair catch from the far trench rings the second bell")
-	check(door.is_open, "R2: both bells open the staff door")
+	await wait_until(func(): return p1.is_on_floor(), 60)
+	check(p1.global_position.y > 15 * TILE and p1.alive, "R2: P1 reaches the far trench while the dispenser is jammed")
+	check(await _volley_until(bell), "R2: hair catch from trench 2 rings the far bell")
 
-	# Jam it once more and parry any scissor already in the air, then down the right
-	# end and back left under the walkway.
-	await _jam(dispenser)
-	await guard_until(p2, func(): return get_nodes_in_group("scissors").all(func(s): return s.deflected), 120)
-	# One at a time, so nobody ends up standing on the other's head at the turn-around.
+
+## Loft bell: catch in trench 1 and KEEP holding; jam, walk back to P2 at the walkway's
+## left end, hop onto her head, get launched, steer onto the loft, let go under the bell.
+func _loft_bell(room: Node, o: float) -> bool:
+	var bell: HitSwitch = room.get_node("LoftBell")
+	var dispenser: ScissorTurret = room.get_node("Dispenser")
+	for attempt in 3:
+		await walk_to(p2, o + 20.5 * TILE)
+		if p1.global_position.y < 15 * TILE:
+			await _jam(dispenser)
+		await walk_to(p1, o + 23 * TILE)
+		await wait_until(func(): return p1.is_on_floor(), 60)
+		if not await _parry_and_catch():
+			hold(p1, "skill", false)
+			continue
+		await _jam(dispenser)
+		var base_x := o + 17.6 * TILE
+		var moving := [true]
+		guard_until(p2, func(): return not moving[0], 1200)
+		await walk_to(p2, base_x)
+		await walk_to(p1, base_x + 70.0)
+		hold(p1, "left", true)
+		hold(p1, "jump", true)
+		await wait_until(func(): return p1.global_position.x <= base_x + 12.0, 60)
+		hold(p1, "left", false)
+		hold(p1, "jump", false)
+		await wait_until(func(): return p1.is_on_floor(), 90)
+		await _ticks(4)
+		var on_head: bool = p1.global_position.y < p2.global_position.y - 30.0 and p1.ability.is_holding_scissor()
+		check(on_head, "R2 loft: P1 stands on P2's head still holding the caught scissor")
+		await tap(p2, "skill")
+		hold(p1, "left", true)
+		await wait_until(func(): return p1.global_position.x <= bell.global_position.x + 40.0, 150)
+		hold(p1, "left", false)
+		await wait_until(func(): return p1.is_on_floor(), 180)
+		moving[0] = false
+		var on_loft: bool = p1.global_position.y < 9 * TILE and p1.ability.is_holding_scissor()
+		check(on_loft, "R2 loft: the launch lands P1 on the loft with the scissor")
+		if on_loft:
+			await walk_to(p1, bell.global_position.x)
+			hold(p1, "skill", false)
+			await wait_until(func(): return bell.pressed, 60)
+			# Back down to the safe floor.
+			await walk_to(p1, o + 5 * TILE)
+			await wait_until(func(): return p1.is_on_floor() and p1.global_position.y > 19 * TILE, 240)
+		hold(p1, "skill", false)
+		if bell.pressed:
+			return true
+	return bell.pressed
+
+
+## Parry the next scissor and catch it in P1's pigtails; leaves skill held.
+func _parry_and_catch() -> bool:
+	for attempt in 4:
+		if not await parry_next_scissor(p2, 600):
+			continue
+		hold(p1, "skill", true)
+		var catching := [true]
+		guard_until(p2, func(): return not catching[0], 400)
+		var caught := await wait_until(func(): return p1.ability.is_holding_scissor(), 120)
+		catching[0] = false
+		if caught:
+			return true
+		hold(p1, "skill", false)
+	return false
+
+
+func _track_p1() -> void:
+	if is_instance_valid(p1):
+		_p1_max_x = maxf(_p1_max_x, p1.global_position.x)
+
+
+func _clear_floor_bot(room: Node, o: float) -> void:
+	var bot = room.get_node_or_null("ClipperBot")
+	if bot:
+		await _smash_from_safety(bot, o + 3.75 * TILE)
+
+
+## Door open: both drop off the walkway to the floor and walk into the exit pocket.
+func _exit_room(room: Node, o: float) -> void:
+	await _ticks(20)
 	for p in [p2, p1]:
-		await walk_to(p, o + 37 * TILE)
-		await walk_to(p, o + (19.5 if p == p2 else 20.5) * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R2: both in the exit clears L2")
+		if p.global_position.y < 20 * TILE:
+			await walk_to(p, o + 15.5 * TILE)
+			if p.global_position.y < 20 * TILE:
+				hold(p, "down", true)
+				await _ticks(20)
+				hold(p, "down", false)
+			await wait_until(func(): return p.is_on_floor() and p.global_position.y > 20 * TILE, 120)
+	walk_to(p2, o + 20.5 * TILE)
+	await walk_to(p1, o + 19.5 * TILE)
+	check(await wait_until(func(): return level.banner.text.contains("CLEAR!") or level.menu.is_open(), 300), "R2: both in the exit pocket clears the room")
 
 
 ## Restart (R, or the death popup) rebuilds the room: the bot and the bells come back.
@@ -108,7 +323,7 @@ func _restart_and_pause() -> void:
 	await load_level(LevelScene, 1)
 	var bot: ClipperBot = level.get_node("Rooms/Room2/CorridorBot")
 	bot.take_hit(5)
-	var bell: HitSwitch = level.get_node("Rooms/Room2/Bell22")
+	var bell: HitSwitch = level.get_node("Rooms/Room2/NearBell")
 	bell.activated.emit()
 	bell.pressed = true
 	await _ticks(5)
@@ -116,8 +331,9 @@ func _restart_and_pause() -> void:
 	await _ticks(10)
 	check(level.room_index == 1, "R restarts the same room")
 	check(is_instance_valid(level.get_node_or_null("Rooms/Room2/CorridorBot")), "restart brings the clipper bot back")
-	check(not level.get_node("Rooms/Room2/Bell22").pressed, "restart un-rings the bells")
-	check(level.get_node("Rooms/Room2/StaffDoor").locks == 2, "restart re-locks the door")
+	check(not level.get_node("Rooms/Room2/NearBell").pressed, "restart un-rings the bells")
+	var fresh_door: Door = level.get_node("Rooms/Room2/StaffDoor")
+	check(fresh_door.locks == 2 and fresh_door.progress == 0 and not fresh_door.is_open, "restart re-locks the door (0/2)")
 	p1.die()
 	check(await choose_on_death("Restart room"), "death popup appears")
 	check(level.deaths == 1 and is_instance_valid(level.get_node_or_null("Rooms/Room2/CorridorBot")), "death restart counts the death, room fresh")

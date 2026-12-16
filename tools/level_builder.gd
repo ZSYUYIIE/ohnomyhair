@@ -251,7 +251,9 @@ class RoomBuilder:
 
 	## Hints may use haircut tokens ({tt}, {tt.skill}... see HairHint); they resolve
 	## at runtime to whoever wears that haircut.
-	func hint(text: String, pos: Vector2) -> void:
+	## `box` > 0: a fixed-size, word-wrapped hint box (the trimmed style the playtested
+	## rooms use, checked for overlap by tests/test_room_text.gd); else a free label.
+	func hint(text: String, pos: Vector2, box := Vector2.ZERO) -> Label:
 		var label := Label.new()
 		label.text = text
 		if "{" in text:
@@ -260,12 +262,21 @@ class RoomBuilder:
 			var worn := {node.starting_hair[0]: 1, node.starting_hair[1]: 2} if node.starting_hair.size() == 2 else {}
 			label.text = HairHint.resolve(text, worn)
 		label.position = pos
-		label.add_theme_color_override("font_color", HINT_COLOR)
 		label.add_theme_font_size_override("font_size", 18)
-		# A soft paper-coloured halo keeps hints readable over the drawn backgrounds.
-		label.add_theme_color_override("font_outline_color", Color(1, 0.98, 0.94, 0.85))
-		label.add_theme_constant_override("outline_size", 6)
+		if box != Vector2.ZERO:
+			label.size = box
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.add_theme_color_override("font_color", Color(0.23, 0.19, 0.25, 1))
+			label.add_theme_color_override("font_outline_color", Color(1, 0.98, 0.94, 0.9))
+			label.add_theme_constant_override("outline_size", 4)
+		else:
+			label.add_theme_color_override("font_color", HINT_COLOR)
+			# A soft paper-coloured halo keeps hints readable over the drawn backgrounds.
+			label.add_theme_color_override("font_outline_color", Color(1, 0.98, 0.94, 0.85))
+			label.add_theme_constant_override("outline_size", 6)
 		add(label, "Hint%d" % node.get_child_count())
+		return label
 
 	func _center(col: int, row: int) -> Vector2:
 		return Vector2(col, row) * TILE + Vector2(TILE, TILE) / 2
