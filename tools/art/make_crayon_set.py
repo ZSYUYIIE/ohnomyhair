@@ -7,6 +7,7 @@ import sys, pathlib, zlib
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
+from scipy.interpolate import CubicSpline
 
 ART = pathlib.Path(__file__).resolve().parents[2] / "assets/art"
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -37,6 +38,7 @@ class Pic:
     """A transparent canvas (2x game pixels) drawn on with the wax stroke."""
     def __init__(self, w, h):
         self.w, self.h = w, h
+        self.k = 1.0  # shrinks a drawing's points, never its wax
         self.a = np.zeros((h, w, 4)); self.a[..., :3] = 60
 
     def _over(self, box, col, alpha):
@@ -45,8 +47,10 @@ class Pic:
         r[..., :3] = np.where(out > 0, (col * al + r[..., :3] * r[..., 3:] * (1 - al)) / np.maximum(out, 1e-6), r[..., :3])
         r[..., 3:] = out
 
+    def _at(self, pts): return pts if self.k == 1 else [(x * self.k, y * self.k) for x, y in pts]
+
     def line(self, pts, col=INK, amp=1.0, th=1.0, over=5, jit=1.6):
-        t_ = th * .56
+        t_ = th * .56; pts = self._at(pts)
         for p, q in zip(pts, pts[1:]):
             p = np.array(p, float) + rng.normal(0, jit, 2); q = np.array(q, float) + rng.normal(0, jit, 2)
             length = np.hypot(*(q - p))
@@ -68,11 +72,13 @@ class Pic:
 
     def paper(self, poly, alpha=.85):
         """Bare paper behind a solid thing, so scenery never shows through its gaps."""
+        poly = self._at(poly)
         m = Image.new("L", (self.w, self.h)); ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=255)
         self._over((0, 0, self.w, self.h), np.array((253, 247, 245)), nd.gaussian_filter(np.asarray(m) / 255., 1) * alpha)
         return self
 
     def hatch(self, poly, col, gap=8.0, ang=-50, th=.9, drop=.025):
+        poly = self._at(poly)
         m = Image.new("L", (self.w, self.h)); ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=255); m = np.asarray(m) > 0
         P = np.array(poly, float); c = (P.max(0) + P.min(0)) / 2; R = np.hypot(*np.ptp(P, 0)) / 2 + 4
         u = np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang))]); n = np.array([-u[1], u[0]])
@@ -346,6 +352,73 @@ def boss_seg(p, full):
     if full: p.hatch(q, RED, 5, th=1.0, drop=0); p.hatch(q, RED_INK, 13, -46, .8)
     else: p.hatch(q, DECOR, 14, th=.8)
 PICS["ui/hud/boss_seg_full"] = (64, 32, boss_seg, (True,)); PICS["ui/hud/boss_seg_empty"] = (64, 32, boss_seg, (False,))
+
+# --- chapter map: shown at exactly this size on the 1672 px page, so the wax is as broad as the main page's ---
+def soft(pts, n=4):
+    """A closed outline rounded through its points."""
+    q = np.array(list(pts) + [pts[0]], float); at = np.arange(len(q))
+    return [tuple(v) for v in CubicSpline(at, q, bc_type="periodic")(np.linspace(0, len(q) - 1, (len(q) - 1) * n + 1)[:-1])]
+def turn(pts, deg, ox, oy):
+    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg)); return [(ox + x * c - y * s, oy + x * s + y * c) for x, y in pts]
+def tint(locked):
+    """A chapter that is still locked is only an outline, in the colour of the doors you haven't reached."""
+    return (lambda ink: DECOR if locked else ink), (lambda fill: None if locked else fill)
+def map_chair(p, locked):
+    ink, fill = tint(locked); r, red = ink(RED_INK), fill(RED)
+    for a, b in (((112, 318), (102, 384)), ((168, 326), (164, 388)), ((252, 324), (262, 386)), ((300, 304), (320, 376))):
+        for d in (-4, 4): p.line([(a[0] + d, a[1]), (b[0] + d, b[1])], ink(INK), .25, 1)
+    p.blob(soft([(196, 220), (184, 150), (206, 72), (254, 26), (312, 24), (352, 62), (362, 136), (346, 222), (318, 284), (250, 290)]), r, red, 10, 1, .92)
+    p.blob(soft([(66, 214), (84, 176), (126, 162), (170, 178), (190, 216), (166, 252), (108, 262), (74, 246)]), r, red, 10, 1, .95)
+    p.blob(soft([(82, 244), (90, 296), (138, 326), (218, 334), (296, 318), (326, 278), (322, 236), (200, 222)]), r, red, 10, 1, .95)
+    p.blob(ell(206, 256, 104, 34), r, fill((236, 130, 214)), 9, .95, .97)
+def map_scissors(p, locked):
+    ink, fill = tint(locked)
+    px, py = 178, 206
+    for deg, side in ((-46, 1), (-14, -1)):
+        p.blob(soft(turn([(-14, -13), (66, -24), (150, -20), (214, 2), (150, 14), (66, 17), (-14, 13)], deg, px, py), 3), ink(INK), fill((176, 178, 190)), 9, 1, .95)
+    for ox, oy, deg in ((88, 160, 30), (112, 310, 118)):
+        p.blob(turn([(-8, -15), (70, -11), (70, 12), (-8, 15)], np.degrees(np.arctan2(py - oy, px - ox)), ox + (px - ox) * .42, oy + (py - oy) * .42), ink(RED_INK), fill(RED), 8, .95, .97)
+        ring, hole = turn(ell(0, 0, 74, 56, 0, 360, 26), deg, ox, oy), turn(ell(0, 0, 38, 25, 0, 360, 18), deg, ox, oy)
+        p.paper(ring, .95)
+        if not locked: p.hatch(ring + [ring[0]] + [hole[0]] + hole[::-1], RED, 9, th=.95, drop=0)
+        p.curve(ring + [ring[0]], ink(RED_INK), 1); p.curve(hole + [hole[0]], ink(RED_INK), .95)
+    p.blob(ell(px, py, 17, 17), ink(INK), fill((150, 150, 158)), 6, .9, 1)
+    p.blob(ell(316, 340, 84, 92, 180, 360, 22), ink(INK), fill(GOLD), 9, 1, .95)
+    p.shape([(214, 344), (418, 341), (424, 372), (208, 376)], ink(INK), fill(WOOD), 9, 1, .4, .97)
+    p.line([(316, 246), (317, 228)], ink(INK), .2, 1.1); p.blob(ell(316, 214, 30, 16), ink(INK), fill(GOLD), 7, .95, .97)
+def map_dryer(p, locked):
+    ink, fill = tint(locked)
+    q = CubicSpline(range(9), [(300, 300), (298, 344), (322, 376), (362, 368), (374, 338), (350, 328), (346, 358), (384, 372), (426, 336)]); p.curve([tuple(v) for v in q(np.linspace(0, 8, 33))], ink(INK), .85)
+    p.blob(soft([(268, 176), (326, 172), (330, 240), (322, 304), (282, 306), (268, 244)]), ink(RED_INK), fill(RED), 10, 1, .95)
+    p.blob(soft([(126, 70), (190, 48), (262, 16), (336, 14), (394, 50), (414, 108), (392, 166), (330, 194), (256, 188), (190, 168), (128, 156)]), ink(RED_INK), fill(RED), 10.5, 1, .95)
+    p.blob(ell(124, 113, 24, 50), ink(RED_INK), fill((196, 24, 62)), 7, 1, .97)
+    for i in range(3): p.curve([(318 + j * 17, 76 + i * 28 + 6 * np.sin(j * 1.6 + i)) for j in range(5)], ink(RED_INK), .9)
+    p.blob(ell(298, 226, 12, 12), ink(INK), fill(GOLD), 4, .8, .97, .7)
+    for i in range(3): p.curve([(14 + j * 17, 76 + i * 34 + 8 * np.sin(j * 1.5 + i)) for j in range(6)], ink((244, 170, 24)), 1.05)
+    for x, y, r in ((62, 212, 22), (118, 226, 14), (150, 194, 10)): p.curve(ell(x, y, r, r, 0, 380, 18), ink(BLUE), .95)
+    for x in (70, 188): p.blob(ell(x, 380, 17, 13), ink((14, 128, 106)), fill(MINT), 5, .95, .97)
+    p.blob(soft([(34, 296), (40, 262), (76, 254), (96, 270), (112, 244), (142, 238), (168, 256), (192, 250), (224, 268), (226, 298), (130, 310)]), ink(BLUE), fill((160, 212, 242)), 9, 1, .95)
+    p.blob(soft([(26, 306), (40, 350), (74, 374), (130, 378), (186, 374), (220, 350), (234, 306), (130, 312)]), ink((14, 128, 106)), fill(MINT), 9.5, 1, .97)
+    p.shape([(14, 290), (130, 296), (246, 289), (250, 308), (130, 316), (12, 309)], ink((14, 128, 106)), fill(MINT), 7, 1, .4, .97)
+def map_door(p, locked):
+    ink, fill = tint(locked); g, green = ink(GREEN_INK), fill(GREEN)
+    if locked:
+        p.shape([(108, 20), (220, 12), (336, 18), (326, 200), (338, 384), (220, 390), (104, 384), (114, 190)], g, None, th=1.1, amp=.7, back=.6)
+        p.curve([(178, 128), (184, 96), (214, 78), (250, 88), (262, 122), (242, 152), (220, 170), (218, 198)], DECOR, 1.6); p.blob(ell(218, 232, 9, 9), DECOR, DECOR, 4, 1, 0, .8)
+        p.curve(ell(322, 236, 22, 34, 180, 360, 14), DECOR, 1.1); p.shape([(286, 238), (358, 235), (356, 294), (288, 297)], DECOR, None, th=1.1, amp=.3, back=1); p.line([(322, 258), (322, 276)], DECOR, .1, 1.3)
+        return
+    frame = [(44, 16), (160, 10), (276, 16), (272, 200), (280, 382), (40, 386), (50, 200)]; hole = [(80, 50), (160, 46), (242, 50), (240, 200), (244, 362), (78, 364), (84, 200)]
+    robot = soft([(84, 152), (158, 146), (172, 168), (170, 216), (156, 232), (84, 234)], 3)
+    p.paper(hole, .9); p.line([(128, 146), (132, 116)], INK, .2, .9); p.blob(ell(133, 102, 15, 15), INK, RED, 5, .9, .97)
+    p.blob(robot, INK, MINT, 8, 1, .97); p.blob(soft([(172, 176), (186, 178), (186, 206), (171, 208)], 3), INK, MINT, 5, .85, .97)
+    for x in (114, 144): p.blob(ell(x, 186, 4, 5, n=12), INK, INK, 3, .8)
+    p.curve([(112, 208), (124, 215), (136, 214), (146, 206)], INK, .8)
+    p.hatch(frame + [frame[0]] + [hole[0]] + hole[::-1], GREEN, 9.5, drop=0); p.line(frame + [frame[0]], g, .7, 1.05); p.line(hole + [hole[0]], g, .6, 1)
+    p.shape([(272, 60), (398, 22), (404, 200), (396, 396), (278, 372), (270, 210)], g, green, 10, 1.05, .6, .95); p.blob(ell(374, 212, 10, 12), INK, GOLD, 4, .8, .97, .7)
+for i, fn in enumerate((map_chair, map_scissors, map_dryer, map_door), 1):
+    for end, locked in (("", False), ("_locked", True)):
+        def small(p, fn=fn, locked=locked): p.k = .82; fn(p, locked)
+        PICS[f"ui/map/chapter{i}{end}"] = (362, 328, small, ())
 
 
 if __name__ == "__main__":

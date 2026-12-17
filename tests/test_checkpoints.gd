@@ -23,4 +23,41 @@ func _run() -> void:
 			await _ticks(240)
 			check(p1.alive and p2.alive and level.deaths == 0 and not paused, label + ": checkpoint survives idle restart")
 			check(p1.is_on_floor() and p2.is_on_floor() and p1.hair == pair[0] and p2.hair == pair[1], label + ": authored pair lands on safe ground")
+	await _dye_sends_back_to_the_entry()
 	finish()
+
+
+## In every room with a dye pool: whoever falls in is back where they came in, safe to
+## stand there, with the friend left alone. Jumping in is also the way back for a friend
+## who crossed alone, so it has to work from either side, whatever the room looks like now.
+func _dye_sends_back_to_the_entry() -> void:
+	var pools := 0
+	for chapter in Progress.LEVELS:
+		var scene: PackedScene = load(chapter.path)
+		var probe: Level = scene.instantiate()
+		var wet := []
+		for room in probe.get_node("Rooms").get_children():
+			if room.has_node("DyePool"): wet.append(room.get_index())
+		probe.free()
+		for index in wet:
+			pools += 1
+			await load_level(scene, index)
+			var room := level.rooms[index]
+			var label := "%s / %s" % [chapter.title, room.title]
+			await _ticks(30)
+			# Every lever pulled: moved steps and carts must not block the entry.
+			for node in room.get_children():
+				if node is Lever: node.interact(p1)
+			await _ticks(60)
+			var pool: Hazard = room.get_node("DyePool")
+			for who: Player in [p1, p2]:
+				var mate := who.teammate()
+				var mate_at := mate.global_position
+				var hearts := who.hp
+				who.global_position = pool.global_position + Vector2(pool.size.x - 30.0, 10.0)
+				await wait_until(func(): return who.hp < hearts, 30)
+				check(absf(who.global_position.x - room.spawn_point(who.player_id).x) < 4.0, "%s: dye puts friend %d back at the entry" % [label, who.player_id])
+				await _ticks(240)
+				check(who.alive and who.is_on_floor() and who.hp == hearts - 1, "%s: friend %d can stand there, one heart down" % [label, who.player_id])
+				check(mate.global_position.distance_to(mate_at) < 4.0, label + ": the other friend isn't moved")
+	check(pools == 6, "six rooms have a dye pool")

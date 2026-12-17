@@ -23,14 +23,30 @@ static func line(c: CanvasItem, a: Vector2, b: Vector2, color := INK, width := 2
 		points.append(a.lerp(b, float(i) / steps) + normal * off)
 	stroke(c.get_canvas_item(), points, color, width, a.x * 0.37 + a.y * 0.61)
 
-static func loop(c: CanvasItem, rect: Rect2, color := GOLD, width := 3.0) -> void:
-	# Round once and a bit, so the ends overlap like a hand-drawn ring.
+## A child's loop round something: nearly two laps that wander apart, bulge, flatten and
+## miss their own start. The same `seed` always gives the same loop, so it never flickers.
+static func loop(c: CanvasItem, rect: Rect2, color := GOLD, width := 3.0, seed := 2, laps := 1.85, rough := 1.0) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(seed)
+	# How far out the hand is at each of nine places per lap; the second lap wanders off the first.
+	var out := PackedFloat32Array()
+	for i in 9: out.append(1.0 + rng.randf_range(-0.13, 0.13) * rough)
+	for i in 11: out.append(out[i % 9] * (1.0 + rng.randf_range(-0.07, 0.13) * rough))
+	# However it wanders, it stays within a tenth of `rect`.
+	var widest := 0.0
+	for reach in out: widest = maxf(widest, reach)
+	for i in out.size(): out[i] *= 1.1 / widest
+	var start := rng.randf_range(-2.2, -1.2)
+	var tilt := rng.randf_range(-0.09, 0.09) * rough
+	var count := int(clampf((rect.size.x + rect.size.y) * 0.16, 22.0, 64.0) * laps)
 	var points := PackedVector2Array()
-	for i in 53:
-		var t := float(i) / 49.0 * TAU
-		var wobble := 1.0 + sin(t * 2.0 + 0.7) * 0.02 + sin(t * 5.0) * 0.012 + float(i) / 53.0 * 0.02
-		points.append(rect.get_center() + Vector2(cos(t), sin(t)) * rect.size * 0.5 * wobble)
-	stroke(c.get_canvas_item(), points, color, width, rect.size.x)
+	for i in count + 1:
+		var lap := float(i) / count * laps
+		var at := lap * 9.0
+		var k := mini(int(at), 17)
+		var reach := cubic_interpolate(out[k], out[k + 1], out[maxi(k - 1, 0)], out[mini(k + 2, 19)], at - k)
+		points.append(rect.get_center() + (Vector2.from_angle(start + lap * TAU) * rect.size * 0.5 * reach).rotated(tilt))
+	stroke(c.get_canvas_item(), points, color, width, rect.size.x + seed)
 
 ## Wax along a path: a strip of quads, each with its own piece of the painted stroke.
 static func stroke(item: RID, points: PackedVector2Array, color: Color, width: float, seed := 0.0) -> void:
@@ -95,7 +111,7 @@ static func scissors(c: CanvasItem, at: Vector2, length: float, open := 0.3, bla
 		line(c, at, loop_at, INK, 2.6)
 		c.draw_circle(loop_at, ring + 2.5, Color.WHITE)
 		c.draw_arc(loop_at, ring * 0.72, 0.0, TAU, 20, handle, ring * 0.62, true)
-		loop(c, Rect2(loop_at - Vector2.ONE * ring, Vector2.ONE * ring * 2.0), INK, 1.6)
+		loop(c, Rect2(loop_at - Vector2.ONE * ring, Vector2.ONE * ring * 2.0), INK, 1.6, 0, 1.08, 0.3)
 	c.draw_circle(at, 2.6, INK)
 
 

@@ -51,9 +51,17 @@ func _run() -> void:
 	menu._open_chapters()
 	await _frames(4)
 	check(menu._chapters.visible and root.gui_get_focus_owner() == menu._play_buttons[0], "chapter sheet opens with focus on the latest playable chapter")
+	menu._play_buttons[0].grab_focus()
+	await _frames(2)
+	check(current_scene == menu and menu._selected_chapter == 0 and menu._map_view.going == -1, "pointing at a map stop doesn't start the game")
 	menu._play_buttons[0].pressed.emit()
 	await _frames(2)
-	check(current_scene == menu and menu._selected_chapter == 0, "selecting a map node updates the route without starting the game")
+	check(current_scene == menu and menu._map_view.going == 0, "choosing a stop sends the friends there first")
+	menu._toggle_controls()
+	await _frames(3)
+	check(menu._map_view.going == -1, "opening help calls the run off")
+	menu._controls.dismiss()
+	await _frames(5)
 	menu._select_chapter(3)
 	check(menu._selected_chapter == 0, "locked map stages cannot change the selected destination")
 	for i in 5:
@@ -112,8 +120,6 @@ func _run() -> void:
 	check(Progress.format_time(83.4) == "1:23.4", "times read as m:ss.s")
 
 	menu = await _open_menu()
-	menu._select_chapter(0)
-	check(menu._map_detail.text == "Stage 1 / 4  |  Best 1:23.4  |  1 death", "chapter records use clean separators without encoding artifacts")
 	check(not menu._play_buttons[1].disabled and menu._play_buttons[2].disabled, "clearing level 1 unlocks level 2 only")
 	check(get_root().gui_get_focus_owner() == menu._start_button and menu._latest_unlocked() == 1, "Start Game remembers the furthest unlocked level")
 	menu._enter_game()
@@ -121,9 +127,12 @@ func _run() -> void:
 	check(current_scene == menu and menu._chapters.visible, "existing saves go straight to the map without repeating the intro")
 	menu = current_scene
 	check(menu._chapters.visible and menu._selected_chapter == 1 and menu._map_title.text == Progress.LEVELS[1].title, "Start Game opens the shared map at the current chapter")
-	menu._map_play.pressed.emit()
-	await _frames(10)
-	check(current_scene is Level and current_scene.scene_file_path.ends_with("level_02.tscn"), "Play loads that level")
+	check(menu._map_view.here == 1, "the friends stand at the current chapter")
+	menu._play_buttons[1].pressed.emit()
+	for i in 240:
+		if current_scene is Level: break
+		await process_frame
+	check(current_scene is Level and current_scene.scene_file_path.ends_with("level_02.tscn"), "choosing a chapter loads its level once the friends arrive")
 
 	# Regression (playtest 4): restarting while the level is the current scene - as in
 	# real play - lost track of the current scene (get_tree() after leaving the tree).

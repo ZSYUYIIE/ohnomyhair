@@ -19,6 +19,8 @@ const HEART_EMPTY := preload("res://assets/art/ui/hud/heart_empty.png")
 ## One crooked door per room: green once cleared, brown for the room you're in, dusty red
 ## for the ones ahead. Door i has the same shape in every colour.
 const DOOR_ART := "res://assets/art/ui/hud/room_%s_%d.png"
+## A different crooked loop for each door (Crayon.loop seeds picked by eye).
+const DOOR_LOOPS := [1, 11, 2, 12]
 const DOOR_SIZE := Vector2(47, 65)
 var _doors := {}
 const PAUSE := preload("res://assets/art/ui/hud/pause.png")
@@ -108,7 +110,7 @@ func _paint() -> void:
 		var center := Vector2(x + step * 0.5, 49)
 		_view.draw_texture_rect(_door("current" if here else "done" if i < level.room_index else "todo", i), Rect2(center - DOOR_SIZE * 0.5, DOOR_SIZE), false)
 		# The one yellow ring up here: this is the room you're in.
-		if here: Crayon.loop(_view, Rect2(center - Vector2(35, 45), Vector2(70, 90)), Crayon.GOLD, 5.0)
+		if here: Crayon.loop(_view, Rect2(center - Vector2(34, 41), Vector2(68, 82)), Crayon.GOLD, 5.0, DOOR_LOOPS[i % 4])
 
 func _door(state: String, index: int) -> Texture2D:
 	var path := DOOR_ART % [state, index % 4 + 1]

@@ -30,13 +30,14 @@ func _run() -> void:
 		menu._open_chapters()
 		await settle()
 		for chapter in 4:
-			await click(menu._play_buttons[chapter].get_global_rect().get_center())
-			check(menu._selected_chapter == chapter and menu._map_view.selected == chapter,tag+": selection and yellow circle agree")
-			check(root.gui_get_focus_owner() == menu._play_buttons[chapter],tag+": mouse choice retains keyboard focus")
-			check(screen.encloses(menu._chapter_footer.get_global_rect()),tag+": selected title and GO fit")
-			check(not menu._map_detail.visible and not menu._chapter_shortcuts.visible,tag+": no permanent records or key strip")
-			check(menu._map_title.text == Progress.LEVELS[chapter].title,tag+": current chapter name is shown")
+			await point(menu._play_buttons[chapter].get_global_rect().get_center())
+			check(menu._selected_chapter == chapter and menu._map_view._ringed() == chapter,tag+": selection and yellow loop agree")
+			check(root.gui_get_focus_owner() == menu._play_buttons[chapter],tag+": the mouse takes keyboard focus along")
+			check(menu._map_title.visible and screen.encloses(menu._map_title.get_global_rect()),tag+": the chapter name fits")
+			check(menu._map_title.text == Progress.LEVELS[chapter].title,tag+": the pointed chapter is named")
 			await shot(tag+"-chapter-%d" % chapter)
+		await point(Vector2(screen.size.x*0.5,screen.size.y-2))
+		check(menu._map_view._ringed() == -1 and not menu._map_title.visible,tag+": no loop or name while nothing is pointed at")
 		var canvas: Control = menu._map_view.canvas
 		check(is_equal_approx(canvas.scale.x,canvas.scale.y) and screen.encloses(canvas.get_global_rect()),tag+": artwork and hit regions fit together")
 		menu._opening_button.pressed.emit()
@@ -97,13 +98,15 @@ func _run() -> void:
 func settle() -> void:
 	for i in 10: await process_frame
 	await RenderingServer.frame_post_draw
-func click(at: Vector2) -> void:
+func point(at: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = root.get_final_transform()*at
 	Input.parse_input_event(motion)
 	await settle()
+func click(at: Vector2) -> void:
+	await point(at)
 	var event := InputEventMouseButton.new()
-	event.position = motion.position
+	event.position = root.get_final_transform()*at
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	Input.parse_input_event(event)

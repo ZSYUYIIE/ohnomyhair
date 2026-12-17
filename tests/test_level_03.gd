@@ -289,31 +289,36 @@ func _room_3_prepared() -> void:
 func _tails_alone_comes_back() -> void:
 	await load_level(LevelScene, 2)
 	var o: float = level.rooms[2].global_position.x
+	# Out of her reach: holding skill next to him would take him along.
+	await walk_to(p2, o + 0.8 * TILE, 600, false)
 	await walk_to(p1, o + 4.0 * TILE)
 	hold(p1, "skill", true)
 	hold(p1, "jump", true)
 	await wait_until(func(): return p1.global_position.y < 2.6 * TILE, 300)
 	hold(p1, "jump", false)
-	hold(p1, "right", true)
-	await wait_until(func(): return p1.is_on_floor() and p1.global_position.x > o + 27 * TILE, 600)
-	hold(p1, "right", false)
+	# Stop on the take-off ledge and leave when the pool shower stops: a dip in the dye
+	# would mean starting over from the entry.
+	await walk_to(p1, o + 8.0 * TILE)
+	await wait_until(func(): return p1.is_on_floor(), 120)
+	check(p1.carrying == null, "setup: twin-tails really is alone")
+	var shower: ShowerHead = level.rooms[2].get_node("PoolShower")
+	await wait_until(func(): return not shower.is_active() and shower._cycle_time() < 0.15, 400)
 	hold(p1, "skill", false)
-	await _ticks(5)
-	check(p1.alive and p1.global_position.x > o + 27 * TILE and not level._busy, "alone: twin-tails can glide over without her friend (the exit waits for both)")
+	await glide_jump(p1, o + 8.4 * TILE, o + 27 * TILE)
+	check(p1.alive and p1.hp == p1.max_hp and p1.global_position.x > o + 27 * TILE and not level._busy, "alone: twin-tails can glide over without her friend (the exit waits for both)")
 	await walk_to(p1, o + 31.5 * TILE)
 	hold(p1, "skill", true)
 	hold(p1, "jump", true)
 	await wait_until(func(): return p1.global_position.y < 1.8 * TILE, 300)
 	hold(p1, "jump", false)
 	# Like on the way over: leave when the pool shower stops.
-	var pool_shower: ShowerHead = level.rooms[2].get_node("PoolShower")
-	await wait_until(func(): return not pool_shower.is_active() and pool_shower._cycle_time() < 0.15, 400)
+	await wait_until(func(): return not shower.is_active() and shower._cycle_time() < 0.15, 400)
 	hold(p1, "left", true)
 	await wait_until(func(): return p1.is_on_floor() or not p1.alive, 600)
 	hold(p1, "left", false)
 	hold(p1, "skill", false)
 	await _ticks(5)
-	check(p1.alive and p1.global_position.x < o + 12 * TILE, "alone: the return dryer lifts her back over to the start side (x=%.1f tiles)" % ((p1.global_position.x - o) / TILE))
+	check(p1.alive and p1.hp == p1.max_hp and p1.global_position.x < o + 12 * TILE, "alone: the return dryer lifts her back over to the start side (x=%.1f tiles)" % ((p1.global_position.x - o) / TILE))
 
 
 ## Restart after the lever: the cart sinks again, its dryer is off, the lever is back up.

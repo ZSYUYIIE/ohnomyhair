@@ -171,7 +171,7 @@ func _carry_alone_fails() -> void:
 	await _ticks(60)
 
 
-## Hair dye costs one heart and puts the friend back on safe ground; losing the last
+## Hair dye costs one heart and puts the friend back where they came in; losing the last
 ## heart opens the popup, and "Restart room" rebuilds the room (props reset), keeps the
 ## room and counts the death.
 func _death_respawns() -> void:
@@ -181,13 +181,18 @@ func _death_respawns() -> void:
 	check(lever.is_on, "setup: the room-2 lever is pulled")
 	await _ticks(10)
 	var dye: Node2D = level.get_node("Rooms/Room2/DyePool")
-	var safe := p2.global_position
+	var entry := p2.global_position
+	var mate := p1.global_position
+	# Standing on the take-off ledge first: that ledge must not become the return point.
+	p2.global_position = level.rooms[1].global_position + Vector2(240, 11 * TILE - Player.HALF_SIZE.y)
+	await _ticks(30)
 	p2.global_position = dye.global_position + Vector2(100, 20)
 	check(await wait_until(func(): return p2.hp == p2.max_hp - 1, 30), "dye costs exactly one heart")
 	check(p2.alive and not level.menu.is_open() and not paused, "with hearts left, dye is not a restart")
 	await _ticks(20)
-	check(p2.is_on_floor() and p2.global_position.distance_to(safe) < 8.0, "the friend is back on the safe ground they last stood on")
-	check(p2.hp == p2.max_hp - 1, "landing back on safe ground costs nothing more")
+	check(p2.is_on_floor() and p2.global_position.distance_to(entry) < 8.0, "the friend is back where they came into the room")
+	check(p1.global_position.distance_to(mate) < 8.0 and lever.is_on, "the other friend and the pulled lever stay as they are")
+	check(p2.hp == p2.max_hp - 1, "landing back at the entry costs nothing more")
 	for i in 2:
 		await _ticks(10)
 		p2.global_position = dye.global_position + Vector2(100, 20)

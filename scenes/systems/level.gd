@@ -149,7 +149,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart_room()
 
 
-## Hair dye with hearts to spare: a heart is gone and the friend is back on safe ground.
+## Hair dye with hearts to spare: a heart is gone and the friend is back where they came in.
 func _on_player_dunked(player: Player) -> void:
 	var at := player.global_position - rooms[room_index].global_position
 	Telemetry.log_event("dunk", self, {"player": player.player_id, "hair": player.ability.display_name,

@@ -1,7 +1,7 @@
 @tool
 class_name Hazard
 extends Area2D
-## Hair dye: a player overlapping it while active loses a heart and returns to safe ground.
+## Hair dye: a player overlapping it while active loses a heart and returns to where they came in.
 ## Position is the top-left corner.
 
 @export var size := Vector2(128, 64):
@@ -15,7 +15,6 @@ func _ready() -> void:
 	queue_redraw()
 	if Engine.is_editor_hint():
 		return
-	add_to_group("hazards")  # players never take a spot inside one as their safe ground
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	$Shape.shape = rect
@@ -34,8 +33,8 @@ func _physics_process(_delta: float) -> void:
 		_touch(body)
 
 
-## What touching it does: hair dye costs a heart and sends a player back to safe
-## ground (the last heart ends the attempt). Hazards that only hurt override this.
+## What touching it does: hair dye costs a heart and sends a player back to where they
+## came in (the last heart ends the attempt). Hazards that only hurt override this.
 func _touch(body: Node) -> void:
 	if body is Player:
 		body.dunk()
@@ -45,11 +44,6 @@ func _touch(body: Node) -> void:
 
 func is_active() -> bool:
 	return true
-
-
-## The hazard's area in world space (position is the top-left corner).
-func world_rect() -> Rect2:
-	return Rect2(global_position, size)
 
 
 ## Three paintings of the pool, 480 px long; a shorter pool uses the left part.

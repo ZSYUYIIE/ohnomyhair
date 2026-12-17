@@ -87,9 +87,11 @@ func _run() -> void:
 	for chapter in Progress.LEVELS.size():
 		menu = await open_menu()
 		menu._open_chapters()
-		menu._select_chapter(chapter)
 		menu._map_view.rooms_button.grab_focus()
 		menu._map_view.rooms_button.pressed.emit()
+		await frames()
+		check(menu._collection_kind == "room_chapters" and menu._collection_buttons.size() == 5, "Rooms asks which chapter first")
+		menu._collection_buttons[chapter].pressed.emit()
 		await frames()
 		var count := menu._collection_buttons.size() - 1
 		check(count == [4, 3, 4, 4][chapter] and menu._collection_kind == "rooms", "chapter %d lists its own rooms" % [chapter + 1])

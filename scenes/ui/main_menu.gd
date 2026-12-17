@@ -39,12 +39,8 @@ var _chapters: Control
 var _chapter_back: Button
 var _help_from_chapters := false
 var _selected_chapter := 0
-var _map_play: Button
 var _map_title: Label
-var _map_detail: Label
 var _map_view: Control
-var _chapter_footer: VBoxContainer
-var _chapter_shortcuts: Label
 var _collection: Control
 var _collection_buttons: Array[Button] = []
 var _collection_return: Control
@@ -132,7 +128,8 @@ func _paint_loop(b: Button, loop: Rect2) -> void:
 func _input(event: InputEvent) -> void:
 	if UiTheme.note_input(event):
 		for b in _menu_buttons: b.queue_redraw()
-		_map_view.play_button.queue_redraw()
+		_map_view.show_pointed()
+		for b in [_opening_button, _chapter_back, _map_view.rooms_button]: b.queue_redraw()
 
 ## Keep the hit areas glued to the painted words however the page is fitted.
 func _place_cover_buttons() -> void:
@@ -194,18 +191,12 @@ func _build_chapters() -> void:
 	_play_buttons = _map_view.buttons
 	_chapter_back = _map_view.back
 	_opening_button = _map_view.opening_button
-	_map_play = _map_view.play_button
 	_map_title = _map_view.stage_name
-	_map_detail = _map_view.stage_detail
-	_chapter_footer = _map_view.footer
-	_chapter_shortcuts = _map_view.shortcuts
-	_map_view.chapter_selected.connect(_select_chapter)
-	_map_view.play_requested.connect(func(): play(_selected_chapter))
+	_map_view.chapter_pointed.connect(_select_chapter)
+	_map_view.play_requested.connect(play)
 	_map_view.back_requested.connect(_close_chapters)
 	_map_view.opening_requested.connect(_open_story)
-	_map_view.rooms_requested.connect(_open_rooms)
-	for i in _play_buttons.size():
-		_play_buttons[i].focus_entered.connect(_select_chapter.bind(i))
+	_map_view.rooms_requested.connect(_open_room_chapters)
 	_select_chapter(_latest_unlocked())
 	_chapters.hide()
 
@@ -215,11 +206,6 @@ func _chapter_name(index: int) -> String:
 func _select_chapter(index: int) -> void:
 	if not Progress.is_unlocked(index): return
 	_selected_chapter = index
-	_map_title.text = _chapter_name(index)
-	_map_detail.text = "Stage %d / %d" % [index + 1, Progress.LEVELS.size()]
-	if Progress.is_cleared(index):
-		var deaths := Progress.best_deaths(index)
-		_map_detail.text += "  |  Best %s  |  %d %s" % [Progress.format_time(Progress.best_time(index)), deaths, "death" if deaths == 1 else "deaths"]
 	var names: Array[String] = []
 	for i in Progress.LEVELS.size(): names.append(_chapter_name(i))
 	_map_view.refresh(index, names)
@@ -241,12 +227,13 @@ func _open_chapters(selected: int = -1) -> void:
 	if opener in _menu_buttons: _chapters_button = opener
 	for b in _menu_buttons: b.focus_mode = Control.FOCUS_NONE
 	_map_view.rooms_button.visible = Progress.campaign_completed()
-	_chapters.show()
 	_select_chapter(selected if Progress.is_unlocked(selected) else _latest_unlocked())
+	if not _chapters.visible: _map_view.stand_at(_selected_chapter)
+	_chapters.show()
 	var enabled: Array[Button] = []
 	for b in _play_buttons:
 		if not b.disabled: enabled.append(b)
-	enabled.append_array([_map_play, _opening_button, _chapter_back])
+	enabled.append_array([_opening_button, _chapter_back])
 	if _map_view.rooms_button.visible: enabled.append(_map_view.rooms_button)
 	for b in enabled: b.focus_mode = Control.FOCUS_ALL
 	UiTheme.focus_loop(enabled)
@@ -257,11 +244,12 @@ func _open_chapters(selected: int = -1) -> void:
 			var at: int = side[1]
 			if at >= 0 and at < _play_buttons.size() and not _play_buttons[at].disabled:
 				b.set("focus_neighbor_" + side[0], _play_buttons[at].get_path())
-		b.focus_neighbor_bottom = _map_play.get_path()
+		b.focus_neighbor_bottom = _opening_button.get_path()
 		b.focus_neighbor_top = _chapter_back.get_path()
 	UiTheme.focus_if_visible.call_deferred(_play_buttons[_selected_chapter])
 
 func _close_chapters() -> void:
+	_map_view.stop_run()
 	_chapters.hide()
 	for b in _menu_buttons: b.focus_mode = Control.FOCUS_ALL
 	_refresh_continue()
@@ -516,9 +504,10 @@ func _close_all_screens() -> void:
 
 ## Story and postgame room collections share a modal with a contained focus loop.
 func _open_collection(title: String, subtitle: String, kind: String) -> VBoxContainer:
+	_map_view.stop_run()
 	_collection_return = get_viewport().gui_get_focus_owner()
 	_collection_kind = kind
-	for b in _menu_buttons + _play_buttons + [_map_play, _opening_button, _chapter_back, _map_view.rooms_button]:
+	for b in _menu_buttons + _play_buttons + [_opening_button, _chapter_back, _map_view.rooms_button]:
 		b.focus_mode = Control.FOCUS_NONE
 	_collection_buttons.clear()
 	_collection = ColorRect.new()
@@ -579,6 +568,20 @@ func _replay_story(ending: bool) -> void:
 		_collection.show()
 		UiTheme.focus_if_visible.call_deferred(_collection_buttons[1 if ending else 0]))
 
+## Rooms on the map: first which chapter, then which room.
+func _open_room_chapters() -> void:
+	if not Progress.campaign_completed() or _controls.visible or is_instance_valid(_collection): return
+	var box := _open_collection("Rooms", "Which chapter?", "room_chapters")
+	for i in Progress.LEVELS.size():
+		_collection_button(box, Progress.LEVELS[i].title, func():
+			var opener := _collection_return
+			_collection.queue_free()
+			_collection = null
+			_select_chapter(i)
+			_open_rooms()
+			_collection_return = opener)
+	_finish_collection(box)
+
 func _open_rooms() -> void:
 	if not Progress.campaign_completed() or _controls.visible or is_instance_valid(_collection): return
 	var chapter: Node = load(Progress.LEVELS[_selected_chapter].path).instantiate()
@@ -618,12 +621,13 @@ func _toggle_controls(tab: int = 3) -> void:
 	if _controls.visible:
 		_controls.dismiss()
 		return
+	_map_view.stop_run()
 	_help_from_chapters = _chapters.visible
-	for b in _menu_buttons + _play_buttons + [_opening_button, _chapter_back, _map_play, _map_view.rooms_button]: b.focus_mode = Control.FOCUS_NONE
+	for b in _menu_buttons + _play_buttons + [_opening_button, _chapter_back, _map_view.rooms_button]: b.focus_mode = Control.FOCUS_NONE
 	_controls.open(tab)
 
 func _guide_closed() -> void:
-	for b in _menu_buttons + _play_buttons + [_opening_button, _chapter_back, _map_play]: b.focus_mode = Control.FOCUS_ALL
+	for b in _menu_buttons + _play_buttons + [_opening_button, _chapter_back]: b.focus_mode = Control.FOCUS_ALL
 	if _help_from_chapters:
 		_open_chapters(_selected_chapter)
 	else:
@@ -658,7 +662,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _chapters.visible:
 		if event.is_action_pressed("menu_play"):
 			get_viewport().set_input_as_handled()
-			play(_selected_chapter)
+			_map_view.travel(_selected_chapter)
 			return
 		for i in _play_buttons.size():
 			if event.is_action_pressed("chapter_%d" % [i + 1]):

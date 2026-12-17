@@ -35,7 +35,7 @@ func _ready() -> void:
 	basics.add_child(row)
 	row.add_child(_player_keys(1))
 	row.add_child(_player_keys(2))
-	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: every hit or dip in hair dye costs one. Out of hearts? The room restarts.\nEvery new room refills your hearts and saves your progress.", 24))
+	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: every hit costs one. Hair dye costs one too, and sends you back to where you came in.\nOut of hearts? The room restarts.\nEvery new room refills your hearts and saves your progress.", 24))
 	basics.add_child(_text("ROOM SHORTCUTS", "Esc or the pause button  Pause     R  Restart room\nHold S / ↓ to drop through shelves. Press down to let go when carried.", 24))
 	basics.add_child(_text("LEVERS", "Twin-Tails: tap skill near a lever to move its platform. Tap again to bring it back.", 24))
 	if Progress.CLIPS_ENABLED: basics.add_child(_text("GOLDEN HAIR CLIPS", "Some rooms hide a golden clip on a harder path. You never need one to finish, but the map counts them.", 24))
@@ -66,7 +66,7 @@ func _ready() -> void:
 	var navigation := _page("Shortcuts")
 	for entry in [
 		["ALL MENUS", "Arrow keys / Tab: move focus. Shift + Tab: previous control.\nEnter / Space: activate the focused button. Mouse: point and click."],
-		["TITLE & CHAPTERS", "Start Game: intro on the first visit only, then map. I or Story: replay opening / ending (ending unlocks after completion). Rooms unlocks after all chapters are cleared. Room replays keep chapter records unchanged. F1 / H: open this shortcut guide. Esc on the title: quit (desktop).\nChapter menu: ← / → or 1–4 (also numpad) selects an unlocked chapter. P plays it. Esc goes back."],
+		["TITLE & CHAPTERS", "Start Game: intro on the first visit only, then map. I or Story: replay opening / ending (ending unlocks after completion). Rooms unlocks after all chapters are cleared. Room replays keep chapter records unchanged. F1 / H: open this shortcut guide. Esc on the title: quit (desktop).\nChapter menu: ← / → or 1–4 (also numpad) points at an unlocked chapter. Enter, P or a click runs there and plays it; again skips the run. Esc goes back."],
 		["PLAYING & PAUSING", "Esc: pause / resume. R: restart the current room, including from pause or death.\nF1 / H: pause and open help. Esc from help returns to pause; Esc again resumes."],
 		["CHECKPOINTS & TEAMWORK", "Room checkpoints are automatic. The surprise chair in The Assistant swaps your haircuts when you pass it.\nHold S / ↓ to drop through shelves; press down to let go when carried."],
 		["STORY & HELP", "CGs: click, any key or controller button turns the page. Esc, controller B / Start or Skip ends it. Automatic CGs run once per save; Story replays return to the collection.\nIn help: Page Up / Page Down or mouse wheel scrolls. Focus the tabs and use ← / → to switch pages. Esc / F1 / H closes help."],
