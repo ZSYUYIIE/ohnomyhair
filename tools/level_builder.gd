@@ -187,6 +187,12 @@ class RoomBuilder:
 		s.phase = phase
 		return add(s, name)
 
+	## Golden hair clip (optional collectible) centered in a tile: put it on a harder path.
+	func clip(col: int, row: int) -> Node2D:
+		var c := HairClip.new()
+		c.position = _center(col, row)
+		return add(c, "HairClip")
+
 	## Growth tonic bottle (+1 hair) centered in a tile.
 	func tonic(name: String, col: int, row: int) -> Node2D:
 		var t := GrowthTonic.new()

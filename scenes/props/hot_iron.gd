@@ -17,7 +17,6 @@ extends Hazard
 		_t = 0.0
 		queue_redraw()
 
-const ART := preload("res://assets/art/props/prop_iron.png")  # cold | warming | hot, 64x32 each
 const FRAME := Vector2(64, 32)
 
 var _t := 0.0

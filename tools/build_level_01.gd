@@ -1,12 +1,13 @@
 extends LevelBuilder
 ## Generates the greybox L1 "Fresh Cut": res://scenes/levels/level_01.tscn.
 ## Teaches each haircut's skill, then the carry and launch, then twists the carry into
-## the Sling Dash (docs/design/refinement.md). No enemies.
+## the Sling Dash (docs/design/refinement.md), then a final exam room that chains
+## launch, a timed lever, a carry and a regrowing gel wall. No enemies.
 ## Rerunning OVERWRITES the scene (see LevelBuilder).
 ## Run: godot --headless --path . --script res://tools/build_level_01.gd
 
 
-const CURTAIN_REGROW := 2.0
+const CURTAIN_REGROW := 1.7
 const BG := "res://assets/art/l1/%s.png"
 
 
@@ -20,7 +21,7 @@ func _configure() -> void:
 
 
 func _rooms() -> Array:
-	return [_room_1(), _room_2(), _room_3()]
+	return [_room_1(), _room_2(), _room_3(), _room_4()]
 
 
 ## Room 1: each friend learns their own move, and needs the other once.
@@ -38,14 +39,13 @@ func _room_1() -> RoomBuilder:
 	var lever := rb.lever("Lever", 34, 14)
 	rb.block("Bridge", 22, 9, 10, 1, Vector2i(0, 6), lever)
 	rb.exit(36, 12)
-	rb.hint("P1:  A / D move   W jump        Twin-Tails ({tt}): HOLD {tt.skill} to glide", Vector2(48, 290))
-	rb.hint("P2:  arrow keys move & jump    Pompadour ({pomp}): {pomp.skill} to dash", Vector2(48, 318))
-	rb.hint("Hair-gel wall!\n{pomp}: dash into it with  {pomp.skill}", Vector2(380, 236))
-	rb.hint("Too far for {pomp}...\n{tt}: jump, then HOLD {tt.skill} to glide", Vector2(740, 190))
-	rb.hint("{tt}: press {tt.skill}\nat the lever", Vector2(1040, 300))
+	rb.hint("{pomp}: {pomp.skill} dashes through gel.", Vector2(300, 140), Vector2(300, 76))
+	rb.hint("Glide across together.\n{tt}: {tt.skill} pulls the lever on the far side.", Vector2(760, 220), Vector2(370, 76))
 	rb.gate("Gel wall", ["dash_gel"])
 	rb.gate("10-wide pit to the lever", ["glide"], {"gap": 10, "drop": 0})
 	rb.gate("Bridge lever", ["lever"])
+	# Golden clip: high over the plateau - a launch the next room teaches, used early.
+	rb.clip(13, 8)
 	return rb
 
 
@@ -62,13 +62,13 @@ func _room_2() -> RoomBuilder:
 	var lever := rb.lever("Lever", 30, 12)
 	rb.block("RisingStep", 25, 19, 2, 3, Vector2i(0, -3), lever, true)
 	rb.exit(36, 10)
-	rb.hint("Deadly hair dye!\n{tt}: stand next to {pomp} and HOLD {tt.skill} to grab,\nthen jump from the high ledge", Vector2(40, 330))
-	rb.hint("^ take off here", Vector2(236, 500))
-	rb.hint("Too high!\nA Pompadour launches whoever\nstands on its head:  {pomp.skill}", Vector2(612, 420))
-	rb.hint("{tt}: {tt.skill} pulls the lever", Vector2(880, 300))
+	rb.hint("{tt}: hold {tt.skill} beside your friend to carry.\nJump from the high ledge and keep gliding.", Vector2(40, 270), Vector2(350, 76))
+	rb.hint("Ride on Pompadour's head; {pomp.skill} launches.\n{tt}: {tt.skill} pulls the lever above.", Vector2(740, 260), Vector2(420, 76))
 	rb.gate("8-wide dye pool, both friends", ["carry"], {"gap": 8, "drop": 2})
 	rb.gate("6-up cliff", ["launch"], {"rise": 6})
 	rb.gate("Step lever", ["lever"])
+	# Golden clip: one more launch, from the top of the cliff.
+	rb.clip(31, 4)
 	return rb
 
 
@@ -91,8 +91,44 @@ func _room_3() -> RoomBuilder:
 	# Ceiling to the dye: no way over or under it.
 	rb.gel_wall("GelCurtain", 23, 1, 2, 19, CURTAIN_REGROW)
 	rb.exit(36, 12)
-	rb.hint("This gel grows back!", Vector2(600, 40))
 	rb.gate("Regrowing gel curtain over dye", ["sling"])
-	rb.hint("{pomp} hanging from {tt}'s hair:
-press  {pomp.skill}  to get flung through", Vector2(40, 330))
+	rb.hint("Carry Pompadour, then {pomp.skill} for a sling dash.\nThe gel grows back: cross together.", Vector2(40, 270), Vector2(420, 76))
+	# Golden clip: a launch up from the take-off counter.
+	rb.clip(14, 4)
+	return rb
+
+
+## Room 4: the chapter's exam - every verb so far, in one chain, with two clocks.
+##  1. Launch twin-tails onto the 6-up counter (pompadour can't follow by himself).
+##  2. Her lever raises a step for him - but it springs back after a few seconds, so he
+##     must already be waiting beside it (the step is 3 up, the counter 3 more: L1 R2's).
+##  3. Carry him over the 10-wide dye from 2 higher (carry reaches 11.4; his jump 7.0).
+##  4. His dash opens a gel wall that grows back: she must be right behind him.
+## Twin-tails can glide the dye alone, but only his dash opens the way to the exit.
+const SPLIT_ENDS_SPRING := 4.0
+const SPLIT_ENDS_REGROW := 2.5
+func _room_4() -> RoomBuilder:
+	var rb := RoomBuilder.new(self, room_node("Room4", "4 - Split Ends", Color("f6e6d8"), BG % "bg_l1_02_washing_basin"))
+	rb.solid(0, 19, 8, 22)      # start floor
+	rb.solid(9, 13, 14, 22)     # counter, 6 up
+	rb.dye_pool("DyePool", 15, 20, 10, 2)
+	rb.solid(15, 22, 24, 22)
+	rb.solid(25, 15, 38, 22)    # far ledge, 2 below the counter
+	rb.spawn(1, 2, 19)
+	rb.spawn(2, 4, 19)
+	# At the counter's left edge, away from the take-off: skill beside a lever pulls it
+	# instead of grabbing a friend.
+	var lever := rb.lever("StepLever", 9, 12, SPLIT_ENDS_SPRING)
+	rb.block("SpringStep", 7, 19, 2, 3, Vector2i(0, -3), lever, true)
+	rb.stripes("WaitHere", 7, 8, 19)
+	rb.gel_wall("GelWall", 31, 10, 2, 5, SPLIT_ENDS_REGROW)
+	rb.exit(35, 12)
+	rb.gate("6-up counter", ["launch"], {"rise": 6})
+	rb.gate("Spring lever step, timed", ["lever"])
+	rb.gate("10-wide dye pool from 2 up, both friends", ["carry"], {"gap": 10, "drop": 2})
+	rb.gate("Regrowing gel wall", ["dash_gel"])
+	rb.hint("Launch {tt} up. Her lever only holds\nthe step for a moment: wait on the stripes!", Vector2(40, 250))
+	rb.hint("Carry across, then {pomp.skill} through the gel -\nit grows back, so stay close!", Vector2(560, 150))
+	# Golden clip: a launch up from the far ledge, before the gel grows back.
+	rb.clip(28, 6)
 	return rb

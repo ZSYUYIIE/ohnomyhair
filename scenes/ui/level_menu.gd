@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Runs while the tree is paused. Arrow keys / Enter (or the mouse) pick a button;
 ## R restarts the room straight from the death popup or the pause menu.
 
-signal chosen(action: String)  # "restart", "menu", "resume", "next", "replay"
+signal chosen(action: String)  # "restart", "menu", "map", "resume", "next", "replay", "rooms"
 
 var _dim: ColorRect
 var _panel: PanelContainer
@@ -31,8 +31,8 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(540, 0)
-	_panel.add_theme_stylebox_override("panel", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 4, 26, 24))
+	_panel.custom_minimum_size = Vector2(560, 0)
+	_panel.add_theme_stylebox_override("panel", UiTheme.paper(UiTheme.CREAM, UiTheme.INK, 4.0, 26.0))
 	center.add_child(_panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 12)
@@ -57,15 +57,15 @@ func is_open() -> bool:
 func show_death(who: String) -> void:
 	_can_resume = false
 	_can_restart = true
-	_open("Bad haircut!", "%s got snipped. Press R to try the room again." % who,
+	_open("Bad haircut!", "%s ran out of hair. Press R to try the room again." % who,
 			[["Restart room", "restart"], ["Main menu", "menu"]])
 
 
 func show_pause(level_title: String, room_title: String) -> void:
 	_can_resume = true
 	_can_restart = true
-	_open("Paused", "%s\n%s" % [level_title, room_title],
-			[["Resume", "resume"], ["How to play & combos", "help"], ["Restart room", "restart"], ["Main menu", "menu"]])
+	_open("Paused", "%s  ·  %s\nProgress saves at every room." % [level_title, room_title],
+			[["Resume", "resume"], ["How to play & combos", "help"], ["Restart room", "restart"], ["Chapter map", "map"], ["Main menu", "menu"]])
 
 
 ## stats: {time, deaths, best_time, new_best, has_next, ending}
@@ -75,6 +75,8 @@ func show_results(level_title: String, stats: Dictionary) -> void:
 	var lines := "Time   %s%s\nDeaths   %d\nBest   %s" % [
 		Progress.format_time(stats.time), "   NEW BEST!" if stats.new_best else "",
 		stats.deaths, Progress.format_time(stats.best_time)]
+	if stats.get("clips_total", 0) > 0:
+		lines += "\nGolden clips   %d / %d" % [stats.clips, stats.clips_total]
 	if stats.get("ending", "") != "":
 		lines = stats.ending + "\n\n" + lines
 	var buttons := []
@@ -120,10 +122,10 @@ func _open(title: String, body: String, buttons: Array) -> void:
 		c.queue_free()
 	_guide.hide()
 	_panel.show()
-	var t := UiTheme.heading(title, 40, UiTheme.PINK.darkened(0.18))
+	var t := UiTheme.heading(title, 46, UiTheme.PINK.darkened(0.18))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(t)
-	var b := UiTheme.label(body, 20)
+	var b := UiTheme.label(body, 24)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(420, 0)
@@ -132,7 +134,7 @@ func _open(title: String, body: String, buttons: Array) -> void:
 	for entry in buttons:
 		var button := Button.new()
 		button.text = entry[0]
-		button.custom_minimum_size = Vector2(0, 48)
+		button.custom_minimum_size = Vector2(0, 54)
 		button.pressed.connect(_on_pressed.bind(entry[1]))
 		_box.add_child(button)
 		focus_buttons.append(button)

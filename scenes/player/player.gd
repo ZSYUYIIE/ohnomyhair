@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## one-way pad on top of the head so the other can stand on it (for the launch).
 
 signal died(player: Player)
+## Fell in hair dye with hearts to spare: lost one and is back on safe ground.
+signal dunked(player: Player)
 signal appearance_changed
 
 enum Hair { TWIN_TAILS, POMPADOUR }
@@ -58,8 +60,6 @@ const CARRY_HANG := Vector2(0, 30)
 @onready var head_pad: AnimatableBody2D = $HeadPad
 @onready var hit_box: Area2D = $HitBox
 @onready var shape: CollisionShape2D = $CollisionShape2D
-@onready var label: Label = $Label
-@onready var _label_home := label.position
 
 var ability: HairAbility
 var facing := 1.0
@@ -97,6 +97,14 @@ var updrafts: Array[Node] = []
 var _was_on_floor := true
 var _peak_fall := 0.0
 var _squash_tween: Tween
+## Last solid, non-moving ground stood on long enough to trust: where hair dye puts you back.
+var _safe_pos := Vector2.ZERO
+var _safe_time := 0.0
+## Seconds on the same safe ground before it becomes the dye return point.
+const SAFE_GROUND_TIME := 0.1
+## Moving further than this in one physics step is a teleport, not a walk.
+const TILE_JUMP := 48.0
+var _last_ground_check := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -104,10 +112,8 @@ func _ready() -> void:
 		_actions[a] = StringName("p%d_%s" % [player_id, a])
 	add_to_group("players")
 	add_collision_exception_with(head_pad)
-	label.text = "P%d" % player_id
-	label.add_theme_font_override("font",UiTheme.body_font())
-	label.add_theme_constant_override("outline_size",2)
 	hp = max_hp
+	_safe_pos = global_position  # until respawn_at() / real ground says otherwise
 	set_hair(hair)
 	visual.add_child(WetDrips.new(self))
 
@@ -173,7 +179,12 @@ func restyle_next() -> void:
 		set_hair(mate.hair)
 		mate.set_hair(mine)
 	if level:
-		level.show_banner("SNIP!  P%d → %s\n%s %s / %s %s" % [player_id, ability.display_name, "G" if player_id == 1 else "K", HAIR_INFO[hair].skill, "F" if player_id == 1 else "L", HAIR_INFO[hair].attack], 2.0)
+		level.show_banner("SNIP!  %s is now %s\n%s %s  ·  %s %s" % [controls_name(), ability.display_name, "G" if player_id == 1 else "K", HAIR_INFO[hair].skill, "F" if player_id == 1 else "L", HAIR_INFO[hair].attack], 2.0)
+
+
+## Who this is in words, without a P1/P2 tag: the keys they play with.
+func controls_name() -> String:
+	return "WASD" if player_id == 1 else "Arrows"
 
 
 ## Picks the animation from what the haircut is doing, else from movement.
@@ -187,7 +198,6 @@ func _process(_delta: float) -> void:
 		Sound.play("land", 0.1, -4.0)
 	_peak_fall = 0.0 if grounded else maxf(_peak_fall, velocity.y)
 	_was_on_floor = grounded
-	label.visible = carried_by == null  # hanging below the carrier, it would cover their face
 
 	var anim := ability.anim()
 	if anim == &"":
@@ -290,6 +300,42 @@ func _physics_process(delta: float) -> void:
 		rider.global_position.y += global_position.y - y_before
 		rider.velocity.y = minf(rider.velocity.y, 0.0)
 	ability.after_move()
+	_track_safe_ground(delta)
+
+
+func _track_safe_ground(delta: float) -> void:
+	# A teleport (respawn, room pan, a test) starts the count again: the time must be
+	# spent standing on the ground we'd save, not on wherever we stood before.
+	var jumped := global_position.distance_to(_last_ground_check) > TILE_JUMP
+	_last_ground_check = global_position
+	if jumped or not is_on_floor() or carried_by or not _floor_is_solid() or _in_hazard():
+		_safe_time = 0.0
+		return
+	_safe_time += delta
+	if _safe_time >= SAFE_GROUND_TIME:
+		_safe_pos = global_position
+
+
+## Standing in (or touching) hair dye or a flat iron is never safe ground.
+func _in_hazard() -> bool:
+	var me := Rect2(global_position - HALF_SIZE, HALF_SIZE * 2.0).grow(4.0)
+	for h in get_tree().get_nodes_in_group("hazards"):
+		if me.intersects(h.world_rect()):
+			return true
+	return false
+
+
+## Static scenery only: lifts move away, gel and doors can vanish, heads walk off.
+func _floor_is_solid() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y > -0.7:
+			continue
+		var body := c.get_collider()
+		if body is TileMapLayer:
+			return true
+		return body is StaticBody2D and not (body is BreakableWall or body is Door)
+	return false
 
 
 func _jump(v: float, can_cut: bool) -> void:
@@ -430,7 +476,6 @@ func _ease_visual_to(offset: Vector2) -> void:
 	visual.position = visual.position.lerp(offset, 0.3)
 	if visual.position.distance_to(offset) < 0.5:
 		visual.position = offset
-	label.position = _label_home + visual.position
 
 
 ## Overlapping friends must not stand on each other's head pads.
@@ -450,9 +495,43 @@ func _apart_from(other: Player) -> bool:
 
 # --- Death / respawn ----------------------------------------------------------
 
+## Hair dye costs one heart and puts you back on the last safe ground you stood on.
+## Only the last heart ends the attempt (the level then offers a room restart).
+func dunk() -> void:
+	if not alive:
+		return
+	Sound.play("splash")
+	if hp <= 1:
+		die()
+		return
+	hp -= 1
+	_snip_hair()
+	Sound.play("hurt")
+	rope_provider = null
+	drop()
+	if carried_by:
+		carried_by.drop()
+	var mate := teammate()
+	if mate:
+		# Landing on a friend who stands there: let them walk apart before head pads count.
+		_set_pads_with(mate, false)
+		_separating = mate
+	global_position = _safe_pos
+	velocity = Vector2.ZERO
+	visual.position = Vector2.ZERO
+	control_lock = 0.0
+	_buffer = 0.0
+	_coyote = 0.0
+	_safe_time = 0.0
+	ability.reset()
+	_invincible = maxf(_invincible, 1.0)
+	dunked.emit(self)
+
+
 func die() -> void:
 	if not alive:
 		return
+	hp = 0
 	alive = false
 	Sound.play("death", 0.0)
 	rope_provider = null
@@ -476,7 +555,8 @@ func respawn_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	visual.position = Vector2.ZERO
-	label.position = _label_home
+	_safe_pos = pos
+	_safe_time = 0.0
 	_coyote = 0.0
 	_buffer = 0.0
 	control_lock = 0.0

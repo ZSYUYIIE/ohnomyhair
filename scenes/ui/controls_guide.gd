@@ -18,14 +18,14 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(1080, 620)
-	panel.add_theme_stylebox_override("panel", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 4, 26, 18))
+	panel.custom_minimum_size = Vector2(1180, 660)
+	panel.add_theme_stylebox_override("panel", UiTheme.paper(UiTheme.CREAM, UiTheme.INK, 4.0, 18.0))
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
-	box.add_child(UiTheme.heading("A little teamwork goes a long way.", 34))
-	box.add_child(UiTheme.label("Skills follow the haircut. Mouse wheel / Page Down to scroll for more.", 20, UiTheme.MUTED))
+	box.add_child(UiTheme.heading("A little teamwork goes a long way.", 38))
+	box.add_child(UiTheme.label("Skills follow the haircut. Mouse wheel / Page Down to scroll for more.", 22, UiTheme.MUTED))
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(_tabs)
@@ -35,9 +35,10 @@ func _ready() -> void:
 	basics.add_child(row)
 	row.add_child(_player_keys(1))
 	row.add_child(_player_keys(2))
-	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: lose them all and you both restart the room.", 20))
-	basics.add_child(_text("ROOM SHORTCUTS", "Esc  Pause / resume     R  Restart room\nHold S / ↓ to drop through shelves. Press down to let go when carried.", 20))
-	basics.add_child(_text("LEVERS", "Twin-Tails: tap skill near a lever to move its platform. Tap again to bring it back. Holding the key does not repeatedly switch it.", 20))
+	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: every hit or dip in hair dye costs one. Out of hearts? The room restarts.\nEvery new room refills your hearts and saves your progress.", 24))
+	basics.add_child(_text("ROOM SHORTCUTS", "Esc or the pause button  Pause     R  Restart room\nHold S / ↓ to drop through shelves. Press down to let go when carried.", 24))
+	basics.add_child(_text("LEVERS", "Twin-Tails: tap skill near a lever to move its platform. Tap again to bring it back.", 24))
+	basics.add_child(_text("GOLDEN HAIR CLIPS", "Some rooms hide a golden clip on a harder path. You never need one to finish, but the map counts them.", 24))
 	var combos := _page("Hair combos")
 	for entry in [
 		["01  CARRY & GLIDE", "Twin-Tails: hold skill beside your friend to pick them up. Jump and keep holding to glide together."],
@@ -46,7 +47,7 @@ func _ready() -> void:
 		["04  HAIR CATCH", "Pompadour parries. Twin-Tails holds skill on the ground to catch the blue scissor; release to toss up."],
 		["05  WARM AIR", "Glide into a hair dryer to rise - carrying your friend too, just slower. Riding on her head goes up fastest."],
 	]:
-		combos.add_child(_text(entry[0], entry[1], 18))
+		combos.add_child(_text(entry[0], entry[1], 24))
 	var styles := _page("Story & checkpoints")
 	for entry in [
 		["01  ONE SNIP TOO MANY", "Two friends arrive at closing time, hoping for a fresh look. The barber leaves them with his robot assistant. Something's off: the assistant cuts too much, and their hair reveals unexpected powers."],
@@ -57,10 +58,10 @@ func _ready() -> void:
 		["ROOM CHECKPOINTS", "Reaching the next room sets your restart point automatically. R restarts that room with its starting haircuts, health and obstacles restored."],
 		["SOMETHING'S OFF...", "The surprise chair and the assistant's damaging scissors can swap your two haircuts. Your movement keys stay yours; skills follow the haircut. Check your portrait and skill hints, then help each other adapt."],
 	]:
-		styles.add_child(_text(entry[0], entry[1], 18))
+		styles.add_child(_text(entry[0], entry[1], 22))
 	var about := _page("About")
 	about.add_child(UiTheme.heading("Oh No My Hair!", 38))
-	about.add_child(_text("CREATED FOR", "GameJamPlus 26/27\nNPC Union\nSingapore", 26))
+	about.add_child(_text("CREATED FOR", "GameJamPlus 26/27\nNPC Union\nSingapore", 28))
 	about.add_child(_text("BAD HAIR. GOOD FRIENDS.", "One bad haircut. Two good friends. Escape the salon together.\nUse the other tabs for controls, hair combos and checkpoints.", 23))
 	var navigation := _page("Shortcuts")
 	for entry in [
@@ -70,15 +71,13 @@ func _ready() -> void:
 		["CHECKPOINTS & TEAMWORK", "Room checkpoints are automatic. The surprise chair in The Assistant swaps your haircuts when you pass it.\nHold S / ↓ to drop through shelves; press down to let go when carried."],
 		["STORY & HELP", "CGs: click, any key or controller button turns the page. Esc, controller B / Start or Skip ends it. Automatic CGs run once per save; Story replays return to the collection.\nIn help: Page Up / Page Down or mouse wheel scrolls. Focus the tabs and use ← / → to switch pages. Esc / F1 / H closes help."],
 	]:
-		navigation.add_child(_text(entry[0], entry[1], 20))
+		navigation.add_child(_text(entry[0], entry[1], 22))
 	_close = Button.new()
 	_close.text = "Got it  /  Esc"
-	_close.custom_minimum_size.y = 48
+	_close.custom_minimum_size.y = 54
 	_close.pressed.connect(dismiss)
 	box.add_child(_close)
 	var bar := _tabs.get_tab_bar()
-	_tabs.add_theme_stylebox_override("tab_selected", UiTheme.card(Color("f9e39b"), UiTheme.WALNUT, 2, 8, 10))
-	_tabs.add_theme_stylebox_override("tab_unselected", UiTheme.card(Color.WHITE, Color("c5b9c5"), 1, 8, 10))
 	_tabs.add_theme_color_override("font_selected_color", UiTheme.INK)
 	_tabs.add_theme_color_override("font_unselected_color", UiTheme.MUTED)
 	_tabs.add_theme_stylebox_override("tab_focus", theme.get_stylebox("focus", "Button"))
@@ -135,19 +134,19 @@ func _page(title: String) -> VBoxContainer:
 func _player_keys(id: int) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UiTheme.card(Color.WHITE, UiTheme.WALNUT, 2, 10, 14))
+	panel.add_theme_stylebox_override("panel", UiTheme.paper(Color.WHITE, UiTheme.PINK if id == 1 else UiTheme.BLUE, 3.0, 14.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
-	col.add_child(UiTheme.heading("P1  /  TWIN-TAILS" if id == 1 else "P2  /  POMPADOUR", 25))
-	col.add_child(UiTheme.label("A / D   Move     W   Jump\nG   Hold: glide / carry   Tap: lever\nF   Hair whip to stun" if id == 1 else "← / →   Move     ↑   Jump\nK   Dash / launch a friend\nL   Parry flying scissors", 20))
+	col.add_child(UiTheme.heading("TWIN-TAILS  ·  left keys" if id == 1 else "POMPADOUR  ·  arrow keys", 28, UiTheme.PINK.darkened(0.15) if id == 1 else UiTheme.BLUE.darkened(0.15)))
+	col.add_child(UiTheme.label("A / D   Move     W   Jump\nG   Hold: glide / carry   Tap: lever\nF   Hair whip to stun" if id == 1 else "← / →   Move     ↑   Jump\nK   Dash / launch a friend\nL   Parry flying scissors", 24))
 	return panel
 
 
 func _text(title: String, body: String, font_size: int) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
-	col.add_child(UiTheme.label(title, 16, UiTheme.MUTED))
+	col.add_child(UiTheme.label(title, 19, UiTheme.MUTED))
 	var text := UiTheme.label(body, font_size)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(text)

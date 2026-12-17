@@ -9,6 +9,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_opening.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_opening_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	check(not Progress.has_seen_opening(), "new saves have an unseen opening")
 	var menu: MainMenu = await _menu()
@@ -18,7 +21,7 @@ func _run() -> void:
 	check(current_scene == menu and not menu._chapters.visible, "launch stays on the title until the player chooses Start Game")
 	await frames()
 	check(current_scene == menu, "waiting on the title does not auto-start the CG")
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await frames()
 	check(current_scene.get_script() == Opening, "Start Game enters the supplied opening before the map")
 	var opening = current_scene
@@ -146,12 +149,9 @@ func _run() -> void:
 	await frames()
 	menu = await _menu()
 	check(not menu._opening_button.is_visible_in_tree(), "the title keeps only its two painted actions")
-	var enter := InputEventKey.new()
-	enter.keycode = KEY_ENTER
-	enter.pressed = true
-	_send(enter)
+	menu._enter_game()
 	await frames()
-	check(current_scene == menu and menu._chapters.visible, "Enter on Start Game skips the intro for an existing save")
+	check(current_scene == menu and menu._chapters.visible, "entering an existing save skips the intro")
 	check(current_scene is MainMenu and current_scene._chapters.visible and current_scene._selected_chapter == 1, "returning Start opens the latest unlocked stage")
 	check(Progress.best_time(0) == 60.0, "entry CG preserves saved records")
 	menu = current_scene

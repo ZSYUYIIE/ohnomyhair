@@ -6,6 +6,9 @@ func _initialize() -> void:
 	run.call_deferred()
 func run() -> void:
 	Progress.save_path = "user://test_map_selection.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_map_selection_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	for i in 4: Progress.record_clear(i,60.0,0)
 	var menu: MainMenu = load(Progress.MAIN_MENU).instantiate()

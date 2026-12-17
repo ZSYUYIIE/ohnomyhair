@@ -16,6 +16,8 @@ func _run() -> void:
 	if failed == 0:
 		await _room_2()
 	if failed == 0:
+		await _room_3()
+	if failed == 0:
 		await _room_2_near_loft()
 	if failed == 0:
 		await _room_2_far_loft()
@@ -57,6 +59,52 @@ func _room_1() -> void:
 		await _climb_shelves(p, o)
 	check(p1.global_position.y < 10 * TILE and p2.global_position.y < 10 * TILE, "R1: both climb the shelves to the door")
 	await enter_exit(room, 1)
+
+
+## Room 3 "Rush Hour": both bells, a faster dispenser and a robot between the trenches.
+func _room_3() -> void:
+	await wait_until(func(): return level.room_index == 2 and not level._busy, 240)
+	var room := level.get_node("Rooms/Room3")
+	var o: float = room.global_position.x
+	var bell_a: HitSwitch = room.get_node("BellA")
+	var bell_b: HitSwitch = room.get_node("BellB")
+	var door: Door = room.get_node("StaffDoor")
+	await walk_to(p2, o + 7 * TILE)
+	await walk_to(p1, o + 13 * TILE)
+	check(p1.global_position.y > 19 * TILE, "R3: twin-tails drops into trench A")
+	check(await _ring(bell_a), "R3: parry + catch rings bell A")
+	check(door.progress == 1 and not door.is_open, "R3: one bell is not enough")
+	# The robot stands between the trenches: pompadour breaks it first.
+	await walk_to(p2, o + 10 * TILE)
+	check(await smash_bot(p2, room.get_node_or_null("ClipperBot")), "R3: pompadour dashes the clipper bot apart")
+	await walk_to(p2, o + 18 * TILE)
+	# Twin-tails climbs out and crosses while pompadour guards the walkway.
+	var crossing := func(): return p1.global_position.x > o + 21 * TILE and p1.global_position.y > 19 * TILE and p1.is_on_floor()
+	walk_to(p1, o + 22 * TILE)
+	check(await guard_until(p2, crossing, 600), "R3: guarded, twin-tails crosses into trench B")
+	check(await _ring(bell_b), "R3: parry + catch rings bell B")
+	check(door.is_open, "R3: both bells open the staff door")
+	# Knocked off a shelf by a scissor? Climb again, like a person would.
+	for p in [p2, p1]:
+		for attempt in 3:
+			await _climb_shelves(p, o)
+			if p.global_position.y < 10 * TILE:
+				break
+			print("  (rush hour: P%d knocked off the shelves, climbing again)" % p.player_id)
+	check(p1.global_position.y < 10 * TILE and p2.global_position.y < 10 * TILE, "R3: both climb the shelves to the door")
+	walk_to(p2, o + 36.5 * TILE)
+	await walk_to(p1, o + 35.5 * TILE)
+	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R3: both at the exit clear L2")
+
+
+## Pompadour parries until twin-tails catches one and tosses it into `bell`.
+func _ring(bell: HitSwitch) -> bool:
+	for attempt in 8:
+		if not await parry_next_scissor(p2, 600):
+			continue
+		if await catch_and_toss(p1, 120) and await wait_until(func(): return bell.pressed, 60):
+			return true
+	return false
 
 
 ## Room 2, first pass (straight from room 1): near + far bell, the classic way.
@@ -314,7 +362,7 @@ func _exit_room(room: Node, o: float) -> void:
 			await wait_until(func(): return p.is_on_floor() and p.global_position.y > 20 * TILE, 120)
 	walk_to(p2, o + 20.5 * TILE)
 	await walk_to(p1, o + 19.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!") or level.menu.is_open(), 300), "R2: both in the exit pocket clears the room")
+	check(await wait_until(func(): return level.room_index == 2 or level.banner.text.contains("CLEAR!") or level.menu.is_open(), 300), "R2: both in the exit pocket clears the room")
 
 
 ## Restart (R, or the death popup) rebuilds the room: the bot and the bells come back.
@@ -340,7 +388,7 @@ func _restart_and_pause() -> void:
 
 	await press_action("pause")
 	check(paused and level.menu.is_open(), "Esc pauses and shows the pause menu")
-	check(level.menu.button_labels() == ["Resume", "How to play & combos", "Restart room", "Main menu"], "pause menu has Resume / help / Restart room / Main menu")
+	check(level.menu.button_labels() == ["Resume", "How to play & combos", "Restart room", "Chapter map", "Main menu"], "pause menu has Resume / help / Restart room / Chapter map / Main menu")
 	var t: float = level.level_time
 	await _ticks(30)
 	check(is_equal_approx(level.level_time, t), "the level timer stops while paused")

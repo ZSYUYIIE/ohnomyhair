@@ -15,6 +15,8 @@ func _run() -> void:
 		await _room_2()
 	if failed == 0:
 		await _room_3()
+	if failed == 0:
+		await _room_4()
 	begin_counter_checks()  # the rest are counter-checks that die on purpose
 	if failed == 0:
 		await _carry_alone_fails()
@@ -97,7 +99,42 @@ func _room_3() -> void:
 
 	await walk_to(p2, o + 37.5 * TILE)
 	await walk_to(p1, o + 36.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 120), "R3: both at the back door clears L1")
+	await enter_exit(room, 3)
+
+
+## Split Ends: launch, a spring lever that only holds the step for a moment, a carry over
+## the dye from 2 higher, and a regrowing gel wall both must pass close together.
+func _room_4() -> void:
+	var room := level.get_node("Rooms/Room4")
+	var o: float = room.global_position.x
+	var lever: Lever = room.get_node("StepLever")
+	await walk_to(p2, o + 5.5 * TILE)
+	check(await climb_onto_head(p1, p2), "R4: twin-tails stands on pompadour's head")
+	await launch_onto(p1, p2, o + 11 * TILE)
+	check(p1.global_position.y < 13 * TILE, "R4: the launch puts twin-tails on the counter")
+	await walk_to(p2, o + 8 * TILE)
+	await walk_to(p1, o + 9 * TILE + 20)
+	await tap(p1, "skill")
+	check(lever.is_on, "R4: twin-tails pulls the spring lever")
+	await walk_to(p1, o + 12 * TILE)
+	await _ticks(40)
+	await walk_to(p2, o + 11 * TILE)
+	check(p2.global_position.y < 13 * TILE, "R4: pompadour rides the step and hops onto the counter in time")
+	check(await wait_until(func(): return not lever.is_on, 300), "R4: the lever springs back by itself")
+	await walk_to(p2, o + 13.5 * TILE)
+	await walk_to(p1, o + 12.5 * TILE)
+	check(await grab(p1, p2), "R4: twin-tails grabs pompadour on the counter")
+	check(await glide_jump(p1, o + 15 * TILE - 4, o + 26 * TILE), "R4: the carry crosses the 10-wide dye")
+	await _ticks(10)
+	check(p2.alive and p2.global_position.x > o + 25 * TILE and p2.hp == p2.max_hp, "R4: pompadour lands safely on the far ledge")
+	await walk_to(p1, o + 28 * TILE)
+	await walk_to(p2, o + 31 * TILE - 20)
+	await tap(p2, "skill")
+	await _ticks(20)
+	check(not is_instance_valid(room.get_node_or_null("GelWall")) or not room.get_node("GelWall").is_solid(), "R4: pompadour's dash opens the gel wall")
+	await walk_to(p2, o + 36.5 * TILE)
+	await walk_to(p1, o + 35.5 * TILE)
+	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 120), "R4: both at the back door clears L1")
 
 
 ## Without the fling: a plain carry flies into the curtain and drops both into the dye.
@@ -118,15 +155,28 @@ func _carry_alone_fails() -> void:
 	await _ticks(60)
 
 
-## Dying opens the popup; "Restart room" rebuilds the room (props reset), keeps the room
-## and counts the death.
+## Hair dye costs one heart and puts the friend back on safe ground; losing the last
+## heart opens the popup, and "Restart room" rebuilds the room (props reset), keeps the
+## room and counts the death.
 func _death_respawns() -> void:
 	await load_level(LevelScene, 1)
 	var lever: Lever = level.get_node("Rooms/Room2/Lever")
 	lever.interact(p1)
 	check(lever.is_on, "setup: the room-2 lever is pulled")
-	p2.global_position = level.get_node("Rooms/Room2/DyePool").global_position + Vector2(100, 20)
-	check(await wait_until(func(): return not p2.alive, 30), "dye pool kills")
+	await _ticks(10)
+	var dye: Node2D = level.get_node("Rooms/Room2/DyePool")
+	var safe := p2.global_position
+	p2.global_position = dye.global_position + Vector2(100, 20)
+	check(await wait_until(func(): return p2.hp == p2.max_hp - 1, 30), "dye costs exactly one heart")
+	check(p2.alive and not level.menu.is_open() and not paused, "with hearts left, dye is not a restart")
+	await _ticks(20)
+	check(p2.is_on_floor() and p2.global_position.distance_to(safe) < 8.0, "the friend is back on the safe ground they last stood on")
+	check(p2.hp == p2.max_hp - 1, "landing back on safe ground costs nothing more")
+	for i in 2:
+		await _ticks(10)
+		p2.global_position = dye.global_position + Vector2(100, 20)
+		await wait_until(func(): return p2.hp == p2.max_hp - 2 - i, 30)
+	check(not p2.alive and p2.hp == 0, "the last heart lost in dye ends the attempt")
 	check(await choose_on_death("Restart room"), "a death opens the restart / main menu popup")
 	check(not paused, "restarting unpauses the game")
 	check(level.room_index == 1 and p1.alive and p2.alive, "restart keeps the room and both are back")

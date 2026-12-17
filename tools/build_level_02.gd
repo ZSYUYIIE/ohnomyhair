@@ -54,7 +54,7 @@ func _configure() -> void:
 
 
 func _rooms() -> Array:
-	return [_room_1(), _room_2()]
+	return [_room_1(), _room_2(), _room_3()]
 
 
 ## Room 1: a scissor dispenser fires along body height. Parrying alone just jams it;
@@ -75,7 +75,7 @@ func _room_1() -> RoomBuilder:
 	rb.solid(32, 1, 32, 6)      # wall above the staff door: no jumping over it
 	rb.spawn(1, 3, 19)
 	rb.spawn(2, 5, 19)
-	rb.turret("Dispenser", 38, 18, Vector2.LEFT, 2.5, 2.0)
+	rb.turret("Dispenser", 38, 18, Vector2.LEFT, 2.2, 2.0)
 	var bell := rb.hit_switch("Bell", 20, 2, 16.0)
 	var door := rb.door("StaffDoor", 32, 7, 1, 3)
 	rb.link(bell, "activated", door, "open")
@@ -86,6 +86,8 @@ func _room_1() -> RoomBuilder:
 	rb.exit(35, 7)
 	rb.hint("{pomp}: {pomp.attack} parries scissors.\nSend the blue scissor to your friend.", Vector2(40, 300), Vector2(310, 76))
 	rb.hint("{tt}: hold {tt.skill} to catch blue scissors;\nrelease to toss them into the bell.", Vector2(440, 220), Vector2(390, 76))
+	# Golden clip: a launch on the parry floor, with scissors flying.
+	rb.clip(6, 10)
 	return rb
 
 
@@ -123,4 +125,53 @@ func _room_2() -> RoomBuilder:
 	rb.gate("Any two of three ceiling bells", ["catch_toss"])
 	rb.gate("Loft bell: launch while holding a caught scissor", ["catch_toss"])
 	rb.gate("Clipper bots", ["whip", "parry", "jump"])
+	# Golden clip: on the loft - the bell route only a launch reaches.
+	rb.clip(8, 8)
+	return rb
+
+
+## Room 3, the chapter's exam "Rush Hour": BOTH bells must ring, each over its own trench,
+## so the Hair Catch is played twice from two places - under room 1's quicker dispenser.
+##   Bell A (trench x=12-13): parry from the start floor, catch, toss - room 1's lesson.
+##   Bell B (trench x=21-22): a clipper bot patrols between the trenches and would take the
+##     hit, so it has to go first (dash breaks it); then pompadour guards the walkway while
+##     twin-tails crosses to trench B, and parries again from the near side.
+## Shelves and the exit counter are room 1's (2 tiles apart, a 3.56 jump clears them).
+const RUSH_INTERVAL := 2.2
+func _room_3() -> RoomBuilder:
+	var rb := RoomBuilder.new(self, room_node("Room3", "3 - Rush Hour", Color("e8def0"), "res://assets/art/l2/bg_l2_01_reception.png"))
+	rb.solid(0, 19, 11, 22)
+	rb.solid(12, 21, 13, 22)    # trench A, 2 deep: scissors fly over a friend in it
+	rb.solid(14, 19, 20, 22)
+	rb.solid(21, 21, 22, 22)    # trench B
+	rb.solid(23, 19, 38, 22)
+	rb.one_way(23, 26, 16)
+	rb.one_way(25, 28, 14)
+	rb.one_way(27, 30, 12)
+	rb.solid(32, 10, 38, 12)    # exit counter, above the dispenser
+	rb.solid(32, 1, 32, 6)      # wall above the staff door
+	rb.spawn(1, 2, 19)
+	rb.spawn(2, 4, 19)
+	rb.turret("Dispenser", 38, 18, Vector2.LEFT, RUSH_INTERVAL, 2.0)
+	# Two catches under fire wear pompadour down: a tonic at the foot of the shelves.
+	rb.tonic("Tonic", 23, 18)
+	# A flimsy service robot: one dash breaks it, so a dash can't knock it, still
+	# ticking, into the trench where twin-tails is waiting.
+	var bot := rb.clipper("ClipperBot", 17, 19, 2.0)
+	bot.hp = 1
+	var door := rb.door("StaffDoor", 32, 7, 1, 3, 2)
+	for spec in [["BellA", 12], ["BellB", 21]]:
+		var bell := rb.hit_switch(spec[0], spec[1], 2, 16.0)
+		rb.link(bell, "activated", door, "open")
+	rb.stripes("ParryStripesA", 3, 10, 19)
+	rb.stripes("ParryStripesB", 15, 20, 19)
+	rb.stripes("CatchMarkA", 12, 13, 21, PINK)
+	rb.stripes("CatchMarkB", 21, 22, 21, PINK)
+	rb.exit(35, 7)
+	rb.gate("Dispenser on the body line, faster", ["parry"])
+	rb.gate("Two ceiling bells, both needed", ["catch_toss"])
+	rb.gate("Clipper bot between the trenches", ["whip", "parry", "jump"])
+	rb.hint("BOTH bells this time.\nBreak the robot before the second catch.", Vector2(40, 250))
+	# Golden clip: a launch between the trenches, in the dispenser's line of fire.
+	rb.clip(18, 9)
 	return rb

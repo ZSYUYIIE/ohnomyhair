@@ -1,7 +1,6 @@
 extends RefCounted
 ## Generated crayon puppet; the stomp knob remains exactly at the physics target.
 const ROBOT := preload("res://assets/art/crayon/barber_bot.png")
-const SCISSORS := preload("res://assets/art/crayon/scissor.png")
 static func paint(c: Node2D, pose: StringName, time: float, age: float, facing: float, moving: bool, furious: bool, distance := 0.0) -> void:
 	var bob := -absf(sin(distance/12.0))*2.0 if moving else 0.0
 	var lean := sin(time*25)*0.025 if pose == &"windup" else 0.0
@@ -13,7 +12,12 @@ static func paint(c: Node2D, pose: StringName, time: float, age: float, facing: 
 		if pose in [&"windup",&"rain"]: at.y = -110
 		if pose in [&"hurt",&"dazed",&"dead"]: at.y = -43
 		Crayon.line(c,Vector2(side*31,-74),at,Color("50b590"),4.0)
-		c.draw_texture_rect(SCISSORS,Rect2(at-Vector2(14,27),Vector2(28,40)),false)
+		# Blades up in the hand; snipping while winding up or raining scissors.
+		var snip := 0.12 + (0.22 * absf(sin(time * 12.0)) if pose in [&"windup", &"rain"] else 0.1)
+		var body := Transform2D(lean, Vector2(facing,1), 0.0, Vector2(0,bob))
+		c.draw_set_transform_matrix(body * Transform2D(-PI/2.0, at))
+		Crayon.scissors(c, Vector2.ZERO, 40.0, snip)
+		c.draw_set_transform_matrix(body)
 	c.draw_set_transform(Vector2.ZERO)
 	Crayon.line(c,Vector2(0,-113),Vector2(0,-128),Crayon.INK,2.0)
 	c.draw_circle(Vector2(0,-128),8,Crayon.GOLD if pose == &"dazed" else Color("e77869"))

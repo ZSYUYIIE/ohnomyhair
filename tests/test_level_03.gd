@@ -18,6 +18,8 @@ func _run() -> void:
 	if failed == 0:
 		await _room_3()
 	if failed == 0:
+		await _room_4()
+	if failed == 0:
 		await _room_3_prepared()
 	begin_counter_checks()  # the rest are counter-checks that fall in the dye on purpose
 	await _soaked_hair_dries_by_itself()
@@ -127,6 +129,56 @@ func _room_3() -> void:
 	print("  ROUTE direct: cleared %.1f s into the room" % (level.level_time - t0))
 
 
+## Spin Cycle: dash dry through the rinse curtain, ride the solo dryer to the power lever,
+## then the hair-copter carry up the big dryer under the top shower.
+func _room_4() -> void:
+	await wait_until(func(): return level.room_index == 3 and not level._busy, 300)
+	var room := level.get_node("Rooms/Room4")
+	var o: float = room.global_position.x
+	var rinse: ShowerHead = room.get_node("RinseCurtain")
+	var big: HairDryer = room.get_node("BigDryer")
+	check(not big.active, "R4: the big dryer starts switched off")
+	await walk_to(p2, o + 3 * TILE)
+	await wait_until(func(): return not rinse.is_active() and rinse._cycle_time() < 0.15, 400)
+	await walk_to(p2, o + 7 * TILE - 20)
+	check(not p2.is_wet(), "R4: pompadour crosses the rinse curtain between sprays")
+	_face(p2, o + 40 * TILE)
+	await tap(p2, "skill")
+	await _ticks(30)
+	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R4: dry pompadour smashes the gel")
+	await walk_to(p2, o + 10 * TILE)
+	await walk_to(p1, o + 3 * TILE)
+	await wait_until(func(): return not rinse.is_active() and rinse._cycle_time() < 0.15, 400)
+	await walk_to(p1, o + 12.5 * TILE)
+	hold(p1, "jump", true)
+	hold(p1, "skill", true)
+	check(await wait_until(func(): return p1.global_position.y < 8 * TILE, 240), "R4: the solo dryer lifts twin-tails")
+	hold(p1, "right", true)
+	await wait_until(func(): return p1.global_position.x > o + 16.5 * TILE, 120)
+	hold(p1, "right", false)
+	await wait_until(func(): return p1.is_on_floor(), 180)
+	for a in ["jump", "skill"]:
+		hold(p1, a, false)
+	check(p1.global_position.y < 9 * TILE, "R4: she glides onto the lever shelf")
+	await walk_to(p1, o + 17.5 * TILE)
+	await tap(p1, "skill")
+	await _ticks(10)
+	check(big.active, "R4: the power lever switches the big dryer on")
+	var up := false
+	for attempt in 4:
+		await walk_to(p1, o + 22.5 * TILE)
+		await walk_to(p2, o + 21.6 * TILE)
+		up = await _carry_up(o + 26 * TILE, 8, 900)
+		if up or not (p1.alive and p2.alive):
+			break
+		print("  (spin cycle: soaked at the top on try %d, back into the warm air)" % (attempt + 1))
+	check(up, "R4: the hair-copter carry reaches the 11-up exit ledge under the shower")
+	if not level.banner.text.contains("CLEAR!"):
+		walk_to(p2, o + 36.5 * TILE)
+		await walk_to(p1, o + 35.5 * TILE)
+	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R4: both at the exit clear L3")
+
+
 ## The one long carry from the ledge's lip, right as the pool shower stops.
 func _long_carry(room: Node, o: float) -> void:
 	var pool_shower: ShowerHead = room.get_node("PoolShower")
@@ -136,7 +188,7 @@ func _long_carry(room: Node, o: float) -> void:
 	await wait_until(func(): return not pool_shower.is_active() and pool_shower._cycle_time() < 0.15, 400)
 	var landed := await glide_jump(p1, o + 13 * TILE - 4, o + 35 * TILE, false)
 	# Gliding on into the exit door clears the room mid-air, which is a win too.
-	var cleared_in_flight: bool = level.banner.text.contains("CLEAR!")
+	var cleared_in_flight: bool = level.banner.text.contains("CLEAR!") or level.room_index == 3
 	check(landed or cleared_in_flight, "R3: carry over the basin right after the spray stops")
 	hold(p1, "skill", false)
 	await _ticks(10)
@@ -145,11 +197,11 @@ func _long_carry(room: Node, o: float) -> void:
 
 
 func _walk_into_exit(room: Node) -> void:
-	if not level.banner.text.contains("CLEAR!"):
+	if level.room_index == 2 and not level._busy:
 		var exit_x: float = room.get_node("Exit").global_position.x
 		walk_to(p2, exit_x + 48)
 		await walk_to(p1, exit_x + 16)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R3: both at the exit clears L3")
+	check(await wait_until(func(): return level.room_index == 3, 300), "R3: both at the exit move on to room 4")
 
 
 ## Prepared route: pompadour launches twin-tails onto the service shelf, she pulls the

@@ -236,10 +236,21 @@ func _respawn_out_of_a_hazard_dies_once() -> void:
 	var a := _spawn(1, Player.Hair.TWIN_TAILS, Vector2(260, 0))
 	var deaths := [0]
 	a.died.connect(func(_p): deaths[0] += 1)
+	a.hp = 1  # the last heart: dye ends the attempt
 	await _wait(func(): return not a.alive, 30)
 	a.respawn_at(Vector2(-300, -Player.HALF_SIZE.y))
 	await _ticks(30)
 	_check(deaths[0] == 1 and a.alive, "hazard: dying in dye then respawning elsewhere is one death, not two")
+	# With hearts to spare, dye costs one and returns the player to the last safe ground.
+	var dunks := [0]
+	a.dunked.connect(func(_p): dunks[0] += 1)
+	await _ticks(20)
+	var safe := a.global_position
+	a.global_position = dye.global_position + Vector2(60, 20)
+	await _wait(func(): return dunks[0] > 0, 30)
+	await _ticks(20)
+	_check(dunks[0] == 1 and a.alive and a.hp == a.max_hp - 1 and a.global_position.distance_to(safe) < 8.0,
+		"hazard: dye with hearts left costs one heart and returns to safe ground (hp=%d)" % a.hp)
 
 
 func _golden_scissor_dazes_the_boss_longer() -> void:

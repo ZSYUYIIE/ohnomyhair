@@ -6,6 +6,9 @@ func _initialize() -> void:
 	_run.call_deferred()
 func _run() -> void:
 	Progress.save_path = "user://test_ui_layout.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_ui_layout_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	for i in 4: Progress.record_clear(i,655.2,123)
 	DirAccess.make_dir_recursive_absolute("res://.godot/ui-layout")

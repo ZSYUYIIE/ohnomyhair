@@ -38,32 +38,31 @@ static func get_theme() -> Theme:
 		return _theme
 	var t := Theme.new()
 	t.default_font = body_font()
-	t.default_font_size = 20
-	t.set_stylebox("panel", "PanelContainer", card(CREAM, WALNUT))
+	t.default_font_size = 22
+	t.set_stylebox("panel", "PanelContainer", paper(CREAM, WALNUT, 4.0, 24.0))
 	t.set_color("font_color", "Label", INK)
 
-	t.set_stylebox("normal", "Button", button_skin(CREAM))
-	t.set_stylebox("hover", "Button", button_skin(Color("fffdf5"), true))
-	t.set_stylebox("pressed", "Button", button_skin(Color("fff3bd"), false, true))
-	t.set_stylebox("disabled", "Button", card(Color("f4f2ed"), Color("ae99aa"), 2, 18, 10))
-	var focus := StyleBoxFlat.new()
-	focus.draw_center = false
-	focus.set_border_width_all(4)
-	focus.border_color = GOLD
-	focus.set_corner_radius_all(20)
-	focus.set_expand_margin_all(3)
+	# Wax-outlined paper buttons; the gold crayon ring marks keyboard focus.
+	t.set_stylebox("normal", "Button", paper(CREAM, INK, 3.0, 10.0, 4.0))
+	t.set_stylebox("hover", "Button", paper(Color("fff6cf"), INK, 3.0, 10.0, 5.0))
+	t.set_stylebox("pressed", "Button", paper(Color("ffe48a"), INK, 3.0, 10.0, 1.0))
+	t.set_stylebox("disabled", "Button", paper(Color("f4f2ed"), Color("b9b2a8"), 2.0, 10.0))
+	var focus := CrayonBox.new(Color.TRANSPARENT, Color("f2c62b"), 5.0, 0.0, 0.0, 5.0)
 	t.set_stylebox("focus", "Button", focus)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", INK)
-	t.set_color("font_disabled_color", "Button", Color("776b78"))
-	t.set_font_size("font_size", "Button", 22)
+	t.set_color("font_disabled_color", "Button", Color("8a8178"))
+	t.set_font_size("font_size", "Button", 26)
 	t.set_font("font", "Button", heading_font())
-	t.set_stylebox("panel", "TabContainer", card(CREAM, Color("c5b9c5"), 1, 10, 4))
-	t.set_stylebox("tab_selected", "TabBar", card(Color("f9e39b"), WALNUT, 2, 8, 10))
-	t.set_stylebox("tab_unselected", "TabBar", card(Color.WHITE, Color("c5b9c5"), 1, 8, 10))
+	t.set_stylebox("panel", "TabContainer", paper(CREAM, Color("b9b2a8"), 2.0, 6.0))
+	t.set_stylebox("tab_selected", "TabBar", paper(Color("fff0a8"), WALNUT, 2.5, 10.0))
+	t.set_stylebox("tab_unselected", "TabBar", paper(Color.WHITE, Color("c9c2b8"), 1.5, 10.0))
+	t.set_stylebox("tab_hovered", "TabBar", paper(Color("fff6cf"), WALNUT, 2.0, 10.0))
 	t.set_stylebox("focus", "TabBar", focus)
+	t.set_font_size("font_size", "TabBar", 22)
 	t.set_color("font_selected_color", "TabBar", INK)
 	t.set_color("font_unselected_color", "TabBar", MUTED)
+	t.set_color("font_hovered_color", "TabBar", INK)
 	_theme = t
 	return t
 
@@ -104,6 +103,11 @@ static func _button_pop(button: BaseButton, amount: float) -> void:
 	var tween := button.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(button, "scale", Vector2.ONE * amount, 0.13)
 	button.set_meta("button_tween", tween)
+
+
+## Crayon paper: fill plus a wobbly wax outline (menus, panels, hint notes).
+static func paper(fill := CREAM, ink := INK, line_width := 3.0, pad := 14.0, lift := 0.0) -> CrayonBox:
+	return CrayonBox.new(fill, ink, line_width, pad, lift)
 
 
 ## Rounded card style used by panels, buttons and HUD plates.

@@ -3,6 +3,9 @@ extends Control
 const DESIGN := Vector2(1672, 941)
 const FRIENDS := preload("res://assets/art/opening/cutscene_10_trust_me.png")
 const ROBOT := preload("res://assets/art/crayon/barber_bot.png")
+## The painted PLAY pill and "about" are covered with paper; MainMenu draws New Game /
+## Continue / About there instead (cover pixels, clear of the robot's arm at x 585).
+const BLANK := Rect2(14, 545, 556, 396)
 var canvas: Control
 
 func _ready() -> void:
@@ -24,3 +27,4 @@ func _fit() -> void:
 func _paint() -> void:
 	# The approved painting is the actual menu, with separate accessible hit areas.
 	canvas.draw_texture_rect(preload("res://assets/art/reference/title.webp"), Rect2(Vector2.ZERO, DESIGN), false)
+	canvas.draw_rect(BLANK, Color.WHITE)

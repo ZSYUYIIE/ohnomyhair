@@ -9,6 +9,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_ending.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_ending_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	var level := await finale()
 	level.level_time = 123.0

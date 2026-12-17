@@ -28,6 +28,9 @@ var p2: Player
 func _initialize() -> void:
 	# Level clears record best times: keep them out of the player's real save.
 	Progress.save_path = "user://test_progress.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_progress_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	# Bot runs log to their own folder, so they never mix with real play sessions.
 	Telemetry.dir = "user://telemetry_bots"

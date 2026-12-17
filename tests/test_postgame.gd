@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_postgame.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_postgame_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	var menu: MainMenu = await open_menu()
 	menu._open_chapters()
@@ -43,7 +46,7 @@ func _run() -> void:
 	await frames()
 	# New flag persists across new ConfigFile reads, without a level-clear prerequisite.
 	menu = await open_menu()
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await frames()
 	check(current_scene.get_script() == load("res://scenes/ui/opening_cutscene.gd"), "fresh Start still plays the intro")
 	var cfg := ConfigFile.new()
@@ -54,7 +57,7 @@ func _run() -> void:
 	await frames()
 	menu = current_scene
 	menu._close_chapters()
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await frames()
 	check(current_scene == menu and menu._chapters.visible, "second Start skips the intro even without chapter progress")
 	menu.queue_free()
@@ -89,7 +92,7 @@ func _run() -> void:
 		menu._map_view.rooms_button.pressed.emit()
 		await frames()
 		var count := menu._collection_buttons.size() - 1
-		check(count == [3, 2, 3, 4][chapter] and menu._collection_kind == "rooms", "chapter %d lists its own rooms" % [chapter + 1])
+		check(count == [4, 3, 4, 4][chapter] and menu._collection_kind == "rooms", "chapter %d lists its own rooms" % [chapter + 1])
 		await key(KEY_TAB)
 		check(menu._collection.is_ancestor_of(root.gui_get_focus_owner()), "room picker contains keyboard focus")
 		await key(KEY_ESCAPE)
@@ -124,7 +127,7 @@ func _run() -> void:
 			room_count += 1
 		menu.queue_free()
 		await frames()
-	check(room_count == 12, "every campaign room is replayable")
+	check(room_count == 15, "every campaign room is replayable")
 	Progress.reset()
 	check(not Progress.has_seen_opening() and not Progress.has_seen_ending() and not Progress.campaign_completed(), "reset restores both first-view flags and postgame lock")
 	print("Results: %d passed, %d failed" % [passed, failed])

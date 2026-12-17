@@ -42,6 +42,8 @@ const Ending := preload("res://scenes/ui/ending_cutscene.gd")
 var ending_cutscene: Control
 ## level_time when the current room (re)started, for the play log's room times.
 var _room_t0 := 0.0
+## Golden clips picked up in the current room; saved when the room is cleared.
+var _room_clips: Array[String] = []
 
 
 func _ready() -> void:
@@ -69,6 +71,7 @@ func _ready() -> void:
 	for player in $Players.get_children():
 		players.append(player)
 		player.died.connect(_on_player_died)
+		player.dunked.connect(_on_player_dunked)
 	var restarted: bool = _carry_over.get("path", "") == scene_file_path
 	if restarted:
 		start_room = _carry_over.room
@@ -94,6 +97,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _busy and not get_tree().paused:
 		level_time += delta
+		if not room_replay:
+			Progress.add_play_time(delta)
+
+
+## Pause button in the HUD, Esc, or F1/H (which then opens the guide on top).
+func open_pause() -> void:
+	if _busy or menu.is_open():
+		return
+	get_tree().paused = true
+	menu.show_pause(level_title, rooms[room_index].title)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,17 +114,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("show_help") and not _busy:
 		get_viewport().set_input_as_handled()
-		get_tree().paused = true
-		menu.show_pause(level_title, rooms[room_index].title)
+		open_pause()
 		menu.press("How to play & combos")
 		menu._guide._tabs.current_tab = 4
 		return
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")) and not _busy:
 		get_viewport().set_input_as_handled()
-		get_tree().paused = true
-		menu.show_pause(level_title, rooms[room_index].title)
+		open_pause()
 	elif event.is_action_pressed("restart") and not _busy:
 		restart_room()
+
+
+## Hair dye with hearts to spare: a heart is gone and the friend is back on safe ground.
+func _on_player_dunked(player: Player) -> void:
+	var at := player.global_position - rooms[room_index].global_position
+	Telemetry.log_event("dunk", self, {"player": player.player_id, "hair": player.ability.display_name,
+		"hp": player.hp, "x": snappedf(at.x, 0.1), "y": snappedf(at.y, 0.1)})
+	flash_screen(0.35, Color("b04ad8"))
 
 
 func _on_player_died(player: Player) -> void:
@@ -126,7 +145,7 @@ func _on_player_died(player: Player) -> void:
 	flash_screen(0.8, Color("ff5a5a"))
 	await get_tree().create_timer(0.5).timeout
 	get_tree().paused = true
-	menu.show_death("P%d (%s)" % [player.player_id, player.ability.display_name])
+	menu.show_death(player.ability.display_name)
 
 
 func _on_menu_chosen(action: String) -> void:
@@ -142,13 +161,14 @@ func _on_menu_chosen(action: String) -> void:
 			get_tree().change_scene_to_file(next_level)
 		"menu":
 			get_tree().change_scene_to_file(Progress.MAIN_MENU)
-		"rooms":
+		"rooms", "map":
 			var map_menu: MainMenu = load(Progress.MAIN_MENU).instantiate()
 			var tree := get_tree()
 			tree.root.add_child(map_menu)
 			tree.current_scene = map_menu
 			map_menu._open_chapters(Progress.index_of(scene_file_path))
-			map_menu._open_rooms()
+			if action == "rooms":
+				map_menu._open_rooms()
 			queue_free()
 
 
@@ -192,10 +212,22 @@ func _place_players() -> void:
 		player.respawn_at(at)
 
 
+## A golden hair clip was touched: it counts once this room is cleared.
+func found_clip(clip: HairClip) -> void:
+	var key := clip.clip_key()
+	if not key in _room_clips:
+		_room_clips.append(key)
+	show_banner("Golden hair clip!", 1.2)
+
+
 func _on_room_cleared(room: Room) -> void:
 	if _busy or room != rooms[room_index]:
 		return
 	_busy = true
+	# Room replays leave chapter records alone, clips included.
+	if not room_replay:
+		Progress.record_clips(_room_clips)
+	_room_clips.clear()
 	Telemetry.log_event("room_clear", self, {"room_time": snappedf(level_time - _room_t0, 0.01)})
 	for player in players:
 		player.set_frozen(true)
@@ -225,6 +257,10 @@ func _on_room_cleared(room: Room) -> void:
 
 func _log_room_start(restarted: bool) -> void:
 	_room_t0 = level_time
+	_room_clips.clear()
+	# Every room is a checkpoint: Continue resumes here.
+	if not room_replay:
+		Progress.record_checkpoint(Progress.index_of(scene_file_path), room_index)
 	Telemetry.log_event("room_start", self, {"restart": restarted,
 		"pair": [Player.HAIR_INFO[players[0].hair].name, Player.HAIR_INFO[players[1].hair].name]})
 
@@ -234,6 +270,8 @@ func _log_room_start(restarted: bool) -> void:
 func _on_level_cleared() -> void:
 	var index := Progress.index_of(scene_file_path)
 	var new_best := Progress.record_clear(index, level_time, deaths)
+	if index >= 0:
+		Progress.record_checkpoint(index + 1, 0)
 	var has_next := next_level != "" and ResourceLoader.exists(next_level) and Progress.is_unlocked(Progress.index_of(next_level))
 	var stats := "%s   |   %d %s%s" % [Progress.format_time(level_time), deaths, "death" if deaths == 1 else "deaths",
 			"   |   NEW BEST!" if new_best else ""]
@@ -272,6 +310,7 @@ func _after_clear(has_next: bool, new_best: bool, index: int) -> void:
 func _show_results(has_next: bool, new_best: bool, index: int) -> void:
 	menu.show_results(level_title, {
 		"time": level_time, "deaths": deaths, "new_best": new_best,
+		"clips": Progress.clips_found(index), "clips_total": Progress.clips_total(index),
 		"best_time": Progress.best_time(index) if index >= 0 else level_time,
 		"has_next": has_next,
 		"ending": ending_text,

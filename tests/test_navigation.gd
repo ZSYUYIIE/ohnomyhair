@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_navigation.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_navigation_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	var menu: MainMenu = await _menu()
 	await key(KEY_F1)

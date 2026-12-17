@@ -5,7 +5,8 @@ extends LevelBuilder
 ##                 (pompadour riding on her head goes up at full speed: "Hair-copter");
 ##   shampoo showers - soak you for a few seconds: wet twin-tails can't glide (so can't
 ##                 carry), wet pompadour can't smash gel; a hair dryer dries you at once.
-## Room 1 teaches the dryer, room 2 the shower, room 3 tests both together.
+## Room 1 teaches the dryer, room 2 the shower, room 3 tests both together, and room 4
+## chains all of it with a powered dryer under a shower.
 ## Measured reach (one air dash per jump): from 6 up, pompadour alone clears 13.0 tiles and
 ## a carry 15.7; from 12 up, 15.0 vs 23.4. The dye pools sit between those numbers.
 ## Rerunning OVERWRITES the scene (see LevelBuilder).
@@ -22,7 +23,7 @@ func _configure() -> void:
 
 
 func _rooms() -> Array:
-	return [_room_1(), _room_2(), _room_3()]
+	return [_room_1(), _room_2(), _room_3(), _room_4()]
 
 
 ## Room 1: a dryer lifts P1 alone to a lever shelf (the gate opens for both).
@@ -46,6 +47,8 @@ func _room_1() -> RoomBuilder:
 	rb.gate("Exit ledge 11 up, both friends", ["hair_copter"], {"rise": 11})
 	rb.hint("{tt}: jump and hold {tt.skill}\nin warm air to rise.", Vector2(40, 270), Vector2(340, 76))
 	rb.hint("Carry your friend into the warm air.\nRiding on your head rises faster.", Vector2(550, 220), Vector2(360, 76))
+	# Golden clip: a launch from the exit ledge up to the ceiling.
+	rb.clip(30, 2)
 	return rb
 
 
@@ -66,7 +69,7 @@ func _room_2() -> RoomBuilder:
 	rb.solid(30, 19, 38, 22)      # landing
 	rb.spawn(1, 1, 19)
 	rb.spawn(2, 3, 19)
-	rb.shower("TakeOffShower", 9, 1, 4, 9, 2.6, 1.2)
+	rb.shower("TakeOffShower", 9, 1, 4, 9, 2.3, 1.3)
 	rb.dryer("DryingDryer", 30, 15, 2, 18)
 	rb.shower("RinseCurtain", 32, 1, 3, 18, 2.6, 1.2, 0.9)
 	rb.gel_wall("GelWall", 35, 13, 2, 6)
@@ -77,6 +80,8 @@ func _room_2() -> RoomBuilder:
 	# Hints sit on plain wall, clear of the painted bottle shelves (they used to cross them).
 	rb.hint("Wet tails cannot glide or carry.\nCross between sprays.", Vector2(450, 245), Vector2(330, 52))
 	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(845, 250), Vector2(300, 52))
+	# Golden clip: a launch from the take-off counter, under the shower.
+	rb.clip(11, 2)
 	return rb
 
 
@@ -129,4 +134,42 @@ func _room_3() -> RoomBuilder:
 	rb.gate("16 tiles from the cart, both friends", ["hair_copter"])
 	rb.hint("Ride the warm air up - or pull the service\nlever to raise a drying cart from the basin.", Vector2(560, 120), Vector2(420, 52))
 	rb.hint("Showers soak tails:\ncross when it stops.", Vector2(880, 250), Vector2(240, 52))
+	# Golden clip: on the service shelf - the prepared route.
+	rb.clip(14, 10)
+	return rb
+
+
+## Room 4, the chapter's exam "Spin Cycle": three proven pieces in one chain.
+##  1. Room 2's far side, first: a rinse curtain in front of a gel wall, a drying dryer
+##     behind you. Pompadour has to dash through dry, between sprays.
+##  2. Room 1's lever shelf: twin-tails rides the solo dryer up to the lever - which here
+##     powers the big dryer instead of opening a gate.
+##  3. Room 1's hair-copter carry to the 11-up exit ledge, now under room 3's column
+##     shower: soaked near the top, the carry drops back into the warm air and dries.
+func _room_4() -> RoomBuilder:
+	var rb := RoomBuilder.new(self, room_node("Room4", "4 - Spin Cycle", Color("f1e8f6"), "res://assets/art/l3/bg_l3_01_blow_dry.png"))
+	rb.solid(0, 19, 38, 22)
+	rb.spawn(1, 1, 19)
+	rb.spawn(2, 2, 19)
+	rb.dryer("DryingDryer", 2, 15, 2, 18)
+	rb.shower("RinseCurtain", 4, 1, 3, 18, 2.6, 1.2, 0.9)
+	rb.gel_wall("GelWall", 7, 13, 2, 6)
+	rb.dryer("SoloDryer", 12, 7, 2, 18)
+	rb.solid(15, 9, 19, 10)       # lever shelf, 10 up: only the warm air gets you there
+	var lever := rb.lever("PowerLever", 18, 8)
+	lever.one_shot = true
+	var big := rb.dryer("BigDryer", 22, 5, 2, 18)
+	big.active = false
+	rb.link(lever, "toggled", big, "set_active")
+	rb.shower("TopShower", 21, 1, 4, 7, 3.0, 1.2)
+	rb.solid(26, 8, 38, 18)       # exit ledge, 11 up
+	rb.exit(35, 5)
+	rb.gate("Gel wall behind a rinse curtain", ["dash_gel"])
+	rb.gate("Lever shelf 10 up", ["glide"])
+	rb.gate("Power lever for the big dryer", ["lever"])
+	rb.gate("Exit ledge 11 up under a shower, both friends", ["hair_copter"], {"rise": 11})
+	rb.hint("Dry off, then dash between sprays.", Vector2(40, 200))
+	rb.hint("The lever up there powers the big dryer.\nMind the shower at the top!", Vector2(420, 360))
+	# Golden clip: a launch just past the gel wall.
+	rb.clip(9, 10)
 	return rb

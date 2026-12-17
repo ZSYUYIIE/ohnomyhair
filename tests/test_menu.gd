@@ -15,6 +15,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_menu_progress.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_menu_progress_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	_legacy_save()
 	Progress.reset()
 
@@ -25,7 +28,8 @@ func _run() -> void:
 	check(not menu._play_buttons[0].disabled, "level 1 is always unlocked")
 	check(menu._play_buttons[1].disabled and menu._play_buttons[2].disabled and menu._play_buttons[3].disabled, "chapters 2, 3 and 4 start locked")
 	check(root.get_visible_rect().encloses(menu._controls_button.get_global_rect()), "title screen actions fit inside the viewport")
-	check(menu._menu_buttons.size() == 3 and menu._menu_buttons[2].name == "Quit", "title offers Start Game, About and a desktop Quit")
+	check(menu._menu_buttons.size() == 4 and menu._menu_buttons[3].name == "Quit", "title offers New Game, Continue, About and a desktop Quit")
+	check(menu._continue_button.disabled and menu._continue_button.focus_mode == Control.FOCUS_NONE, "Continue is greyed out and skipped until there is a save")
 	var painted := Rect2(menu.START_RECT.position * menu.size.x / 1672.0, menu.START_RECT.size * menu.size.x / 1672.0)
 	check(menu._start_button.position.distance_to(painted.position) < 2.0, "Start Game sits on its painted pill")
 	await _key(KEY_ESCAPE)
@@ -37,12 +41,12 @@ func _run() -> void:
 	await _key(KEY_ESCAPE)
 	await _frames(2)
 	check(not menu._quit_confirm.visible and root.gui_get_focus_owner() == menu._start_button, "Esc again stays on the title")
-	menu._menu_buttons[2].grab_focus()
-	menu._menu_buttons[2].pressed.emit()
+	menu._menu_buttons[3].grab_focus()
+	menu._menu_buttons[3].pressed.emit()
 	await _frames(2)
 	menu._quit_stay.pressed.emit()
 	await _frames(2)
-	check(not menu._quit_confirm.visible and root.gui_get_focus_owner() == menu._menu_buttons[2], "Stay returns focus to the Quit button")
+	check(not menu._quit_confirm.visible and root.gui_get_focus_owner() == menu._menu_buttons[3], "Stay returns focus to the Quit button")
 	menu._start_button.grab_focus()
 	menu._open_chapters()
 	await _frames(4)
@@ -112,7 +116,7 @@ func _run() -> void:
 	check(menu._map_detail.text == "Stage 1 / 4  |  Best 1:23.4  |  1 death", "chapter records use clean separators without encoding artifacts")
 	check(not menu._play_buttons[1].disabled and menu._play_buttons[2].disabled, "clearing level 1 unlocks level 2 only")
 	check(get_root().gui_get_focus_owner() == menu._start_button and menu._latest_unlocked() == 1, "Start Game remembers the furthest unlocked level")
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await _frames(3)
 	check(current_scene == menu and menu._chapters.visible, "existing saves go straight to the map without repeating the intro")
 	menu = current_scene
@@ -191,6 +195,7 @@ func _run() -> void:
 
 	await _clear_goes_straight_on()
 	_exit_door_keeps_its_shape()
+	await _save_slots()
 
 	Progress.reset()
 	print("Results: %d passed, %d failed" % [passed, failed])
@@ -268,6 +273,97 @@ func _exit_door_keeps_its_shape() -> void:
 		var door := exit.door_rect()
 		check(absf(door.size.x / door.size.y - 153.0 / 190.0) < 0.01 and Rect2(Vector2.ZERO, size).encloses(door) and is_equal_approx(door.end.y, size.y), "exit %s: door stays 153:190, inside the exit, on the floor" % size)
 	exit.free()
+
+
+## Three save slots: New Game fills empty ones, then replaces the least recently played
+## one only after a confirm; Continue lists the slots and resumes the room checkpoint.
+func _save_slots() -> void:
+	var test_path := Progress.save_path
+	Progress.legacy_path = "user://test_menu_legacy.cfg"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
+	Progress.active_slot = -1
+	check(not Progress.has_any_slot() and Progress.slot_for_new_game() == 0, "slots: a fresh install starts New Game in slot 1")
+	var stamps := [3000, 1000, 2000]
+	for slot in Progress.SLOT_COUNT:
+		Progress.start_new_game(slot)
+		check(Progress.active_slot == slot and Progress.save_path == Progress.slot_path(slot), "slots: New Game uses slot %d" % (slot + 1))
+		var cfg := ConfigFile.new()
+		cfg.load(Progress.slot_path(slot))
+		cfg.set_value("slot", "last_played", stamps[slot])
+		cfg.save(Progress.slot_path(slot))
+	check(Progress.slot_for_new_game() == 1 and Progress.lru_slot() == 1, "slots: with all three full, New Game targets the least recently played")
+	check(Progress.most_recent_slot() == 0, "slots: the most recent save is known for Continue")
+	# Checkpoints and play time land in the active slot only.
+	Progress.use_slot(2)
+	Progress.record_clear(0, 61.0, 0)
+	Progress.record_clear(1, 62.0, 0)
+	Progress.add_play_time(125.0)
+	Progress.record_checkpoint(2, 2)
+	var info := Progress.slot_info(2)
+	check(info.chapter == 2 and info.room == 2 and info.cleared == 2 and is_equal_approx(info.play_time, 125.0), "slots: room checkpoint, clears and play time are saved per slot")
+	check(Progress.slot_info(0).cleared == 0, "slots: other saves are untouched")
+	check(Progress.most_recent_slot() == 2, "slots: playing a save makes it the most recent")
+	check(Progress.describe_checkpoint(info) == "Chapter 3 · Room 3" and Progress.format_date(0) == "--", "slots: the list reads chapter, room and date")
+
+	# Title: Continue focused when saves exist; New Game asks before replacing slot 2.
+	Progress.active_slot = -1
+	Progress.save_path = Progress.legacy_path
+	var menu: MainMenu = await _open_menu()
+	check(Progress.active_slot == 2, "slots: the menu opens on the most recently played save")
+	check(not menu._continue_button.disabled and root.gui_get_focus_owner() == menu._continue_button, "slots: Continue is focused when there is a save")
+	menu._start_button.grab_focus()
+	menu._start_button.pressed.emit()
+	await _frames(3)
+	check(menu._stack.size() == 1 and root.gui_get_focus_owner().name == "Keep", "slots: New Game with full slots asks first, focused on Keep it")
+	await _key(KEY_ESCAPE)
+	await _frames(3)
+	check(menu._stack.is_empty() and root.gui_get_focus_owner() == menu._start_button and Progress.slot_info(1).last_played == 1000, "slots: Esc keeps every save and returns focus to New Game")
+	menu._continue_button.pressed.emit()
+	await _frames(3)
+	check(menu._stack.size() == 1 and root.gui_get_focus_owner() == menu._slot_buttons[2], "slots: Continue lists the saves, focused on the latest")
+	for i in 6:
+		await _key(KEY_TAB)
+		check(menu._stack.back().node.is_ancestor_of(root.gui_get_focus_owner()), "slots: keyboard focus stays in the save list (%d)" % i)
+	menu._delete_buttons[0].pressed.emit()
+	await _frames(3)
+	check(menu._stack.size() == 2, "slots: Delete asks for confirmation on top of the list")
+	menu._stack.back().node.find_child("Confirm", true, false).pressed.emit()
+	await _frames(3)
+	check(not Progress.slot_exists(0) and Progress.slot_exists(1) and menu._stack.size() == 1, "slots: confirmed delete removes only that save and reopens the list")
+	menu._slot_buttons[2].pressed.emit()
+	await _frames(10)
+	check(current_scene is Level and current_scene.scene_file_path == Progress.LEVELS[2].path and (current_scene as Level).room_index == 2,
+		"slots: Continue resumes the saved chapter at its room checkpoint")
+	var level: Level = current_scene
+	level._room_t0 = 0.0
+	check(Progress.checkpoint().room == 2, "slots: resuming keeps the checkpoint")
+	level.queue_free()
+	await _frames(3)
+	# New Game now has an empty slot (1) and uses it without asking.
+	menu = await _open_menu()
+	menu._start_button.pressed.emit()
+	await _frames(3)
+	check(Progress.active_slot == 0 and Progress.slot_info(0).cleared == 0, "slots: New Game takes the empty slot without a prompt")
+	for node in root.get_children():
+		if node != current_scene and (node is MainMenu or node is Level): node.queue_free()
+	current_scene.queue_free()
+	await _frames(3)
+	# A pre-slot save becomes slot 1, resuming at its first unfinished chapter.
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
+	var legacy := ConfigFile.new()
+	legacy.set_value("save", "version", Progress.SAVE_VERSION)
+	legacy.set_value("fresh_cut", "best_time", 50.0)
+	legacy.save(Progress.legacy_path)
+	Progress.active_slot = -1
+	Progress.save_path = Progress.legacy_path
+	Progress.select_default_slot()
+	check(Progress.active_slot == 0 and Progress.is_cleared(0) and Progress.checkpoint().chapter == 1, "slots: an old single save migrates into slot 1")
+	check(not FileAccess.file_exists(Progress.legacy_path), "slots: the old file is set aside so it migrates once")
+	DirAccess.remove_absolute(Progress.legacy_path.get_basename() + "_before_slots.cfg")
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
+	Progress.active_slot = -1
+	Progress.save_path = test_path
+	Progress.legacy_path = "user://progress.cfg"
 
 
 func _open_menu() -> MainMenu:

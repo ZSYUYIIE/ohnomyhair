@@ -109,13 +109,24 @@ func _on_area_entered(area: Area2D) -> void:
 		area.on_scissor(self)
 
 
-const ART := preload("res://assets/art/enemies/enemy_scissor.png")
+## Drawn, not a sprite: a 52 px crayon pair that snips as it flies, so it reads as
+## scissors at a glance (the hitbox stays the tuned 20 x 8).
+const LENGTH := 52.0
+var _snip := 0.0
+
+
+func _process(delta: float) -> void:
+	_snip += delta
+	queue_redraw()
 
 
 func _draw() -> void:
-	var tint := Color("ffe258") if golden else Color("60b9ff") if deflected else Color.WHITE
-	draw_set_transform(Vector2.ZERO,PI/2.0)
-	draw_texture_rect(preload("res://assets/art/crayon/scissor.png"),Rect2(-8,-14,16,28),false,tint)
-	draw_set_transform(Vector2.ZERO)
-	if golden: Crayon.loop(self,Rect2(-17,-11,34,22),Crayon.GOLD,2.0)
-	elif deflected: Crayon.line(self,Vector2(-18,10),Vector2(15,10),Color("2686ec"),2.0)
+	var blade := Color("f2c62b") if golden else Color("7cc3ff") if deflected else Color("cfd3dc")
+	var open := 0.14 + 0.2 * absf(sin(_snip * 11.0))
+	if not holder:
+		# Speed lines trail behind the finger loops.
+		for i in 3:
+			var y := (i - 1) * 7.0
+			Crayon.line(self, Vector2(-LENGTH * 0.62 - i * 4.0, y), Vector2(-LENGTH * 0.95 - i * 6.0, y), Color(Crayon.INK, 0.45), 1.6)
+	Crayon.scissors(self, Vector2(LENGTH * 0.06, 0), LENGTH, open, blade)
+	if golden: Crayon.loop(self, Rect2(-28, -18, 56, 36), Crayon.GOLD, 2.0)

@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_room_text.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_room_text_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	DirAccess.make_dir_recursive_absolute("res://.godot/room-text")
 	for dimensions in [Vector2i(960, 540), Vector2i(1280, 800)]:
 		DisplayServer.window_set_size(dimensions)

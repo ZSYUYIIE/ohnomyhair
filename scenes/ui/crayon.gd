@@ -38,6 +38,33 @@ static func heart(c: CanvasItem, at: Vector2, filled: bool) -> void:
 	if filled: c.draw_colored_polygon(points, PINK)
 	c.draw_polyline(points, PINK if filled else Color("bdbab5"), 1.6, true)
 
+## Crayon scissors pointing along +x from the pivot `at`: two blades, two red finger
+## loops. `open` is the half-angle between the blades (radians). A white paper rim keeps
+## them readable over any background; `blade` tints the blades (blue = parried, gold).
+static func scissors(c: CanvasItem, at: Vector2, length: float, open := 0.3, blade := Color("cfd3dc"), handle := Color("e0453a")) -> void:
+	var blade_len := length * 0.56
+	var handle_len := length * 0.44
+	var ring := length * 0.15
+	for side in [-1.0, 1.0]:
+		var d := Vector2.from_angle(open * side)
+		var n: Vector2 = d.orthogonal() * side
+		var shape := PackedVector2Array([at - d * 3.0 - n * 1.5, at + d * blade_len, at - d * 3.0 + n * length * 0.09])
+		var outline := shape.duplicate()
+		outline.append(shape[0])
+		c.draw_polyline(outline, Color.WHITE, 6.0, true)
+		c.draw_colored_polygon(shape, blade)
+		for i in 3:
+			line(c, outline[i], outline[i + 1], INK, 2.2)
+		# The handle runs back from the pivot on the opposite side, ending in a loop.
+		var back := Vector2.from_angle(PI - open * side * 1.6)
+		var loop_at: Vector2 = at + back * (handle_len - ring)
+		line(c, at, loop_at, INK, 2.6)
+		c.draw_circle(loop_at, ring + 2.5, Color.WHITE)
+		c.draw_arc(loop_at, ring * 0.72, 0.0, TAU, 20, handle, ring * 0.62, true)
+		loop(c, Rect2(loop_at - Vector2.ONE * ring, Vector2.ONE * ring * 2.0), INK, 1.6)
+	c.draw_circle(at, 2.6, INK)
+
+
 static func picture(c: CanvasItem, texture: Texture2D, rect: Rect2, tint := Color.WHITE) -> void:
 	var image := texture.get_size()
 	var factor := minf(rect.size.x / image.x, rect.size.y / image.y)

@@ -166,12 +166,26 @@ func _paint() -> void:
 		Crayon.letters(canvas,str(i+1),number_at,76,Color("854719"))
 		if buttons[i].has_focus(): Crayon.line(canvas,number_at+Vector2(-3,12),number_at+Vector2(45,10),Color("9a32bd"),2.5)
 		if Progress.is_cleared(i): Crayon.check(canvas,number_at+Vector2(71,-26))
+		if Progress.is_unlocked(i) and Progress.clips_total(i) > 0: _clip_count(i, number_at+Vector2(120,-30))
 		elif not Progress.is_unlocked(i) and i != 3:
 			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
 	var center: float = clampf(HIT_RECTS[selected].get_center().x,235,1437)
 	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,5.0)
 	friends.position.x = center
 	friends.queue_redraw()
+
+## Golden clips found in a chapter: a little crayon barrette and "2/4".
+func _clip_count(chapter: int, at: Vector2) -> void:
+	var found := Progress.clips_found(chapter)
+	var total := Progress.clips_total(chapter)
+	var gold := Crayon.GOLD if found > 0 else Color("cfc7b8")
+	var bar := PackedVector2Array()
+	for k in 17:
+		var a := float(k) / 16.0 * TAU
+		bar.append(at + Vector2(16, 0) + Vector2(cos(a) * 16.0, sin(a) * 7.0))
+	canvas.draw_colored_polygon(bar, gold)
+	for k in 16: Crayon.line(canvas, bar[k], bar[k + 1], Color("a8740f"), 1.8)
+	Crayon.letters(canvas, "%d/%d" % [found, total], at + Vector2(40, 14), 38, Color("854719") if found == total else Crayon.INK)
 
 func _piece(index: int, destination: Rect2, source_points: PackedVector2Array) -> void:
 	var positions := PackedVector2Array()

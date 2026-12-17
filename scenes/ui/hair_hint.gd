@@ -2,7 +2,7 @@ class_name HairHint
 extends Label
 ## A room hint written per haircut, not per player slot, so it stays true after the
 ## chair swap, a styling chair or Tony's restyle. Tokens in `template`:
-##   {tt} {pomp} {afro} {long}             -> "P1" / "P2" (the haircut's name if nobody wears it)
+##   {tt} {pomp}                           -> the haircut's name (no P1/P2 tags on screen)
 ##   {tt.skill} {tt.attack} ... (any key)  -> that player's key: G / F for P1, K / L for P2
 ## e.g. "{tt}: jump, then HOLD {tt.skill} to glide".
 
@@ -34,5 +34,5 @@ static func resolve(template_text: String, worn: Dictionary) -> String:
 		var id: int = worn.get(hair, 0)
 		out = out.replace("{%s.skill}" % key, "G" if id == 1 else "K" if id == 2 else "skill")
 		out = out.replace("{%s.attack}" % key, "F" if id == 1 else "L" if id == 2 else "attack")
-		out = out.replace("{%s}" % key, "P%d" % id if id > 0 else Player.HAIR_INFO[hair].name)
+		out = out.replace("{%s}" % key, Player.HAIR_INFO[hair].name)
 	return out

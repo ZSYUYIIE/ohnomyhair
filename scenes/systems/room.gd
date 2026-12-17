@@ -24,6 +24,15 @@ func spawn_point(player_id: int) -> Vector2:
 
 var _tutorials: Array[Label] = []
 var _tutorial_age := {}
+## Room hints are paper notes: big enough to read mid-jump (26 px in room units, about
+## 22 px on screen at 720p), fitted to their text and kept inside the room.
+const HINT_FONT_SIZE := 26
+## Seconds a note stays up near the players before it steps aside for good.
+const HINT_SECONDS := 20.0
+## How close (room px) a friend must be for a note to show.
+const HINT_REACH := 300.0
+const HINT_MARGIN := 12.0
+
 func _ready() -> void:
 	# The same dressing is applied to existing and freshly generated room scenes.
 	var backdrop := get_node_or_null("Backdrop")
@@ -37,19 +46,50 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Label and String(child.name).begins_with("Hint"):
 			_tutorials.append(child)
-			child.add_theme_font_override("font",UiTheme.body_font())
-			child.add_theme_color_override("font_color",Crayon.INK)
+			style_hint(child)
 			child.hide()
 	var timer := Timer.new()
 	timer.wait_time = 0.2
 	timer.timeout.connect(_update_tutorials)
 	add_child(timer)
 	timer.start()
+
+
+## Paper note: no wrapping (authored line breaks), sized to the text by the Label itself.
+static func style_hint(hint: Label) -> void:
+	hint.set_meta("anchor", hint.position)
+	hint.add_theme_font_override("font", UiTheme.body_font())
+	hint.add_theme_font_size_override("font_size", HINT_FONT_SIZE)
+	hint.add_theme_color_override("font_color", Crayon.INK)
+	hint.add_theme_constant_override("outline_size", 0)
+	hint.add_theme_constant_override("line_spacing", 2)
+	hint.add_theme_stylebox_override("normal", UiTheme.paper(Color(1, 1, 1, 0.94), Color("c79a3a"), 2.5, 10.0, 3.0))
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.z_index = 5
+	hint.size = Vector2.ZERO
+	fit_hint(hint)
+
+
+## Fitted to the (possibly re-resolved) text and pushed back inside the room.
+static func fit_hint(hint: Label) -> void:
+	# Measured from the font: a Label's cached minimum size can lag a wrap/font change.
+	var font := hint.get_theme_font("font")
+	var text_size := font.get_multiline_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT_SIZE)
+	var lines := hint.text.count("\n") + 1
+	text_size.y += (lines - 1) * hint.get_theme_constant("line_spacing")
+	var size := text_size + hint.get_theme_stylebox("normal").get_minimum_size() + Vector2(2, 0)
+	hint.custom_minimum_size = size
+	hint.size = size
+	var anchor: Vector2 = hint.get_meta("anchor", hint.position)
+	hint.position = Vector2(clampf(anchor.x, HINT_MARGIN, SIZE.x - HINT_MARGIN - size.x),
+		clampf(anchor.y, HINT_MARGIN, SIZE.y - HINT_MARGIN - size.y))
+
+
 func _update_tutorials() -> void:
 	if not is_visible_in_tree(): return
-	for hint in _tutorials: hint.hide()
 	var nearest: Label
-	var distance := 230.0
+	var distance := HINT_REACH
 	for hint in _tutorials:
 		for player: Player in get_tree().get_nodes_in_group("players"):
 			var rect := Rect2(hint.global_position,hint.size)
@@ -58,9 +98,24 @@ func _update_tutorials() -> void:
 			if d < distance:
 				distance = d
 				nearest = hint
+	for hint in _tutorials:
+		if hint != nearest and hint.visible: _fade(hint, false)
 	if nearest:
 		var age := float(_tutorial_age.get(nearest.name,0.0)) + 0.2
 		_tutorial_age[nearest.name] = age
 		# First encounter teaches without leaving a permanent block of controls.
 		# F1/H and the pause menu always retain the complete guide.
-		nearest.visible = age < 9.0
+		var show := age < HINT_SECONDS
+		if show and not nearest.visible:
+			fit_hint(nearest)
+		if show != nearest.visible: _fade(nearest, show)
+
+
+func _fade(hint: Label, on: bool) -> void:
+	if on:
+		hint.modulate.a = 0.0
+		hint.show()
+		hint.create_tween().tween_property(hint, "modulate:a", 1.0, 0.18)
+	else:
+		hint.hide()
+		hint.modulate.a = 1.0
