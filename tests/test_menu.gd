@@ -1,6 +1,6 @@
 extends SceneTree
 ## Main menu and saved progress: level 1 open, later levels locked until the one before
-## is cleared, best time shown, Play loads the level, level menu "Main menu" returns here.
+## is cleared, best time shown, Play loads the level, the pause menu's Map returns here.
 ## Run: godot --headless --path . --script res://tests/test_menu.gd
 
 const MenuScene := preload("res://scenes/ui/main_menu.tscn")
@@ -78,12 +78,13 @@ func _run() -> void:
 	await _frames(5)
 	check(menu._controls.visible and menu._controls.is_ancestor_of(root.gui_get_focus_owner()), "help opens with keyboard focus inside the overlay")
 	check(menu._controls.size == menu.size, "help overlay fills the screen and centers its panel")
-	menu._controls._tabs.current_tab = 2
-	await _frames(5)
-	await _key(KEY_PAGEDOWN)
-	var guide_scroll: ScrollContainer = menu._controls._tabs.get_current_tab_control().get_child(0)
-	check(guide_scroll.scroll_vertical > 0, "story and checkpoint help scrolls with Page Down")
-	menu._controls._tabs.current_tab = 0
+	check(menu._controls.tab == 0 and menu._controls.PAGES == ["Controls", "Combos", "Credits"], "About opens on the keys, with three pages")
+	await _key(KEY_RIGHT)
+	await _frames(2)
+	check(menu._controls.tab == 1 and menu._controls._combos.visible, "the right arrow turns to the acted-out combos")
+	await _key(KEY_LEFT)
+	await _frames(2)
+	check(menu._controls.tab == 0 and not menu._controls._combos.visible, "and the left arrow back to the keys")
 	for i in 6:
 		await _key(KEY_TAB)
 		check(menu._controls.is_ancestor_of(root.gui_get_focus_owner()), "Tab stays inside help (%d)" % i)
@@ -140,19 +141,21 @@ func _run() -> void:
 	old_level.restart_room()
 	await _frames(10)
 	check(current_scene is Level and current_scene != old_level and is_instance_valid(current_scene), "restarting a room keeps the fresh level as the current scene")
-	# Playtest 4 screenshot: after a restart, "Next level" left the old level running under
+	# Playtest 4 screenshot: after a restart, going on to the next level left the old level running under
 	# the new one (two levels, two HUDs on screen). Exactly one level must remain.
-	(current_scene as Level)._on_menu_chosen("next")
+	Progress.record_clear(1, 60.0, 0)
+	(current_scene as Level)._after_clear()
 	await _frames(10)
 	var levels := root.get_children().filter(func(n): return n is Level)
-	check(levels.size() == 1 and current_scene == levels[0] and current_scene.scene_file_path.ends_with("level_03.tscn"), "after a restart, Next level replaces the level instead of stacking a second one")
+	check(levels.size() == 1 and current_scene == levels[0] and current_scene.scene_file_path.ends_with("level_03.tscn"), "after a restart, the next level replaces the level instead of stacking a second one")
 
 	var level: Level = current_scene
 	await _key(KEY_ESCAPE)
 	check(paused and level.menu.is_open(), "Esc opens the pause menu")
-	level.menu.press("How to play & combos")
+	level.menu.press("How to play")
 	await _frames(5)
 	check(paused and level.menu._guide.visible and not level.menu._panel.visible, "pause help keeps gameplay paused")
+	check(level.menu._guide.pair == [level.players[0].hair, level.players[1].hair], "pause help shows the keys for the haircuts worn right now")
 	await _key(KEY_ESCAPE)
 	check(paused and not level.menu._guide.visible and level.menu._panel.visible, "Esc from help returns to pause without resuming gameplay")
 	await _key(KEY_ESCAPE)
@@ -161,7 +164,7 @@ func _run() -> void:
 	check(paused and level.menu.is_open(), "logical Esc also pauses without a physical scan code")
 	await _key(KEY_ESCAPE, false)
 	check(not paused and not level.menu.is_open(), "logical Esc resumes without a physical scan code")
-	level.menu.show_death("P1")
+	level.menu.show_death()
 	paused = true
 	await _frames(5)
 	await _key(KEY_ESCAPE)
@@ -178,10 +181,13 @@ func _run() -> void:
 	await _frames(5)
 	check(not paused and current_scene is Level and current_scene != level, "R on the pause menu restarts the room")
 	level = current_scene
-	level.menu.show_pause(level.level_title, "x")
-	level.menu.press("Main menu")
+	level.menu.show_pause()
+	level.menu.press("Map")
 	await _frames(10)
-	check(current_scene is MainMenu, "the level's Main menu button returns to the title screen")
+	check(current_scene is MainMenu and current_scene._chapters.visible, "the pause menu's Map opens the chapter map")
+	current_scene._chapter_back.pressed.emit()
+	await _frames(3)
+	check(not current_scene._chapters.visible, "and its arrow leads on to the main page")
 	current_scene.queue_free()
 	await _frames(3)
 	for entry in Progress.LEVELS:
@@ -236,9 +242,9 @@ func _legacy_save() -> void:
 	check(Progress.is_unlocked(3) and not Progress.is_cleared(3), "expansion chapter records neither gate nor clear the finale")
 
 
-## Playtest 5: the results popup between levels broke the flow. Clearing a level now
-## shows a CLEAR banner (time, deaths) and loads the next level by itself; only the last
-## level plays its ending, then stops on its results.
+## Playtest 5: the results popup between levels broke the flow. Clearing a level plays a
+## short scene and loads the next level by itself; the last one plays the ending and
+## returns to the map.
 func _clear_goes_straight_on() -> void:
 	Progress.reset()
 	var level: Level = load(Progress.LEVELS[0].path).instantiate()
@@ -248,8 +254,10 @@ func _clear_goes_straight_on() -> void:
 	level.room_index = level.rooms.size() - 1
 	level._on_room_cleared(level.rooms[level.room_index])
 	await _frames(3)
-	check(level.banner.text.contains("CLEAR!") and level.banner.text.contains("death") and not level.menu.is_open(), "a level clear shows the CLEAR banner with time and deaths, no popup")
-	await create_timer(Level.CLEAR_PAUSE + 0.5).timeout
+	check(is_instance_valid(level.clear_scene) and level.clear_scene.chapter == 0 and not level.menu.is_open(), "a level clear plays the chapter's own clear scene, no popup")
+	await _key(KEY_SPACE)
+	check(is_instance_valid(level) and not level.clear_scene._done, "a key still mashed from the level doesn't skip it")
+	await create_timer(ClearScene.SECONDS + 0.5).timeout
 	await _frames(5)
 	check(current_scene is Level and current_scene.scene_file_path == Progress.LEVELS[1].path and not paused, "then the next level starts by itself")
 	check(root.get_children().filter(func(n): return n is Level).size() == 1, "and the cleared level is gone")
@@ -264,15 +272,15 @@ func _clear_goes_straight_on() -> void:
 	await _frames(5)
 	level.room_index = level.rooms.size() - 1
 	level._on_room_cleared(level.rooms[level.room_index])
-	await create_timer(Level.CLEAR_PAUSE + 0.5).timeout
+	level.clear_scene._t = ClearScene.INPUT_GRACE
+	await _key(KEY_SPACE)
 	await _frames(5)
-	check(current_scene == level and paused and is_instance_valid(level.ending_cutscene) and not level.menu.is_open(), "the final level plays its ending before opening results")
+	check(current_scene == level and paused and is_instance_valid(level.ending_cutscene), "the final level goes on to its ending (any key skips the clear scene)")
 	level.ending_cutscene._elapsed = 0.4
 	level.ending_cutscene._try_skip()
 	await _frames(3)
-	check(current_scene == level and paused and level.menu.is_open() and "Play again" in level.menu.button_labels(), "skipping the ending opens the final results")
-	paused = false
-	level.queue_free()
+	check(current_scene is MainMenu and current_scene._chapters.visible and not paused, "the ending leads back to the chapter map")
+	current_scene.queue_free()
 	await _frames(3)
 
 

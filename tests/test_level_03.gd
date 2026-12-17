@@ -189,7 +189,7 @@ func _room_4() -> void:
 	check(not is_instance_valid(room.get_node_or_null("TopGel")), "R4: one more dry dash opens the top gel")
 	walk_to(p2, o + 30.5 * TILE)
 	await walk_to(p1, o + 29.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R4: both at the exit clear L3")
+	check(await wait_until(func(): return is_instance_valid(level.clear_scene), 300), "R4: both at the exit clear L3")
 
 
 ## From the ledge's lip to the cabinet in the basin, then on past the pool shower.

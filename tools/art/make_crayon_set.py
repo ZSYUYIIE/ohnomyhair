@@ -1,5 +1,5 @@
 """Every level picture in the main page's hand: one wax stroke, lifted off the ground line of
-assets/art/ui/title/main_menu.webp, draws all outlines and hatching. Paths and canvases follow
+assets/art/reference/main_menu_painting.webp, draws all outlines and hatching. Paths and canvases follow
 docs/art/batch3/file_list.csv, so an artist's file can replace any of these one by one.
 THIS OVERWRITES THEM: don't run it again once the artist's files are in.
 Needs numpy, scipy and Pillow. Run: python tools/art/make_crayon_set.py [name filter]"""
@@ -17,7 +17,7 @@ RED, RED_INK, MINT, WOOD, BLUE = (240, 82, 76), (214, 34, 30), (127, 227, 195), 
 rng = np.random.default_rng(0)
 
 # --- the wax stroke: two clean stretches of the painted ground line, straightened
-_page = np.asarray(Image.open(ART / "ui/title/main_menu.webp").convert("RGB")).astype(float)
+_page = np.asarray(Image.open(ART / "reference/main_menu_painting.webp").convert("RGB")).astype(float)
 _dark = _page.max(2) < 150
 _mid = np.array([np.where(_dark[668:712, x])[0].mean() + 668 if _dark[668:712, x].any() else 690 for x in range(_page.shape[1])])
 _mid = nd.gaussian_filter1d(_mid, 5)
@@ -419,6 +419,22 @@ for i, fn in enumerate((map_chair, map_scissors, map_dryer, map_door), 1):
     for end, locked in (("", False), ("_locked", True)):
         def small(p, fn=fn, locked=locked): p.k = .82; fn(p, locked)
         PICS[f"ui/map/chapter{i}{end}"] = (362, 328, small, ())
+
+
+# --- help pages: keys of a keyboard, at their size on the 1672 px page (8 px of air around each) ---
+PAPER_PINK, PAPER_BLUE, PAPER_GOLD = (250, 178, 216), (172, 202, 248), (250, 220, 120)
+KEY_BLUE = (40, 96, 214)
+def key(p, w, h, ink, fill, gap=9):
+    j = lambda v: v + rng.uniform(-2.5, 2.5)
+    q = [(8 + x, 8 + y) for x, y in ((j(3), j(2)), (w / 2, j(0)), (w - j(3), j(3)), (w - j(1), h / 2), (w - j(2), h - j(2)), (w / 2, h - j(0)), (j(2), h - j(3)), (j(0), h / 2))]
+    p.paper(q, .9)
+    if fill: p.hatch(q, fill, gap, -50 + rng.uniform(-9, 9))
+    p.line(q + [q[0]], ink, .3)
+for kind, ink, fill in (("blank", DECOR, None), ("pink", PINK_INK, PAPER_PINK), ("blue", KEY_BLUE, PAPER_BLUE), ("gold", INK, PAPER_GOLD)):
+    for i in (1, 2, 3): PICS[f"ui/help/key_{kind}_{i}"] = (98, 98, key, (82, 82, ink, fill))
+PICS["ui/help/key_esc"] = (128, 98, key, (112, 82, INK, PAPER_GOLD))
+for kind, ink, fill in (("pink", PINK_INK, PAPER_PINK), ("blue", KEY_BLUE, PAPER_BLUE)):
+    PICS[f"ui/help/cap_{kind}"] = (70, 70, key, (54, 54, ink, fill, 8)); PICS[f"ui/help/cap_{kind}_hold"] = (146, 70, key, (130, 54, ink, fill, 8))
 
 
 if __name__ == "__main__":

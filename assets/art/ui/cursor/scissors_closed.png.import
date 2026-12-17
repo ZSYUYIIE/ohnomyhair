@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlpeo1iucy36k"
-path="res://.godot/imported/scissors_open.svg-e3dcd225889716355d382f0015000a8f.ctex"
+uid="uid://dsqxevkjderxi"
+path="res://.godot/imported/scissors_closed.png-5ebe9237526d954e117c1c70a4dca35c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/cursor/scissors_open.svg"
-dest_files=["res://.godot/imported/scissors_open.svg-e3dcd225889716355d382f0015000a8f.ctex"]
+source_file="res://assets/art/ui/cursor/scissors_closed.png"
+dest_files=["res://.godot/imported/scissors_closed.png-5ebe9237526d954e117c1c70a4dca35c.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

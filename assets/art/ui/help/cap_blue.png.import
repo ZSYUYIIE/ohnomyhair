@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4our3ixusjgn"
-path="res://.godot/imported/scissors_closed.svg-9d6ca61c9309014046d1178b8c141a1b.ctex"
+uid="uid://c2qnu26k4l8w4"
+path="res://.godot/imported/cap_blue.png-084661ac01ec1e4299403499357b7487.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/cursor/scissors_closed.svg"
-dest_files=["res://.godot/imported/scissors_closed.svg-9d6ca61c9309014046d1178b8c141a1b.ctex"]
+source_file="res://assets/art/ui/help/cap_blue.png"
+dest_files=["res://.godot/imported/cap_blue.png-084661ac01ec1e4299403499357b7487.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

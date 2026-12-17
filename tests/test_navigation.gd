@@ -14,7 +14,7 @@ func _run() -> void:
 	Progress.reset()
 	var menu: MainMenu = await _menu()
 	await key(KEY_F1)
-	check(menu._controls.visible and menu._controls._tabs.current_tab == 4, "F1 opens the shortcut guide from the title")
+	check(menu._controls.visible and menu._controls.tab == 0, "F1 opens the keys from the title")
 	await key(KEY_H)
 	check(not menu._controls.visible, "H closes help without activating a covered menu")
 	menu._open_chapters()
@@ -51,7 +51,7 @@ func _run() -> void:
 	check(current_scene is Level and current_scene.scene_file_path == Progress.LEVELS[0].path, "a second P skips the run and plays the selected chapter")
 	var level: Level = current_scene
 	await key(KEY_F1)
-	check(paused and level.menu._guide.visible and level.menu._guide._tabs.current_tab == 4, "F1 pauses gameplay and opens shortcuts")
+	check(paused and level.menu._guide.visible and level.menu._guide.tab == 0, "F1 pauses gameplay and opens the keys")
 	await key(KEY_ESCAPE)
 	check(paused and level.menu.is_open() and not level.menu._guide.visible, "Esc from help returns to pause")
 	await key(KEY_H)

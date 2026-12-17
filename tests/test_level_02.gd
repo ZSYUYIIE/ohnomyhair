@@ -112,7 +112,7 @@ func _room_3() -> void:
 	check(await _both_climb(o, 15.5), "R3: both climb the shelves to the door")
 	walk_to(p2, o + 30.5 * TILE)
 	await walk_to(p1, o + 29.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R3: both at the exit clear L2")
+	check(await wait_until(func(): return is_instance_valid(level.clear_scene), 300), "R3: both at the exit clear L2")
 	await _ticks(70)  # let the walks above finish before the next level replaces this one
 
 
@@ -390,7 +390,7 @@ func _exit_room(room: Node, o: float) -> void:
 			await wait_until(func(): return p.is_on_floor() and p.global_position.y > 15 * TILE, 120)
 	walk_to(p2, o + 16.5 * TILE)
 	await walk_to(p1, o + 15.5 * TILE)
-	check(await wait_until(func(): return level.room_index == 2 or level.banner.text.contains("CLEAR!") or level.menu.is_open(), 300), "R2: both in the exit pocket clears the room")
+	check(await wait_until(func(): return level.room_index == 2 or is_instance_valid(level.clear_scene) or level.menu.is_open(), 300), "R2: both in the exit pocket clears the room")
 	await _ticks(70)
 
 
@@ -412,12 +412,12 @@ func _restart_and_pause() -> void:
 	var fresh_door: Door = level.get_node("Rooms/Room2/StaffDoor")
 	check(fresh_door.locks == 2 and fresh_door.progress == 0 and not fresh_door.is_open, "restart re-locks the door (0/2)")
 	p1.die()
-	check(await choose_on_death("Restart room"), "death popup appears")
+	check(await choose_on_death("Restart"), "death popup appears")
 	check(level.deaths == 1 and is_instance_valid(level.get_node_or_null("Rooms/Room2/CorridorBot")), "death restart counts the death, room fresh")
 
 	await press_action("pause")
 	check(paused and level.menu.is_open(), "Esc pauses and shows the pause menu")
-	check(level.menu.button_labels() == ["Resume", "How to play & combos", "Restart room", "Chapter map", "Main menu"], "pause menu has Resume / help / Restart room / Chapter map / Main menu")
+	check(level.menu.button_labels() == ["Resume", "Restart", "How to play", "Map"], "pause menu keeps to four words")
 	var t: float = level.level_time
 	await _ticks(30)
 	check(is_equal_approx(level.level_time, t), "the level timer stops while paused")

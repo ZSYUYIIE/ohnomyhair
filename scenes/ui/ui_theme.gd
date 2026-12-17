@@ -15,6 +15,7 @@ const GOLD := Color("ffda47")
 const PEACH := Color("f9d9b3")
 const LILAC := Color("f1efeb")
 const WOOD := Color("ae755b")
+const WORD_LOOP := preload("res://assets/art/ui/title/main_menu_loop.png")
 
 static var _theme: Theme
 static var _body_font: FontVariation
@@ -82,6 +83,24 @@ static func get_theme() -> Theme:
 	t.set_font_size("font_size", "TooltipLabel", 20)
 	_theme = t
 	return t
+
+
+## A menu choice written straight on the paper, like the main page's words: no box, and the
+## yellow loop round it while it is pointed at (or always, while `current` says so).
+static func word(text: String, size: int, current := Callable()) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", size)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for changed: Signal in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited]:
+		changed.connect(b.queue_redraw)
+	b.draw.connect(func():
+		if current.call() if current.is_valid() else pointed_at(b):
+			var wide := heading_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + size * 1.9
+			b.draw_texture_rect(WORD_LOOP, Rect2((b.size.x - wide) * 0.5, (b.size.y - size * 1.85) * 0.5, wide, size * 1.85), false))
+	wire_button(b, 1.04)
+	return b
 
 
 static func button_skin(fill: Color, hover := false, pressed := false) -> StyleBoxFlat:

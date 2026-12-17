@@ -616,7 +616,7 @@ func _close_collection() -> void:
 		for b in _menu_buttons: b.focus_mode = Control.FOCUS_ALL
 	UiTheme.focus_if_visible.call_deferred(_collection_return if is_instance_valid(_collection_return) else _start_button)
 
-func _toggle_controls(tab: int = 3) -> void:
+func _toggle_controls(tab: int = 0) -> void:
 	if not _stack.is_empty(): return
 	if _controls.visible:
 		_controls.dismiss()
@@ -652,7 +652,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("show_help"):
-		_toggle_controls(4)
+		_toggle_controls()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("menu_opening"):

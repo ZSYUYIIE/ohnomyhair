@@ -150,7 +150,7 @@ func _room_4() -> void:
 	check(not room.get_node("GelWall").is_solid(), "R4: pompadour's dash opens the gel wall")
 	walk_to(p2, o + 30.5 * TILE)
 	await walk_to(p1, o + 29.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 120), "R4: both slip through before it regrows and clear L1")
+	check(await wait_until(func(): return is_instance_valid(level.clear_scene), 120), "R4: both slip through before it regrows and clear L1")
 
 
 ## Without the fling: a plain carry flies into the curtain and drops both into the dye.
@@ -172,7 +172,7 @@ func _carry_alone_fails() -> void:
 
 
 ## Hair dye costs one heart and puts the friend back where they came in; losing the last
-## heart opens the popup, and "Restart room" rebuilds the room (props reset), keeps the
+## heart opens the popup, and "Restart" rebuilds the room (props reset), keeps the
 ## room and counts the death.
 func _death_respawns() -> void:
 	await load_level(LevelScene, 1)
@@ -198,7 +198,7 @@ func _death_respawns() -> void:
 		p2.global_position = dye.global_position + Vector2(100, 20)
 		await wait_until(func(): return p2.hp == p2.max_hp - 2 - i, 30)
 	check(not p2.alive and p2.hp == 0, "the last heart lost in dye ends the attempt")
-	check(await choose_on_death("Restart room"), "a death opens the restart / main menu popup")
+	check(await choose_on_death("Restart"), "a death opens the restart / map popup")
 	check(not paused, "restarting unpauses the game")
 	check(level.room_index == 1 and p1.alive and p2.alive, "restart keeps the room and both are back")
 	check(not level.get_node("Rooms/Room2/Lever").is_on, "restart resets the room: the lever is back up")

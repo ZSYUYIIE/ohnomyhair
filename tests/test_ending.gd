@@ -1,5 +1,5 @@
 extends SceneTree
-## Ending timeline, paused gameplay, skip inputs and final-results navigation.
+## Ending timeline, paused gameplay, skip inputs and the way back to the map.
 const Ending := preload("res://scenes/ui/ending_cutscene.gd")
 var passed := 0
 var failed := 0
@@ -13,14 +13,15 @@ func _run() -> void:
 	Progress.slot_dir = "user://test_ending_slots/"
 	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
+	for i in Progress.LEVELS.size() - 1: Progress.record_clear(i, 60.0, 0)
 	var level := await finale()
 	level.level_time = 123.0
 	level.deaths = 2
 	level._on_room_cleared(level.rooms[level.room_index])
 	check(Progress.is_cleared(Progress.LEVELS.size() - 1), "final clear saves progress before the CG")
-	check(level.banner.text.contains("CLEAR!") and not paused, "the CLEAR banner precedes the ending")
-	await create_timer(Level.CLEAR_PAUSE + 0.1).timeout
-	check(paused and is_instance_valid(level.ending_cutscene) and not level.menu.is_open(), "the ending runs over paused gameplay before results")
+	check(is_instance_valid(level.clear_scene) and level.clear_scene.chapter == 3 and level.ending_cutscene == null, "the dizzy assistant's clear scene precedes the ending")
+	await create_timer(ClearScene.SECONDS + 0.2).timeout
+	check(paused and is_instance_valid(level.ending_cutscene) and not level.menu.is_open(), "the ending runs over paused gameplay")
 	var ending = level.ending_cutscene
 	ending.set_process(false)
 	ending._elapsed = 0.0
@@ -47,25 +48,21 @@ func _run() -> void:
 			ending._process(shot.seconds)
 	check(total == timeline.total_seconds and total == 25.0, "the full ending lasts exactly 25 seconds")
 	ending._process(3.99)
-	check(not ending._finished and not level.menu.is_open() and ending._image.modulate.a < 0.03, "the final panel fades inside its authored duration")
+	check(not ending._finished and ending._image.modulate.a < 0.03, "the final panel fades inside its authored duration")
 	ending._process(0.02)
 	ending._finish()
 	await frames()
-	check(level.ending_cutscene == null and not level.has_node("EndingCG") and level.menu.is_open() and paused, "natural completion opens results once and removes the overlay")
+	check(current_scene is MainMenu and current_scene._chapters.visible and current_scene._map_view.here == 3 and not paused, "after the ending the friends are back on the map, at the last chapter")
 	check(Progress.best_time(Progress.LEVELS.size() - 1) == saved_time, "finishing the CG preserves the clear time")
-	level.menu.press("Play again")
-	await frames()
-	level = current_scene
-	check(level is Level and not paused and level.room_index == 0 and level.deaths == 0 and level.ending_cutscene == null, "Play again restarts the final chapter with fresh stats")
 	await clear_scene()
 	level = await finale()
-	level._after_clear(false, false, Progress.LEVELS.size() - 1)
-	check(level.ending_cutscene == null and level.menu.is_open() and Progress.has_seen_ending(), "later finale clears go directly to results with a persisted seen flag")
+	level._after_clear()
+	check(is_instance_valid(level.ending_cutscene) and Progress.has_seen_ending(), "every later finale clear plays the ending again")
 	await clear_scene()
 	for kind in ["keyboard", "mouse", "controller", "button"]:
 		Progress.reset()
 		level = await finale()
-		level._after_clear(false, false, Progress.LEVELS.size() - 1)
+		level._after_clear()
 		ending = level.ending_cutscene
 		ending.set_process(false)
 		ending._elapsed = 0.4
@@ -89,10 +86,7 @@ func _run() -> void:
 			else:
 				Input.parse_input_event(event)
 		await frames()
-		check(level.menu.is_open() and paused and level.ending_cutscene == null, "%s skips to results while gameplay remains paused" % kind)
-		level.menu.press("Main menu")
-		await frames()
-		check(current_scene is MainMenu and not paused, "%s skip still allows returning to the main menu" % kind)
+		check(current_scene is MainMenu and current_scene._chapters.visible and not paused, "%s skips to the map" % kind)
 		await clear_scene()
 	Progress.reset()
 	print("Results: %d passed, %d failed" % [passed, failed])

@@ -256,7 +256,7 @@ func _room_4() -> void:
 	var exit_x: float = room.get_node("Exit").global_position.x
 	await walk_to(p2, exit_x + 48)
 	await walk_to(p1, exit_x + 16)
-	check(await wait_until(func(): return level.banner.text.begins_with("THE END"), 300), "R4: both at the exit shows the ending")
+	check(await wait_until(func(): return is_instance_valid(level.clear_scene), 300), "R4: both at the exit clear the finale")
 
 
 ## Direct checks of the boss rules, on a fresh copy started in the boss room.

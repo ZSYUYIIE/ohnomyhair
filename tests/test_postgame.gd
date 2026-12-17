@@ -113,17 +113,17 @@ func _run() -> void:
 			level.level_time = 0.1
 			level._on_room_cleared(level.rooms[room])
 			await frames()
-			check(paused and level.menu.is_open() and level.ending_cutscene == null and level.room_index == room, "room clear stops here without chapter transition or automatic CG")
+			check(paused and is_instance_valid(level.clear_scene) and level.clear_scene.words.size() == 3 and level.ending_cutscene == null and level.room_index == room, "room clear stops here without chapter transition or automatic CG")
 			check(Progress.best_time(chapter) == 100.0 + chapter and Progress.best_deaths(chapter) == 2, "short room times and deaths never overwrite full-chapter records")
-			level.menu.press("Replay room")
+			level.clear_scene.press("Again")
 			await frames()
 			level = current_scene
-			check(level.room_replay and level.room_index == room and level.level_time < 1.0 and not paused, "Replay room starts the same room with fresh stats")
+			check(level.room_replay and level.room_index == room and level.level_time < 1.0 and not paused, "Again starts the same room with fresh stats")
 			level._on_room_cleared(level.rooms[room])
-			level.menu.press("Choose another room")
+			level.clear_scene.press("Rooms")
 			await frames()
 			menu = current_scene
-			check(menu._collection_kind == "rooms" and menu._selected_chapter == chapter and menu._collection_buttons.size() == count + 1, "Choose another room returns to this chapter's picker")
+			check(menu._collection_kind == "rooms" and menu._selected_chapter == chapter and menu._collection_buttons.size() == count + 1, "Rooms returns to this chapter's picker")
 			menu._close_collection()
 			await frames()
 			room_count += 1
