@@ -157,6 +157,8 @@ func set_hair(new_hair: Hair) -> void:
 	visual.add_child(ability)
 	# Body and hair are drawn together, so a new haircut is a whole new set of frames.
 	sprite.sprite_frames = ability.frames
+	# Side by side, her big tails hang behind him and never over his face.
+	sprite.z_index = 1 if hair == Hair.POMPADOUR else 0
 	sprite.play(&"idle")
 
 
@@ -212,6 +214,8 @@ func _process(_delta: float) -> void:
 	var frame_scale := ability.frame_scale(anim)
 	sprite.scale = Vector2.ONE * frame_scale
 	sprite.offset = _sprite_offset / frame_scale
+	# Hanging from a friend's hands, drawn low enough to leave the friend's face clear.
+	sprite.position.y = 24.0 if anim == &"hang" else 0.0
 	sprite.material = ability.frame_material(anim)
 	# Soaked by a shampoo shower: a cool, washed-out tint (the drips are WetDrips).
 	sprite.modulate = WET_TINT if is_wet() else Color.WHITE
@@ -467,7 +471,7 @@ func _follow_carrier() -> void:
 	facing = carrier.facing
 	visual.scale.x = facing
 	# Dangle below in the air; tuck in behind the carrier when they stand on the ground.
-	_ease_visual_to(CARRY_HANG if not carrier.is_on_floor() else Vector2(-carrier.facing * 16.0, 0))
+	_ease_visual_to(CARRY_HANG if not carrier.is_on_floor() else Vector2(-carrier.facing * 30.0, 0))
 
 
 func _ease_visual_to(offset: Vector2) -> void:

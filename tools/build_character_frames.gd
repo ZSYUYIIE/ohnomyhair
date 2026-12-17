@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds one SpriteFrames per haircut from the strips made by tools/art/normalize_characters.py:
+## Builds one SpriteFrames per haircut from the strips made by tools/art/fit_friends.py:
 ## res://assets/art/characters/<hair>/frames.tres. Rerun both after changing the sheets.
 ## Run: godot --headless --path . --script res://tools/build_character_frames.gd
 

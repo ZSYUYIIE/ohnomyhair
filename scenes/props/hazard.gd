@@ -52,9 +52,25 @@ func world_rect() -> Rect2:
 	return Rect2(global_position, size)
 
 
+## Three paintings of the pool, 480 px long; a shorter pool uses the left part.
+const POOL := preload("res://assets/art/obstacles/dye_pool.png")
+const POOL_FPS := 2.5
+const POOL_FRAME := Vector2(960, 160)
+var _frame := 0
+
+
+func _process(_delta: float) -> void:
+	var now := int(Time.get_ticks_msec() / 1000.0 * POOL_FPS) % 3
+	if now != _frame:
+		_frame = now
+		queue_redraw()
+
+
 func _draw() -> void:
-	Crayon.hatch(self,Rect2(Vector2.ZERO,size),Color("a02ac8"))
-	# Explicit danger surface matches the original rectangular hazard.
-	for x in range(0,int(size.x),18):
-		Crayon.line(self,Vector2(x,3),Vector2(minf(x+9,size.x),0),Color("9222c7"),3.0)
-		Crayon.line(self,Vector2(minf(x+9,size.x),0),Vector2(minf(x+18,size.x),3),Color("9222c7"),3.0)
+	# The waves stand up to 12 px above the hazard's edge; the wax below fills it exactly.
+	var lift := 12.0
+	var x := 0.0
+	while x < size.x:
+		var w := minf(POOL_FRAME.x / 2.0, size.x - x)
+		draw_texture_rect_region(POOL, Rect2(x, -lift, w, size.y + lift), Rect2(0, POOL_FRAME.y * _frame, w * 2.0, minf(POOL_FRAME.y, (size.y + lift) * 2.0)))
+		x += w

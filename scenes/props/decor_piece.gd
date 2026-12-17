@@ -6,6 +6,8 @@ extends Node2D
 
 enum Anchor { FLOOR, WALL, CEILING }
 const DIR := "res://assets/art/decor/%s.png"
+## Names the rooms still use for pieces that are now one colour.
+const SAME := {"hair_pink": "hair_pile_1", "hair_blue": "hair_pile_2", "towels_pink": "towels"}
 
 @export var kind := "mirror":
 	set(value):
@@ -24,7 +26,8 @@ func _init() -> void:
 
 
 func _load_art() -> void:
-	_art = load(DIR % kind) if ResourceLoader.exists(DIR % kind) else null
+	var path := DIR % SAME.get(kind, kind)
+	_art = load(path) if ResourceLoader.exists(path) else null
 	queue_redraw()
 
 

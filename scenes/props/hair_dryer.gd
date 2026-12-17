@@ -20,9 +20,10 @@ extends Area2D
 
 ## About as tall as a friend, so a dryer never hides the door or the lever beside it.
 const ART_SIZE := Vector2(110, 122)
+const ON := preload("res://assets/art/props/dryer_on.png")
+const OFF := preload("res://assets/art/props/dryer_off.png")
 
 var _t := 0.0
-var _drawing: Node2D
 
 
 ## Lever hook (Lever.toggled): switching on lifts whoever is already in the column.
@@ -36,13 +37,6 @@ func set_active(on: bool) -> void:
 
 
 func _ready() -> void:
-	_drawing = Node2D.new()
-	_drawing.set_script(preload("res://scenes/ui/reference_cutout.gd"))
-	_drawing.texture = preload("res://assets/art/reference/level.webp")
-	_drawing.source = Rect2(194,522,275,305)
-	_drawing.reject_yellow = true
-	_drawing.reject_blue = true
-	add_child(_drawing)
 	collision_layer = 0
 	collision_mask = Layers.PLAYERS
 	monitorable = false
@@ -78,22 +72,17 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
-	if not active:
-		# Switched off: just the dryer, cold (dimmed), no air.
-		_draw_dryer(Color(0.72,0.72,0.78))
-		return
-	# Warm air: faint cream streaks rising up the column (motion stays in code).
-	var streaks := int(size.x / 16.0)
-	for i in streaks:
-		var x := 8.0 + i * 16.0
-		var y := size.y - fmod(_t * 220.0 + i * 57.0, size.y)
-		Crayon.line(self,Vector2(x,y),Vector2(x+sin(_t*6.0+i)*3.0,y-26.0),Crayon.GOLD,3.5)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0))
-	_draw_dryer(Color.WHITE)
-
-func _draw_dryer(tint: Color) -> void:
-	# Keep the hood, stand and foot in their painted proportions.
-	if not is_instance_valid(_drawing): return
-	_drawing.destination = Rect2(size.x*0.5-ART_SIZE.x*0.5,size.y-ART_SIZE.y,ART_SIZE.x,ART_SIZE.y)
-	_drawing.modulate = tint
-	_drawing.queue_redraw()
+	var at := Rect2(size.x * 0.5 - ART_SIZE.x * 0.5, size.y - ART_SIZE.y, ART_SIZE.x, ART_SIZE.y)
+	if active:
+		# Warm air: wavy gold strokes rising up the column, like the main page's dryer.
+		var lanes := int(size.x / 16.0)
+		for i in lanes:
+			var x := 8.0 + i * 16.0
+			var y := size.y - fmod(_t * 150.0 + i * 97.0, size.y)
+			var last := Vector2(x, y)
+			for k in range(1, 6):
+				var next := Vector2(x + sin(k * 1.5 + _t * 4.0 + i) * 4.0, y - k * 7.0)
+				if next.y < 0.0: break
+				Crayon.line(self, last, next, Color("f0a81e"), 4.0)
+				last = next
+	draw_texture_rect(ON if active else OFF, at, false)

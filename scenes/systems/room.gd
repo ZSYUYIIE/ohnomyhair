@@ -42,13 +42,8 @@ func _ready() -> void:
 	if backdrop is CanvasItem: backdrop.hide()
 	var old_decor := get_node_or_null("Decor")
 	if old_decor is CanvasItem: old_decor.hide()
-	var paper := SalonDecor.new()
-	paper.name = "CrayonPaper"
-	paper.z_index = -8
-	paper.size = view_size
-	paper.show_mirror = find_children("*", "DecorPiece", false, false).is_empty()
-	add_child(paper)
 	for child in get_children():
+		if String(child.name).contains("Stripes"): _crayon_stripes(child)
 		if child is Label and String(child.name).begins_with("Hint"):
 			_tutorials.append(child)
 			style_hint(child, view_size)
@@ -60,6 +55,19 @@ func _ready() -> void:
 	timer.start()
 
 
+## Floor marks (parry here, catch here) are authored as small boxes: redraw them as dashes.
+func _crayon_stripes(holder: Node2D) -> void:
+	for box in holder.get_children():
+		if not box is ColorRect: continue
+		var dash := Node2D.new()
+		dash.position = box.position
+		var tilt := sin(box.position.x * 1.3) * 1.6
+		var color: Color = box.color
+		dash.draw.connect(func(): Crayon.line(dash, Vector2(-1, 2.0 - tilt), Vector2(box.size.x + 1.0, 2.0 + tilt), color, 5.0))
+		holder.add_child(dash)
+		box.hide()
+
+
 ## Paper note: no wrapping (authored line breaks), sized to the text by the Label itself.
 static func style_hint(hint: Label, area := SIZE) -> void:
 	hint.set_meta("area", area)
@@ -69,7 +77,7 @@ static func style_hint(hint: Label, area := SIZE) -> void:
 	hint.add_theme_color_override("font_color", Crayon.INK)
 	hint.add_theme_constant_override("outline_size", 0)
 	hint.add_theme_constant_override("line_spacing", 2)
-	hint.add_theme_stylebox_override("normal", UiTheme.paper(Color(1, 1, 1, 0.94), Color("c79a3a"), 2.5, 10.0, 3.0))
+	hint.add_theme_stylebox_override("normal", UiTheme.paper(Color(1, 1, 1, 0.94), Color("e0a820"), 4.5, 10.0, 0.0))
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.z_index = 5

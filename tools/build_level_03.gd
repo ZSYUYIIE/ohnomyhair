@@ -54,6 +54,8 @@ func _room_1() -> RoomBuilder:
 	rb.decor("stool", Vector2(520, 16 * TILE))
 	rb.decor("hair_pink", Vector2(670, 16 * TILE))
 	rb.decor("lamp", Vector2(760, TILE), DecorPiece.Anchor.CEILING)
+	rb.decor("wall_shelf", Vector2(596, 220), DecorPiece.Anchor.WALL)
+	rb.decor("clock", Vector2(560, 100), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -84,7 +86,8 @@ func _room_2() -> RoomBuilder:
 	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(560, 180), Vector2(300, 52))
 	rb.decor("poster", Vector2(780, 110), DecorPiece.Anchor.WALL)
 	rb.decor("lamp", Vector2(500, TILE), DecorPiece.Anchor.CEILING)
-	rb.decor("wall_shelf", Vector2(600, 320), DecorPiece.Anchor.WALL)
+	rb.decor("big_shelf", Vector2(600, 310), DecorPiece.Anchor.WALL)
+	rb.decor("mirror", Vector2(400, 180), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -139,6 +142,8 @@ func _room_3() -> RoomBuilder:
 	rb.decor("towels", Vector2(325, 13 * TILE))
 	rb.decor("clock", Vector2(820, 180), DecorPiece.Anchor.WALL)
 	rb.decor("bottle_tall", Vector2(608, 9 * TILE))
+	rb.decor("big_shelf", Vector2(800, 330), DecorPiece.Anchor.WALL)
+	rb.decor("mirror", Vector2(470, 320), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -178,4 +183,6 @@ func _room_4() -> RoomBuilder:
 	rb.decor("wall_shelf", Vector2(290, 110), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(470, 16 * TILE))
 	rb.decor("hair_blue", Vector2(690, 16 * TILE))
+	rb.decor("mirror", Vector2(610, 330), DecorPiece.Anchor.WALL)
+	rb.decor("poster", Vector2(600, 130), DecorPiece.Anchor.WALL)
 	return rb

@@ -169,16 +169,23 @@ anchor = 1
 
 [node name="Decor3" type="Node2D" parent="Rooms/Room1"]
 z_index = -7
-position = Vector2(480, 32)
+position = Vector2(400, 32)
 script = ExtResource("32_decor")
 kind = "lamp"
 anchor = 2
 
 [node name="Decor4" type="Node2D" parent="Rooms/Room1"]
 z_index = -7
-position = Vector2(740, 250)
+position = Vector2(810, 250)
 script = ExtResource("32_decor")
 kind = "poster"
+anchor = 1
+
+[node name="Decor5" type="Node2D" parent="Rooms/Room1"]
+z_index = -7
+position = Vector2(590, 150)
+script = ExtResource("32_decor")
+kind = "big_shelf"
 anchor = 1
 
 [node name="Room2" type="Node2D" parent="Rooms" unique_id=529224455]
@@ -403,6 +410,13 @@ position = Vector2(1010, 256)
 script = ExtResource("32_decor")
 kind = "plant"
 
+[node name="Decor6" type="Node2D" parent="Rooms/Room2"]
+z_index = -7
+position = Vector2(700, 230)
+script = ExtResource("32_decor")
+kind = "poster"
+anchor = 1
+
 [node name="Room3" type="Node2D" parent="Rooms" unique_id=165687858]
 position = Vector2(2560, 0)
 script = ExtResource("3_mxvdf")
@@ -505,7 +519,7 @@ text = "Dash breaks robots; whip stuns them.\nParry scissors through the crowd."
 z_index = -7
 position = Vector2(480, 250)
 script = ExtResource("32_decor")
-kind = "wall_shelf"
+kind = "big_shelf"
 anchor = 1
 
 [node name="Decor2" type="Node2D" parent="Rooms/Room3"]

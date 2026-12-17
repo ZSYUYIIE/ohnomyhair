@@ -71,14 +71,19 @@ static func key_hint(p: Player) -> String:
 	return "%s %s  ·  %s %s" % ["G" if p.player_id == 1 else "K", String(info.skill).get_slice("/", 0),
 		"F" if p.player_id == 1 else "L", info.attack]
 
+## The piece of the level's paper under `area`, so the header has no visible edge.
+func _draw_paper(area: Rect2) -> void:
+	var k := GroundArt.PAPER.get_size() / _view.size
+	_view.draw_texture_rect_region(GroundArt.PAPER, area, Rect2(area.position * k, area.size * k))
+
 func _paint() -> void:
 	var width := _view.size.x
-	_view.draw_rect(Rect2(0,0,width,HEADER_HEIGHT), Color.WHITE)
+	_draw_paper(Rect2(0,0,width,HEADER_HEIGHT))
 	# The room is uniformly fitted; keep neighboring rooms out of its side gutters.
 	var room: Room = level.rooms[clampi(level.room_index, 0, level.rooms.size() - 1)]
 	var gutter := maxf(0.0, (width - room.view_size.x * Level.room_scale(room)) * 0.5)
-	_view.draw_rect(Rect2(0,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
-	_view.draw_rect(Rect2(width-gutter,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
+	_draw_paper(Rect2(0,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT))
+	_draw_paper(Rect2(width-gutter,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT))
 	var font := UiTheme.body_font()
 	for p in level.players:
 		var x := 10.0 if p.player_id == 1 else width-CORNER

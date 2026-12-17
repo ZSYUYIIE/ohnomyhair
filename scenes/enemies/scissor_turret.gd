@@ -47,21 +47,18 @@ func take_hit(_damage: int, stun_time: float = 0.0, _knockback := Vector2.ZERO) 
 	queue_redraw()
 
 
-const ART := preload("res://assets/art/enemies/enemy_dispenser.png")
+const IDLE := preload("res://assets/art/enemies/dispenser/idle.png")
+const JAMMED := preload("res://assets/art/enemies/dispenser/jammed.png")
+const WARNING := preload("res://assets/art/enemies/dispenser/warning.png")
 
 
 func _draw() -> void:
-	var jammed := _jam > 0.0
 	# The art's nozzle faces right: mirror it for left, turn it for up/down.
 	if absf(direction.x) >= absf(direction.y):
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(signf(direction.x), 1.0))
 	else:
 		draw_set_transform(Vector2.ZERO, direction.angle())
-	draw_texture(ART, Vector2(-18, -18), Color(0.78, 0.78, 0.84) if jammed else Color.WHITE)
+	# The red lamp flares for the last 0.4 s before a shot.
+	var art := JAMMED if _jam > 0.0 else WARNING if _timer < 0.4 else IDLE
+	draw_texture_rect(art, Rect2(-20, -22, 40, 40), false)
 	draw_set_transform(Vector2.ZERO)
-	# Warning light: on for the last 0.4 s before a shot.
-	var warn := not jammed and _timer < 0.4
-	draw_circle(Vector2(0, -22), 5.0, Color("2b2140"))
-	draw_circle(Vector2(0, -22), 3.6, Color("ff3b30") if warn else Color("5b2a2a"))
-	if jammed and int(_jam * 6.0) % 2 == 0:
-		draw_circle(Vector2(-4, -30), 6.0, Color(0.8, 0.8, 0.8, 0.7))

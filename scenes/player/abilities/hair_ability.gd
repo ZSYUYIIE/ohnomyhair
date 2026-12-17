@@ -38,9 +38,9 @@ func anim() -> StringName:
 	return &""
 
 
-## Source-resolution atlas frames can retain their full silhouette without clipping.
+## Every strip is painted at 2x: 448x352 a frame, feet on y 332.
 func frame_scale(_animation: StringName) -> float:
-	return 1.0
+	return 0.5
 
 
 func frame_material(_animation: StringName) -> Material:

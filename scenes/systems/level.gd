@@ -47,6 +47,18 @@ var _room_clips: Array[String] = []
 
 
 func _ready() -> void:
+	# One sheet of paper behind everything; it stays put while the camera moves.
+	var sheet := CanvasLayer.new()
+	sheet.name = "Paper"
+	sheet.layer = -10
+	add_child(sheet)
+	var paper := TextureRect.new()
+	paper.texture = GroundArt.PAPER
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.stretch_mode = TextureRect.STRETCH_SCALE
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sheet.add_child(paper)
 	add_child(Hud.new())
 	menu = LevelMenu.new()
 	add_child(menu)

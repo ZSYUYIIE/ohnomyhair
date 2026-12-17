@@ -1,0 +1,317 @@
+"""Every level picture in the main page's hand: one wax stroke, lifted off the ground line of
+assets/art/ui/title/main_menu.webp, draws all outlines and hatching. Paths and canvases follow
+docs/art/batch3/file_list.csv, so an artist's file can replace any of these one by one.
+THIS OVERWRITES THEM: don't run it again once the artist's files are in.
+Needs numpy, scipy and Pillow. Run: python tools/art/make_crayon_set.py [name filter]"""
+import sys, pathlib, zlib
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+
+ART = pathlib.Path(__file__).resolve().parents[2] / "assets/art"
+ONLY = sys.argv[1] if len(sys.argv) > 1 else ""
+INK, DECOR, GOLD, PURPLE = (60, 16, 14), (190, 146, 143), (248, 196, 34), (146, 44, 196)
+PINK, PINK_INK, GREEN, GREEN_INK = (242, 92, 176), (214, 40, 134), (92, 200, 96), (30, 122, 46)
+RED, RED_INK, MINT, WOOD, BLUE = (240, 82, 76), (214, 34, 30), (127, 227, 195), (186, 122, 70), (70, 160, 222)
+rng = np.random.default_rng(0)
+
+# --- the wax stroke: two clean stretches of the painted ground line, straightened
+_page = np.asarray(Image.open(ART / "ui/title/main_menu.webp").convert("RGB")).astype(float)
+_dark = _page.max(2) < 150
+_mid = np.array([np.where(_dark[668:712, x])[0].mean() + 668 if _dark[668:712, x].any() else 690 for x in range(_page.shape[1])])
+_mid = nd.gaussian_filter1d(_mid, 5)
+WAX = np.stack([nd.map_coordinates(_page[:, x].min(1), [_mid[x] + np.linspace(-8, 8, 27)], order=1)
+                for x in list(range(305, 455)) + list(range(1074, 1176))], 1)
+WAX = nd.zoom(np.clip((236 - WAX) / 150, 0, 1), (1, 1.35), order=1)
+WAX *= np.clip((13.5 - abs(np.arange(27) - 13)) / 4, 0, 1)[:, None]
+
+
+def wobble(n, amp):
+    def wave(s):
+        q = nd.gaussian_filter1d(rng.standard_normal(n + 900), s)
+        return (q / q.std())[450:-450]
+    return (wave(66) * 4.8 + wave(21) * 2.3) * amp
+
+
+class Pic:
+    """A transparent canvas (2x game pixels) drawn on with the wax stroke."""
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.a = np.zeros((h, w, 4)); self.a[..., :3] = 60
+
+    def _over(self, box, col, alpha):
+        x0, y0, x1, y1 = box; r = self.a[y0:y1, x0:x1]; al = alpha[..., None]
+        out = al + r[..., 3:] * (1 - al)
+        r[..., :3] = np.where(out > 0, (col * al + r[..., :3] * r[..., 3:] * (1 - al)) / np.maximum(out, 1e-6), r[..., :3])
+        r[..., 3:] = out
+
+    def line(self, pts, col=INK, amp=1.0, th=1.0, over=5, jit=1.6):
+        t_ = th * .56
+        for p, q in zip(pts, pts[1:]):
+            p = np.array(p, float) + rng.normal(0, jit, 2); q = np.array(q, float) + rng.normal(0, jit, 2)
+            length = np.hypot(*(q - p))
+            if length < 1.5: continue
+            u = (q - p) / length; n = np.array([-u[1], u[0]]); m = int(12 * th + 16 * amp + 4)
+            lo = np.maximum(np.minimum(p, q) - m, 0).astype(int); hi = np.minimum(np.maximum(p, q) + m, [self.w, self.h]).astype(int)
+            if (hi <= lo).any(): continue
+            yy, xx = np.mgrid[lo[1]:hi[1], lo[0]:hi[0]]
+            t = (xx - p[0]) * u[0] + (yy - p[1]) * u[1]; d = (xx - p[0]) * n[0] + (yy - p[1]) * n[1]
+            N = int(length) + 2 * over + 4; w = wobble(N, amp); w -= np.linspace(w[0], w[-1], N)
+            d = d - w[np.clip(t + over, 0, N - 1).astype(int)]
+            al = nd.map_coordinates(WAX, [d / t_ + 13, (t + rng.uniform(0, 300)) % (WAX.shape[1] - 1)], order=1)
+            al = al * ((t > -over) & (t < length + over))
+            self._over((lo[0], lo[1], hi[0], hi[1]), np.array(col) * rng.uniform(.93, 1.05), al)
+        return self
+
+    def curve(self, pts, col=INK, th=1.0, amp=.22):
+        return self.line(pts, col, amp, th, over=3, jit=.7)
+
+    def paper(self, poly, alpha=.85):
+        """Bare paper behind a solid thing, so scenery never shows through its gaps."""
+        m = Image.new("L", (self.w, self.h)); ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=255)
+        self._over((0, 0, self.w, self.h), np.array((253, 247, 245)), nd.gaussian_filter(np.asarray(m) / 255., 1) * alpha)
+        return self
+
+    def hatch(self, poly, col, gap=8.0, ang=-50, th=.9, drop=.025):
+        m = Image.new("L", (self.w, self.h)); ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=255); m = np.asarray(m) > 0
+        P = np.array(poly, float); c = (P.max(0) + P.min(0)) / 2; R = np.hypot(*np.ptp(P, 0)) / 2 + 4
+        u = np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang))]); n = np.array([-u[1], u[0]])
+        layer = Pic(self.w, self.h); ts = np.arange(-R, R, 2)
+        for k in np.arange(-R, R, gap * 1.25):
+            if rng.random() < drop: continue
+            xy = (c + n * k)[None] + ts[:, None] * u; ok = (xy >= 0).all(1) & (xy[:, 0] < self.w) & (xy[:, 1] < self.h)
+            ok[ok] = m[xy[ok][:, 1].astype(int), xy[ok][:, 0].astype(int)]
+            # a hollow shape is crossed more than once: one stroke per crossing
+            lab, count = nd.label(ok)
+            for i in range(1, count + 1):
+                run = ts[lab == i]
+                if len(run) < 3: continue
+                a, b = run[0] + rng.uniform(-2, 3), run[-1] + rng.uniform(-3, 2)
+                layer.line([c + n * (k + rng.normal(0, .8)) + u * a, c + n * (k + rng.normal(0, 1.3)) + u * b], col, .45, th, 3, .5)
+        al = layer.a[..., 3]
+        self._over((0, 0, self.w, self.h), layer.a[..., :3], al)
+        return self
+
+    def shape(self, poly, ink, fill=None, gap=8.0, th=1.0, amp=.6, back=0.0, fth=.9):
+        if back: self.paper(poly, back)
+        if fill: self.hatch(poly, fill, gap, th=fth)
+        return self.line(list(poly) + [poly[0]], ink, amp, th)
+
+    def blob(self, poly, ink, fill=None, gap=8.0, th=1.0, back=0.0, fth=.9):
+        if back: self.paper(poly, back)
+        if fill: self.hatch(poly, fill, gap, th=fth, drop=0)
+        return self.curve(list(poly) + [poly[0]], ink, th)
+
+    def dot(self, x, y, r, col):
+        return self.hatch(ell(x, y, r, r), col, 3.2, th=.6, drop=0)
+
+    def image(self):
+        return Image.fromarray(np.dstack([self.a[..., :3], self.a[..., 3] * 255]).clip(0, 255).astype("uint8"), "RGBA")
+
+
+def ell(cx, cy, rx, ry, a0=0.0, a1=360.0, n=26):
+    """A child's circle: never round, never symmetrical."""
+    p1, p2 = rng.uniform(0, 6, 2); k = .02 + min(.03, .9 / max(rx, 1)); a = np.radians(np.linspace(a0, a1, n))
+    return list(zip(cx + rx * (1 + k * np.sin(3 * a + p1) + .6 * k * np.sin(7 * a + p2)) * np.cos(a),
+                    cy + ry * (1 + k * np.sin(2 * a + p2) + .6 * k * np.sin(5 * a + p1)) * np.sin(a)))
+
+
+PICS = {}
+def pic(path, w, h, *args):
+    def add(fn): PICS[path] = (w, h, fn, args); return fn
+    return add
+
+
+# --- ground -------------------------------------------------------------------------
+for i in range(1, 7):
+    PICS[f"ground/line_{i}"] = (1024, 64, lambda p: p.line([(-4, 32), (1028, 32)], INK, 1.15, 1.25, 8, .3), ())
+def shelf(p, tiles):
+    w = p.w; top = [(14, 17), (w - 14, 15)]
+    board = [(15, 17), (w - 15, 15), (w - 18, 39), (18, 41)]
+    p.shape(board, INK, WOOD, 9, 1.05, .55, .9)
+for n in (2, 3, 4): PICS[f"ground/shelf_{n}"] = (n * 64 + 32, 64, shelf, (n,))
+
+
+# --- obstacles, each painted at its own size ------------------------------------------
+def gel(p):
+    w, h = p.w, p.h; j = lambda: rng.uniform(-3, 3)
+    n = 13; top = [(17 + (w - 34) * i / (n - 1), 26 - 10 * abs(np.sin(i * 1.05 + .4)) + j() * .5) for i in range(n)]
+    poly = top + [(w - 17 + j(), h * .5), (w - 17 + j(), h - 16), (17 + j(), h - 16), (17 + j(), h * .5)]
+    p.paper(poly, .8); p.hatch(poly, PINK, 8.5); p.curve(top, PINK_INK, 1.05)
+    p.line([top[-1], (w - 17 + j(), h - 16), (17 + j(), h - 16), top[0]], PINK_INK, .8, 1.05)
+for h in (160, 192, 256, 416): PICS[f"obstacles/gel_64x{h}"] = (160, h * 2 + 32, gel, ())
+def staff_door(p):
+    w, h = p.w, p.h; j = lambda: rng.uniform(-3, 3)
+    p.shape([(19 + j(), 18), (w - 18 + j(), 17), (w - 18 + j(), h - 17), (18 + j(), h - 16)], GREEN_INK, GREEN, 8.5, 1.05, .7, .9)
+    p.blob(ell(w - 36, h - 126, 9, 9), INK, GOLD, 4, .7, .9, .7)
+for h in (96, 128, 160, 448): PICS[f"obstacles/staff_door_32x{h}"] = (96, h * 2 + 32, staff_door, ())
+def block(p):
+    w, h = p.w, p.h; j = lambda: rng.uniform(-3, 3)
+    p.shape([(18 + j(), 18 + j()), (w - 18 + j(), 18 + j()), (w - 18 + j(), h - 18 + j()), (18 + j(), h - 18 + j())], INK, WOOD, 9.5, 1.1, .7, .92)
+for w, h in ((64, 32), (320, 32), (64, 96), (32, 128), (32, 192)): PICS[f"obstacles/block_{w}x{h}"] = (w * 2 + 32, h * 2 + 32, block, ())
+def dye_pool(p):
+    body = Pic(960, 160); body.hatch([(-30, 22), (990, 22), (990, 190), (-30, 190)], PURPLE, 6.6, -38, 1.05, .03); hatch = body.a.copy()
+    for f in range(3):
+        one = Pic(960, 160); x = np.linspace(-6, 966, 110); ph = f * 2 * np.pi / 3
+        y = 20 + 6 * np.sin(x / 33 + ph) + 3 * np.sin(x / 15 - ph) + 2 * np.sin(x / 71 + ph)
+        one.paper(list(zip(x, y)) + [(966, 170), (-6, 170)], .9)
+        cut = hatch.copy(); line = np.interp(np.arange(960), x, y); cut[..., 3] *= np.arange(160)[:, None] > line
+        one._over((0, 0, 960, 160), cut[..., :3], cut[..., 3]); one.curve(list(zip(x, y)), (104, 22, 150), 1.1, .12)
+        p.a[f * 160:(f + 1) * 160] = one.a
+PICS["obstacles/dye_pool"] = (960, 480, dye_pool, ())
+
+
+# --- props ------------------------------------------------------------------------------
+def exit_door(p, opened):
+    frame = [(34, 76), (158, 70), (154, 282), (30, 284)]
+    for x, y in ((62, 34), (124, 31)):
+        p.line([(x, y + 14), (x + 1, 68)], GREEN_INK, .3, .9)
+        p.blob(ell(x, y, 15, 15), INK, GOLD if opened else None, 4, .85, .9, .8)
+        if opened:
+            for a in (-130, -90, -50): p.line([(x + 23 * np.cos(np.radians(a)), y + 23 * np.sin(np.radians(a))), (x + 33 * np.cos(np.radians(a)), y + 33 * np.sin(np.radians(a)))], GOLD, .1, .8, 1, .3)
+    if opened:
+        p.paper(frame, .95); p.line(frame + [frame[0]], GREEN_INK, .7, 1.1)
+        leaf = [(154, 74), (186, 92), (184, 270), (152, 282)]; p.shape(leaf, GREEN_INK, GREEN, 8, 1, .5, .9); p.blob(ell(174, 184, 7, 8), INK, GOLD, 3.5, .7, 0, .7)
+        p.line([(56, 160), (120, 158)], GOLD, .4, 1.1); p.line([(98, 140), (122, 158), (100, 178)], GOLD, .2, 1.1)
+    else:
+        p.shape(frame, GREEN_INK, GREEN, 8.5, 1.15, .8, .92); p.line([(50, 96), (138, 92), (136, 160), (49, 162), (50, 96)], GREEN_INK, .5, .8)
+        p.blob(ell(134, 196, 11, 11), INK, GOLD, 4, .8, .9, .8)
+PICS["props/exit_door_closed"] = (192, 288, exit_door, (False,)); PICS["props/exit_door_open"] = (192, 288, exit_door, (True,))
+def lever(p, side):
+    top = (72 + side * 34, 36)
+    p.line([(72 + side * 5, 100), top], INK, .35, 1.35)
+    p.blob(ell(*top, 19, 19), INK, GOLD, 4.5, 1, .95, 1.0)
+    base = ell(72, 138, 46, 42, 180, 360, 18); p.blob(base, INK, GOLD, 5.5, 1.1, .95, 1.0)
+PICS["props/lever_off"] = (144, 144, lever, (-1,)); PICS["props/lever_on"] = (144, 144, lever, (1,))
+def bell(p, rung):
+    p.blob(ell(32, 58, 22, 30, 180, 360, 18), INK, GOLD, 4, .62, .95, .8); p.line([(6, 64), (58, 63)], INK, .2, .95); p.line([(32, 28), (32, 20)], INK, .1, .7); p.blob(ell(32, 14, 6, 6), INK, GOLD, 3, .5, .9, .6)
+    if rung:
+        for s in (-1, 1): p.curve(ell(32, 34, 27, 24, 90 + s * 62, 90 + s * 98, 6), INK, .55); p.curve(ell(32, 24, 28, 22, 270 + s * 30, 270 + s * 52, 5), INK, .55)
+PICS["props/bell_idle"] = (64, 72, bell, (False,)); PICS["props/bell_rung"] = (64, 72, bell, (True,))
+def chair_art(p, ox, oy, k, ink, fill, seat, legs, gap=7.0, th=1.0, cut=False):
+    q = lambda pts: [(ox + x * k, oy + y * k) for x, y in pts]
+    for a, b in (((36, 118), (31, 146)), ((56, 122), (54, 148)), ((86, 121), (89, 147)), ((102, 112), (108, 142))): p.line(q([a, b]), legs, .2, th)
+    back = [(50, 78), (48, 48), (57, 22), (78, 8), (102, 9), (117, 26), (118, 58), (108, 92), (96, 106)]
+    p.blob(q(back), ink, fill, gap, th, .9)
+    arm = ell(30, 80, 22, 17, 0, 360, 18); p.blob(q(arm), ink, fill, gap, th, .9)
+    base = [(14, 92), (20, 112), (44, 122), (82, 122), (104, 110), (108, 92), (60, 84)]; p.blob(q(base), ink, fill, gap, th, .9)
+    p.blob(q(ell(62, 94, 37, 13, 0, 360, 20)), ink, seat, gap, th * .9, .95)
+    if cut:
+        for x, y, c in ((44, 90, PINK_INK), (60, 97, (30, 80, 220)), (76, 91, PINK_INK)): p.curve(q([(x, y), (x + 6, y - 4), (x + 12, y)]), c, .7)
+PICS["props/chair"] = (128, 150, chair_art, (0, 0, 1, RED_INK, RED, (236, 130, 214), INK)); PICS["props/chair_used"] = (128, 150, chair_art, (0, 0, 1, RED_INK, RED, (236, 130, 214), INK, 7.0, 1.0, True))
+def iron(p, col, ink, steam):
+    p.curve([(92, 50), (102, 54), (110, 44), (121, 50)], INK, .65)
+    p.shape([(8, 50), (84, 46), (90, 58), (10, 60)], ink, col, 5.5, .62, .2, .95, .6)
+    p.shape([(8, 40), (80, 24), (92, 34), (88, 42), (10, 48)], ink, col, 5.5, .62, .2, .95, .6)
+    for i in range(3 if steam else 0): x = 26 + i * 22; p.curve([(x, 24 - i * 2), (x + 5, 18 - i * 2), (x - 1, 12 - i * 2), (x + 4, 5)], (244, 150, 30), .7)
+for n, c, k, s in (("cold", (110, 214, 208), (22, 120, 118), False), ("warm", GOLD, (196, 120, 10), False), ("hot", RED, RED_INK, True)): PICS[f"props/iron_{n}"] = (128, 64, iron, (c, k, s))
+def dryer(p, on):
+    p.line([(160, 222), (186, 232), (214, 226)], INK, .5, .8)
+    p.shape([(68, 226), (78, 212), (146, 212), (156, 226), (152, 238), (70, 238)], RED_INK, RED, 7, 1, .3, .92)
+    p.shape([(98, 158), (126, 158), (130, 212), (95, 212)], RED_INK, RED, 7, 1, .35, .92)
+    body = [(82, 50), (70, 78), (60, 112), (70, 146), (96, 164), (130, 164), (154, 146), (164, 112), (154, 78), (142, 50)]
+    p.blob(body, RED_INK, RED, 8.5, 1.1, .92)
+    p.blob(ell(112, 42, 38, 15), RED_INK, (150, 22, 24), 5, 1.05, .95)
+    for i in range(3): p.line([(92, 96 + i * 15), (132, 94 + i * 15)], RED_INK, .5, .95)
+    p.blob(ell(112, 190, 8, 8), INK, GOLD if on else None, 3.5, .7, .95, .7)
+PICS["props/dryer_on"] = (220, 244, dryer, (True,)); PICS["props/dryer_off"] = (220, 244, dryer, (False,))
+def shower(p):
+    c, k = (206, 170, 236), (128, 78, 178); p.line([(84, -4), (85, 46)], k, .4, 1.1)
+    dome = ell(84, 92, 70, 50, 180, 360, 20); p.blob(dome, k, c, 8, 1.05, .92)
+    for i in range(6): p.dot(34 + i * 20, 103 + (i % 2) * 3, 4.5, BLUE)
+PICS["props/shower"] = (168, 118, shower, ())
+def tonic(p):
+    p.blob(ell(24, 49, 17, 18), INK, (120, 216, 224), 5, .7, .95, .75); p.shape([(18, 18), (30, 18), (30, 32), (18, 32)], INK, None, 5, .65, .15, .9); p.shape([(15, 8), (33, 8), (32, 17), (16, 17)], INK, GOLD, 4, .65, .15, .9, .7)
+    p.hatch([(24, 58), (15, 48), (17, 42), (24, 45), (31, 42), (33, 48)], PINK_INK, 3, th=.6, drop=0)
+PICS["props/tonic"] = (48, 72, tonic, ())
+
+
+# --- background furniture: one dusty red, exactly the same stroke --------------------------
+D = dict(ink=DECOR, fill=DECOR)
+def bottle(p, x, w, h, base, pump=False, gap=13.0):
+    y = base; p.shape([(x, y), (x, y - h * .62), (x + w * .3, y - h * .78), (x + w * .7, y - h * .78), (x + w, y - h * .62), (x + w, y)], gap=gap, amp=.35, **D)
+    if pump: p.line([(x + w * .5, y - h * .78), (x + w * .5, y - h * .97), (x + w * 1.05, y - h * .95)], DECOR, .25)
+    else: p.shape([(x + w * .32, y - h * .78), (x + w * .68, y - h * .78), (x + w * .66, y - h * .95), (x + w * .34, y - h * .95)], DECOR, amp=.2)
+def mirror(p, cx, cy, rx, ry):
+    p.curve(ell(cx, cy, rx, ry, 0, 372, 34), DECOR, 1.1, .3); p.curve(ell(cx + 4, cy - 3, rx - 9, ry - 11, 40, 250, 22), DECOR, .9, .3)
+    p.line([(cx - rx * .4, cy + ry * .15), (cx + rx * .2, cy - ry * .45)], DECOR, .5); p.line([(cx - rx * .2, cy + ry * .45), (cx + rx * .45, cy - ry * .15)], DECOR, .5)
+PICS["decor/mirror"] = (280, 400, lambda p: mirror(p, 140, 200, 122, 182), ())
+def mirror_stand(p):
+    mirror(p, 160, 230, 142, 214); p.line([(146, 446), (144, 548)], DECOR, .5, 1.1); p.line([(176, 446), (178, 548)], DECOR, .5, 1.1); p.blob(ell(160, 570, 78, 24), gap=12, **D)
+PICS["decor/mirror_stand"] = (320, 600, mirror_stand, ())
+PICS["decor/salon_chair"] = (400, 420, lambda p: chair_art(p, -22, -14, 2.9, DECOR, DECOR, None, DECOR, 17.0, 1.1), ())
+def hood_dryer(p):
+    p.line([(160, 250), (162, 430)], DECOR, .6, 1.3); p.blob(ell(162, 452, 84, 22), gap=13, **D)
+    p.blob(ell(160, 160, 132, 136, 180, 360, 22) + [(292, 176), (250, 240), (70, 240), (28, 176)], gap=16, **D); p.curve(ell(160, 212, 84, 30), DECOR); p.line([(110, 96), (130, 70)], DECOR, .3); p.line([(130, 108), (158, 72)], DECOR, .3)
+PICS["decor/hood_dryer"] = (320, 480, hood_dryer, ())
+def wall_shelf(p):
+    p.line([(6, 138), (314, 134)], DECOR, .8, 1.3); p.line([(52, 138), (62, 166)], DECOR, .3); p.line([(262, 136), (252, 164)], DECOR, .3)
+    bottle(p, 34, 52, 96, 132, True); bottle(p, 104, 42, 116, 132); bottle(p, 160, 46, 78, 132); p.line([(228, 108), (292, 104)], DECOR, .4, 1.3)
+    for i in range(6): p.line([(232 + i * 11, 110), (233 + i * 11, 128)], DECOR, .1, .85)
+PICS["decor/wall_shelf"] = (320, 176, wall_shelf, ())
+def big_shelf(p):
+    for y in (150, 296): p.line([(8, y + 3), (472, y - 3)], DECOR, .9, 1.35)
+    p.line([(28, 20), (24, 312)], DECOR, .7, 1.1); p.line([(452, 16), (456, 312)], DECOR, .7, 1.1)
+    for x, w, h, b, u in ((52, 54, 112, 146, True), (122, 44, 84, 146, False), (182, 50, 126, 146, False), (248, 58, 92, 146, True), (330, 46, 116, 146, False), (388, 44, 80, 146, False), (60, 48, 90, 290, False), (124, 56, 118, 290, True), (356, 60, 108, 290, False)): bottle(p, x, w, h, b, u)
+    for i in range(3): p.shape([(214, 288 - i * 26), (330, 286 - i * 26), (332, 264 - i * 26), (212, 266 - i * 26)], DECOR, amp=.3)
+PICS["decor/big_shelf"] = (480, 320, big_shelf, ())
+def towels(p):
+    for i in range(3): y = 80 - i * 25; p.blob([(12, y), (8, y - 11), (14, y - 21), (172, y - 22), (184, y - 12), (178, y - 1)], gap=15, **D)
+PICS["decor/towels"] = (192, 88, towels, ())
+PICS["decor/bottle_tall"] = (72, 128, lambda p: bottle(p, 12, 46, 118, 122, True), ())
+def bottles_group(p): bottle(p, 8, 44, 70, 106, True); bottle(p, 64, 46, 102, 106); bottle(p, 122, 42, 62, 106)
+PICS["decor/bottles_group"] = (176, 112, bottles_group, ())
+def stool(p):
+    p.line([(64, 62), (65, 112)], DECOR, .3, 1.3); p.line([(65, 110), (22, 144)], DECOR, .3); p.line([(65, 110), (108, 143)], DECOR, .3); p.line([(65, 110), (66, 146)], DECOR, .3)
+    for x in (19, 66, 110): p.curve(ell(x, 153, 9, 9), DECOR, .9)
+    p.blob(ell(64, 42, 54, 20), gap=11, **D)
+PICS["decor/stool"] = (128, 168, stool, ())
+def plant(p):
+    for x, y, r, a in ((30, 60, 34, 60), (66, 34, 38, 90), (106, 58, 36, 120), (44, 104, 28, 35), (98, 104, 28, 145)):
+        u = np.array([np.cos(np.radians(a)), np.sin(np.radians(a))]); n = np.array([-u[1], u[0]]); c = np.array([x, y]); p.line([(68, 146), tuple(c + u * r * .8)], DECOR, .4, .9)
+        p.blob([tuple(c - u * r * .85), tuple(c - u * r * .2 + n * r * .42), tuple(c + u * r * .8), tuple(c - u * r * .2 - n * r * .42)], gap=12, **D)
+    p.shape([(30, 146), (106, 144), (94, 200), (42, 201)], gap=13, amp=.4, **D)
+PICS["decor/plant"] = (136, 208, plant, ())
+def lamp(p):
+    p.line([(64, -4), (65, 146)], DECOR, .7); p.blob(ell(64, 208, 18, 16, 0, 180, 10), DECOR); p.shape([(44, 148), (86, 147), (120, 206), (8, 208)], gap=14, amp=.5, **D)
+PICS["decor/lamp"] = (128, 240, lamp, ())
+def poster(p):
+    p.line([(12, 12), (165, 8), (168, 212), (9, 214), (12, 12)], DECOR, .7, 1.1)
+    p.curve(ell(88, 136, 38, 40), DECOR); p.blob([(46, 128), (42, 92), (70, 60), (116, 58), (146, 36), (140, 78), (126, 100), (90, 102), (62, 106)], gap=11, **D); p.dot(76, 134, 5, DECOR); p.dot(102, 133, 5, DECOR)
+    p.line([(48, 194), (130, 191)], DECOR, .5)
+PICS["decor/poster"] = (176, 224, poster, ())
+def clock(p): p.curve(ell(60, 60, 49, 48, 0, 375, 30), DECOR, 1.15, .3); p.line([(60, 61), (59, 27)], DECOR, .2); p.line([(60, 61), (83, 72)], DECOR, .2)
+PICS["decor/clock"] = (120, 120, clock, ())
+def hair_pile(p, flip):
+    for i in range(7):
+        x = 10 + i * 13; y = 34 - (i % 3) * 5; s = -1 if (i + flip) % 2 else 1; p.curve([(x, y), (x + 9, y - 8 * s - 3), (x + 18, y - 2), (x + 25, y + 3 * s - 3)], DECOR, .85)
+PICS["decor/hair_pile_1"] = (112, 40, hair_pile, (0,)); PICS["decor/hair_pile_2"] = (112, 40, hair_pile, (1,))
+def barber_pole(p):
+    p.curve(ell(44, 24, 22, 17), DECOR); p.line([(12, 46), (76, 44)], DECOR, .3, 1.3); p.line([(12, 212), (76, 210)], DECOR, .3, 1.3); p.line([(20, 46), (18, 212)], DECOR, .6); p.line([(68, 45), (70, 210)], DECOR, .6); p.blob(ell(44, 224, 20, 15, 0, 180, 10), DECOR)
+    for i in range(5): y = 66 + i * 32; p.hatch([(22, y + 18), (66, y - 12), (66, y + 2), (22, y + 32)], DECOR, 5, -34, .9, 0)
+PICS["decor/ch1_barber_pole"] = (88, 256, barber_pole, ())
+def coat_hooks(p):
+    p.line([(8, 24), (264, 20)], DECOR, .6, 1.5)
+    for x in (62, 136, 208): p.curve([(x, 24), (x + 1, 42), (x - 10, 48), (x - 15, 38)], DECOR, .9)
+    for x in (56, 202): p.shape([(x - 8, 54), (x + 8, 54), (x + 46, 188), (x + 18, 198), (x - 6, 188), (x - 44, 196)], gap=15, amp=.6, **D)
+PICS["decor/ch2_coat_hooks"] = (272, 208, coat_hooks, ())
+def wash_basin(p):
+    for x, y, r in ((96, 54, 22), (132, 42, 26), (168, 56, 20), (118, 18, 10), (158, 12, 8)): p.curve(ell(x, y, r, r * .9), DECOR, .9)
+    p.line([(226, 76), (228, 28), (200, 26), (199, 42)], DECOR, .3, 1.2)
+    p.blob([(24, 76), (248, 72), (226, 122), (186, 142), (88, 143), (44, 122)], gap=15, **D); p.shape([(112, 144), (164, 143), (178, 202), (98, 203)], gap=14, amp=.4, **D)
+PICS["decor/ch3_wash_basin"] = (272, 208, wash_basin, ())
+def tool_rack(p):
+    p.line([(6, 20), (202, 17)], DECOR, .5, 1.5); p.line([(32, 22), (33, 106)], DECOR, .4, 1.6); p.curve(ell(33, 124, 14, 14, -60, 240, 14), DECOR, 1.1)
+    p.shape([(72, 26), (90, 26), (89, 74), (73, 74)], gap=10, amp=.2, **D); p.line([(81, 76), (82, 132)], DECOR, .3, 1.0)
+    p.curve(ell(126, 60, 24, 24), DECOR); p.curve(ell(126, 60, 8, 8), DECOR, .8)
+    for a in range(0, 360, 60): p.line([(126 + 25 * np.cos(np.radians(a)), 60 + 25 * np.sin(np.radians(a))), (126 + 33 * np.cos(np.radians(a)), 60 + 33 * np.sin(np.radians(a)))], DECOR, .1, 1.1, 1, .3)
+    p.line([(178, 44), (179, 136)], DECOR, .4, 1.4); p.shape([(158, 28), (200, 27), (200, 48), (158, 49)], gap=9, amp=.2, **D)
+PICS["decor/ch4_tool_rack"] = (208, 152, tool_rack, ())
+
+if __name__ == "__main__":
+    for path, (w, h, fn, args) in PICS.items():
+        if ONLY not in path: continue
+        rng = np.random.default_rng(zlib.crc32(path.encode()))  # each picture has its own wobble, the same every run
+        p = Pic(w, h); fn(p, *args)
+        (ART / path).parent.mkdir(parents=True, exist_ok=True); p.image().save(ART / (path + ".png"))
+    print("drawn", sum(ONLY in k for k in PICS))

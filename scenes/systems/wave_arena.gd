@@ -187,10 +187,11 @@ func _draw() -> void:
 		var c := Vector2(col * TILE + TILE / 2.0, (vent_row + 1) * TILE)
 		var warn: bool = _warning.has(col)
 		var lit := warn and int(_t * 10.0) % 2 == 0
-		draw_rect(Rect2(c.x - 22, c.y - 4, 44, 10), Color("2b2140"))
-		draw_rect(Rect2(c.x - 19, c.y - 1, 38, 4), Color("f1c40f") if lit else Color("e74c3c") if warn else Color("6b6278"))
-		for i in 4:
-			draw_line(Vector2(c.x - 15 + i * 10, c.y - 2), Vector2(c.x - 15 + i * 10, c.y + 4), Color("2b2140"), 2.0)
+		var ink := Color("f1c40f") if lit else Color("e74c3c") if warn else Crayon.INK
+		Crayon.line(self, Vector2(c.x - 24, c.y - 5), Vector2(c.x + 24, c.y - 3), ink, 4.5)
+		Crayon.line(self, Vector2(c.x - 22, c.y + 9), Vector2(c.x + 23, c.y + 8), ink, 4.5)
+		for i in 5:
+			Crayon.line(self, Vector2(c.x - 20 + i * 10, c.y - 5), Vector2(c.x - 21 + i * 10.5, c.y + 9), ink, 3.5)
 		if warn:
 			for i in 5:
 				var y := fmod(_t * 160.0 + i * 23.0, 60.0)

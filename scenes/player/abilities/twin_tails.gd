@@ -128,7 +128,7 @@ func _show(pose: StringName, seconds: float) -> void:
 
 
 func frame_scale(animation: StringName) -> float:
-	return PullFrames.SCALE if animation == &"pull" else 1.0
+	return PullFrames.SCALE if animation == &"pull" else super(animation)
 
 
 func frame_material(animation: StringName) -> Material:

@@ -49,8 +49,10 @@ func _room_1() -> RoomBuilder:
 	rb.decor("bottle_tall", Vector2(296, 12 * TILE))
 	rb.decor("towels", Vector2(464, 12 * TILE))
 	rb.decor("hair_pink", Vector2(620, 16 * TILE))
-	rb.decor("stool", Vector2(700, 16 * TILE), DecorPiece.Anchor.FLOOR, true)
+	rb.decor("salon_chair", Vector2(700, 16 * TILE))
 	rb.decor("hair_blue", Vector2(772, 16 * TILE))
+	rb.decor("big_shelf", Vector2(790, 108), DecorPiece.Anchor.WALL)
+	rb.decor("clock", Vector2(440, 80), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -80,6 +82,7 @@ func _room_2() -> RoomBuilder:
 	rb.decor("lamp", Vector2(400, TILE), DecorPiece.Anchor.CEILING)
 	rb.decor("stool", Vector2(590, 13 * TILE))
 	rb.decor("towels_pink", Vector2(836, 7 * TILE))
+	rb.decor("big_shelf", Vector2(610, 128), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -116,6 +119,7 @@ func _room_3() -> RoomBuilder:
 	rb.decor("lamp", Vector2(530, TILE), DecorPiece.Anchor.CEILING)
 	rb.decor("plant", Vector2(742, 9 * TILE))
 	rb.decor("hair_blue", Vector2(850, 9 * TILE))
+	rb.decor("ch1_barber_pole", Vector2(500, 290), DecorPiece.Anchor.WALL)
 	return rb
 
 
@@ -155,4 +159,7 @@ func _room_4() -> RoomBuilder:
 	rb.decor("bottles_group", Vector2(296, 7 * TILE))
 	rb.decor("plant", Vector2(745, 9 * TILE))
 	rb.decor("hair_pink", Vector2(890, 9 * TILE))
+	rb.decor("ch1_barber_pole", Vector2(470, 290), DecorPiece.Anchor.WALL)
+	rb.decor("lamp", Vector2(440, TILE), DecorPiece.Anchor.CEILING)
+	rb.decor("wall_shelf", Vector2(970, 110), DecorPiece.Anchor.WALL)
 	return rb

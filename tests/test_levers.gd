@@ -55,7 +55,7 @@ func _run() -> void:
 	await ticks(5)
 	await tap()
 	check(player.ability.anim() == &"" and player.sprite.animation == &"idle", "grounded G with nothing in reach does not play a skill or pull pose")
-	check(player.sprite.scale == Vector2.ONE and player.sprite.material == null, "ordinary animations restore their original render settings")
+	check(player.sprite.scale.is_equal_approx(Vector2.ONE * 0.5) and player.sprite.material == null, "ordinary animations restore their original render settings")
 	check(player.shape.shape.size == Vector2(28, 44), "sprite framing never changes the player's collision box")
 	Input.action_press("p1_skill")
 	await ticks(20)
@@ -96,8 +96,8 @@ func _run() -> void:
 	await ticks(8)
 	check(not spring.is_on, "timed levers still spring back automatically")
 	check(not _has_clipped_pull_frame(), "all six pull regions have clear borders around the full hair silhouette")
-	check(PullFrames.get_frames().get_frame_texture(&"pull", 1).region.size == Vector2(136, 128),
-		"pull retains the shared 136x128 animation canvas")
+	check(PullFrames.get_frames().get_frame_texture(&"pull", 1).region.size == Vector2(448, 352),
+		"pull retains the shared 448x352 animation canvas")
 	arena.queue_free()
 	await ticks(3)
 	print("Results: %d passed, %d failed" % [passed, failed])

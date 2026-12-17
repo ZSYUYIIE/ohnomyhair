@@ -1,7 +1,7 @@
 class_name Crayon
 extends RefCounted
 ## Deterministic, uneven pencil marks shared by the paper UI and world props.
-const INK := Color("40372e")
+const INK := Color("3c140f")
 const GOLD := Color("f2c62b")
 const PINK := Color("ee62aa")
 const BLUE := Color("347de6")
