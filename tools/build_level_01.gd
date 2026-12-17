@@ -24,28 +24,33 @@ func _rooms() -> Array:
 	return [_room_1(), _room_2(), _room_3(), _room_4()]
 
 
-## Room 1: each friend learns their own move, and needs the other once.
+## Room 1: each friend learns their own move, and needs the other once. Compact (34x17),
+## so it is shown 1.3x closer than a full 40x23 room; gaps keep their full-size metrics.
 func _room_1() -> RoomBuilder:
-	var rb := RoomBuilder.new(self, room_node("Room1", "1 - Mirror, Mirror", Color("f3e3d3"), BG % "bg_l1_01_mirror"))
-	rb.solid(0, 19, 7, 22)      # start floor
-	rb.solid(8, 17, 11, 22)     # step
-	rb.solid(12, 15, 21, 22)    # plateau
-	rb.solid(22, 18, 23, 22)    # pit: step back up
-	rb.solid(24, 19, 31, 22)    # pit: safe floor (pit is 10 wide: glide yes, carry/jump no)
-	rb.solid(32, 15, 38, 22)    # far side
-	rb.spawn(1, 3, 19)
-	rb.spawn(2, 5, 19)
-	rb.gel_wall("GelWall", 17, 10, 2, 5)
-	var lever := rb.lever("Lever", 34, 14)
-	rb.block("Bridge", 22, 9, 10, 1, Vector2i(0, 6), lever)
-	rb.exit(36, 12)
-	rb.hint("{pomp}: {pomp.skill} dashes through gel.", Vector2(300, 140), Vector2(300, 76))
-	rb.hint("Glide across together.\n{tt}: {tt.skill} pulls the lever on the far side.", Vector2(760, 220), Vector2(370, 76))
+	var rb := RoomBuilder.new(self, room_node("Room1", "1 - Mirror, Mirror", Color("f3e3d3"), BG % "bg_l1_01_mirror"), 34, 17)
+	rb.solid(0, 14, 7, 16)      # start floor
+	rb.solid(8, 12, 15, 16)     # plateau
+	rb.solid(16, 15, 17, 16)    # pit: step back up
+	rb.solid(26, 12, 32, 16)    # far side (pit is 10 wide: glide yes, carry/jump no)
+	rb.spawn(1, 4, 14)
+	rb.spawn(2, 6, 14)
+	rb.gel_wall("GelWall", 11, 7, 2, 5)
+	var lever := rb.lever("Lever", 27, 11)
+	rb.block("Bridge", 16, 6, 10, 1, Vector2i(0, 6), lever)
+	rb.exit(30, 7, 3, 5)        # as tall as a friend, like the reference painting
+	rb.hint("{pomp}: {pomp.skill} dashes through gel.", Vector2(340, 130), Vector2(300, 76))
+	rb.hint("Glide across together.\n{tt}: {tt.skill} pulls the lever on the far side.", Vector2(540, 60), Vector2(370, 76))
 	rb.gate("Gel wall", ["dash_gel"])
 	rb.gate("10-wide pit to the lever", ["glide"], {"gap": 10, "drop": 0})
 	rb.gate("Bridge lever", ["lever"])
 	# Golden clip: high over the plateau - a launch the next room teaches, used early.
-	rb.clip(13, 8)
+	rb.clip(9, 5)
+	rb.decor("mirror", Vector2(112, 226), DecorPiece.Anchor.WALL)
+	rb.decor("bottle_tall", Vector2(296, 12 * TILE))
+	rb.decor("towels", Vector2(464, 12 * TILE))
+	rb.decor("hair_pink", Vector2(620, 16 * TILE))
+	rb.decor("stool", Vector2(700, 16 * TILE), DecorPiece.Anchor.FLOOR, true)
+	rb.decor("hair_blue", Vector2(772, 16 * TILE))
 	return rb
 
 

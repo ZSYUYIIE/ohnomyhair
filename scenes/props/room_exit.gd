@@ -5,9 +5,10 @@ extends Area2D
 
 signal both_inside
 
-## The glass shop door; the OPEN sign and the arrival pips above are drawn on top.
-const ART := preload("res://assets/art/reference/level.webp")
-const ART_REGION := Rect2(1480,507,153,190)
+## The way out: a check appears above for each friend who has arrived, and the door
+## stands open once both are there.
+const CLOSED := preload("res://assets/art/props/exit_door_closed.png")
+const OPEN := preload("res://assets/art/props/exit_door_open.png")
 
 @export var size := Vector2(64, 96):
 	set(value):
@@ -45,15 +46,13 @@ func _physics_process(_delta: float) -> void:
 
 func _draw() -> void:
 	var door := door_rect()
-	draw_texture_rect_region(ART,door,ART_REGION)
-	for i in 2:
-		var at := Vector2(door.get_center().x-16+i*24,door.position.y-18)
-		if i < _inside: Crayon.check(self,at)
-		else: Crayon.loop(self,Rect2(at,Vector2(13,13)),Color("a9bca0"),1.5)
+	draw_texture_rect(OPEN if _inside >= 2 else CLOSED,door,false)
+	for i in mini(_inside, 2):
+		Crayon.check(self,Vector2(door.get_center().x-40+i*40,door.position.y-12))
 
 
 func door_rect() -> Rect2:
-	var ratio := ART_REGION.size.x / ART_REGION.size.y
+	var ratio := CLOSED.get_size().aspect()
 	var h := minf(size.y, size.x / ratio)
 	var w := h * ratio
 	return Rect2(Vector2((size.x - w) / 2.0, size.y - h), Vector2(w, h))

@@ -183,12 +183,14 @@ func _run() -> void:
 		var hud: Hud = probe.get_children().filter(func(n): return n is Hud)[0]
 		var header_bottom: float = Hud.HEADER_HEIGHT
 		for room in probe.rooms:
+			probe.room_index = probe.rooms.find(room)
+			probe._fit_camera(room)
 			probe.camera.position = room.position
 			probe.camera.force_update_scroll()
 			await _frames(3)
 			var screen := room.get_global_transform_with_canvas()
 			var top_left := screen * Vector2.ZERO
-			var bottom_right := screen * Vector2(1280, 720)
+			var bottom_right := screen * (room as Room).view_size
 			check(top_left.x >= 0 and top_left.y >= header_bottom - 1 and bottom_right.x <= root.get_visible_rect().size.x + 1 and bottom_right.y <= root.get_visible_rect().size.y + 1, "%s / %s: entire room stays visible below the paper header" % [entry.title, room.title])
 		probe.queue_free()
 		await _frames(3)
@@ -265,13 +267,13 @@ func _clear_goes_straight_on() -> void:
 	await _frames(3)
 
 
-## Playtest 5: L2's 4x2 exit squashed the door picture. The door keeps its 153:190 shape.
+## Playtest 5: L2's 4x2 exit squashed the door picture. The door keeps its 2:3 shape.
 func _exit_door_keeps_its_shape() -> void:
 	var exit: RoomExit = load("res://scenes/props/room_exit.tscn").instantiate()
 	for size in [Vector2(128, 64), Vector2(64, 96), Vector2(64, 160)]:
 		exit.size = size
 		var door := exit.door_rect()
-		check(absf(door.size.x / door.size.y - 153.0 / 190.0) < 0.01 and Rect2(Vector2.ZERO, size).encloses(door) and is_equal_approx(door.end.y, size.y), "exit %s: door stays 153:190, inside the exit, on the floor" % size)
+		check(absf(door.size.x / door.size.y - 2.0 / 3.0) < 0.01 and Rect2(Vector2.ZERO, size).encloses(door) and is_equal_approx(door.end.y, size.y), "exit %s: door stays 2:3, inside the exit, on the floor" % size)
 	exit.free()
 
 

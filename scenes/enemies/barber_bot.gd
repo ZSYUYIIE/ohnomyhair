@@ -331,9 +331,9 @@ func _draw() -> void:
 class BossBar extends CanvasLayer:
 	var boss: BarberBot
 	var _panel: Control
-	var _paper: StyleBoxFlat
-	var _filled: StyleBoxFlat
-	var _empty: StyleBoxFlat
+	const FRAME := preload("res://assets/art/ui/hud/boss_bar.png")
+	const FULL := preload("res://assets/art/ui/hud/boss_seg_full.png")
+	const EMPTY := preload("res://assets/art/ui/hud/boss_seg_empty.png")
 
 	func _init(b: BarberBot) -> void:
 		boss = b
@@ -341,16 +341,13 @@ class BossBar extends CanvasLayer:
 
 	func _ready() -> void:
 		visible = false
-		_paper = UiTheme.card(UiTheme.CREAM, UiTheme.INK, 3, 16, 8)
-		_filled = UiTheme.card(UiTheme.PINK, UiTheme.INK, 2, 5, 0)
-		_empty = UiTheme.card(UiTheme.LILAC, UiTheme.INK, 2, 5, 0)
 		_panel = Control.new()
 		_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		_panel.offset_left = -190
 		_panel.offset_right = 190
-		_panel.offset_top = 10
-		_panel.offset_bottom = 62
+		_panel.offset_top = 34
+		_panel.offset_bottom = 84
 		_panel.draw.connect(_draw_bar)
 		add_child(_panel)
 
@@ -360,12 +357,12 @@ class BossBar extends CanvasLayer:
 
 	func _draw_bar() -> void:
 		var ink := Color("2b2140")
-		var r := Rect2(Vector2.ZERO, _panel.size)
-		_panel.draw_style_box(_paper, r)
+		# Name and phase sit above the painted frame, one block per hit left inside it.
+		_panel.draw_texture_rect(FRAME, Rect2(Vector2.ZERO, _panel.size), false)
 		var font := UiTheme.heading_font()
-		_panel.draw_string(font, Vector2(14, 22), "THE ASSISTANT", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
-		_panel.draw_string(font, Vector2(14, 22), "PHASE %d   %d/%d" % [boss.phase(), boss.hp, boss._max_hp], HORIZONTAL_ALIGNMENT_RIGHT, _panel.size.x - 28, 16, Color("b0306a"))
-		var w := (_panel.size.x - 28 - (boss._max_hp - 1) * 8) / boss._max_hp
+		_panel.draw_string(font, Vector2(8, -4), "THE ASSISTANT", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ink)
+		_panel.draw_string(font, Vector2(8, -4), "PHASE %d   %d/%d" % [boss.phase(), boss.hp, boss._max_hp], HORIZONTAL_ALIGNMENT_RIGHT, _panel.size.x - 16, 18, Color("b0306a"))
+		var gap := 3.0
+		var w := (_panel.size.x - 44 - (boss._max_hp - 1) * gap) / boss._max_hp
 		for i in boss._max_hp:
-			var seg := Rect2(14 + i * (w + 8), 30, w, 12)
-			_panel.draw_style_box(_filled if i < boss.hp else _empty, seg)
+			_panel.draw_texture_rect(FULL if i < boss.hp else EMPTY, Rect2(22 + i * (w + gap), _panel.size.y / 2.0 - 8, w, 16), false)

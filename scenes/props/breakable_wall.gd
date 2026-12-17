@@ -14,6 +14,10 @@ extends StaticBody2D
 ## Reinforced salon gel needs the Afro + Pompadour cannonball combo.
 @export var requires_cannonball := false
 
+const TOP := preload("res://assets/art/props/gel_top.png")
+const MIDDLE := preload("res://assets/art/props/gel_middle.png")
+const BOTTOM := preload("res://assets/art/props/gel_bottom.png")
+
 var _broken := false
 var _regrow_left := 0.0
 
@@ -68,8 +72,13 @@ func _player_inside() -> bool:
 
 
 func _draw() -> void:
-	Crayon.hatch(self,Rect2(Vector2.ZERO,size),Color("e937ae"))
-	Crayon.line(self,Vector2.ZERO,Vector2(0,size.y),Color("9c1775"),3.0)
-	Crayon.line(self,Vector2(size.x,0),size,Color("9c1775"),3.0)
-	if regrow_time > 0.0:
-		for x in range(8,int(size.x),16): Crayon.line(self,Vector2(x,size.y-4),Vector2(x+2,size.y+4),Color("d426a0"),2.0)
+	# Painted at 2x: caps, and a middle that repeats down the wall.
+	var cap := size.x * TOP.get_height() / TOP.get_width()
+	var tile := size.x * MIDDLE.get_height() / MIDDLE.get_width()
+	var y := cap
+	while y < size.y - cap:
+		var h := minf(tile, size.y - cap - y)
+		draw_texture_rect_region(MIDDLE, Rect2(0, y, size.x, h), Rect2(0, 0, MIDDLE.get_width(), MIDDLE.get_height() * h / tile))
+		y += h
+	draw_texture_rect(TOP, Rect2(0, 0, size.x, cap), false)
+	draw_texture_rect(BOTTOM, Rect2(0, size.y - cap, size.x, cap), false)

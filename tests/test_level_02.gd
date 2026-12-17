@@ -61,7 +61,7 @@ func _room_1() -> void:
 	await enter_exit(room, 1)
 
 
-## Room 3 "Rush Hour": both bells, a faster dispenser and a robot between the trenches.
+## Room 3 "Double Ding": both bells, a faster dispenser and a robot between the trenches.
 func _room_3() -> void:
 	await wait_until(func(): return level.room_index == 2 and not level._busy, 240)
 	var room := level.get_node("Rooms/Room3")

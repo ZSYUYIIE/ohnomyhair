@@ -14,6 +14,13 @@ var level: Level
 var _view: Control
 var pause_button: Button
 const PORTRAITS := [preload("res://assets/art/characters/portraits/twin_tails.png"), preload("res://assets/art/characters/portraits/pompadour.png")]
+const HEART := preload("res://assets/art/ui/hud/heart_full.png")
+const HEART_EMPTY := preload("res://assets/art/ui/hud/heart_empty.png")
+const ROOM_HERE := preload("res://assets/art/ui/hud/room_current.png")
+const ROOM_DONE := preload("res://assets/art/ui/hud/room_done.png")
+const ROOM_TODO := preload("res://assets/art/ui/hud/room_todo.png")
+const PAUSE := preload("res://assets/art/ui/hud/pause.png")
+const PAUSE_HOVER := preload("res://assets/art/ui/hud/pause_hover.png")
 func _ready() -> void:
 	layer = 10
 	level = get_parent() as Level
@@ -47,11 +54,7 @@ func _make_pause_button() -> Button:
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.draw.connect(func():
-		var c := b.size / 2.0
-		b.draw_circle(c, 27.0, Color("fff6cf") if b.is_hovered() else Color.WHITE)
-		Crayon.loop(b, Rect2(c - Vector2(27, 27), Vector2(54, 54)), Crayon.GOLD if b.is_hovered() else Crayon.INK, 3.0)
-		Crayon.line(b, c + Vector2(-7, -12), c + Vector2(-7, 12), Crayon.INK, 6.0)
-		Crayon.line(b, c + Vector2(7, -12), c + Vector2(7, 12), Crayon.INK, 6.0))
+		b.draw_texture_rect(PAUSE_HOVER if b.is_hovered() else PAUSE, Rect2(Vector2.ZERO, b.size), false))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
 	UiTheme.wire_button(b, 1.1)
@@ -72,22 +75,17 @@ func _paint() -> void:
 	var width := _view.size.x
 	_view.draw_rect(Rect2(0,0,width,HEADER_HEIGHT), Color.WHITE)
 	# The room is uniformly fitted; keep neighboring rooms out of its side gutters.
-	var room_scale := (720.0 - HEADER_HEIGHT) / 720.0
-	var gutter := maxf(0.0, (width - Room.SIZE.x * room_scale) * 0.5)
+	var room: Room = level.rooms[clampi(level.room_index, 0, level.rooms.size() - 1)]
+	var gutter := maxf(0.0, (width - room.view_size.x * Level.room_scale(room)) * 0.5)
 	_view.draw_rect(Rect2(0,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
 	_view.draw_rect(Rect2(width-gutter,HEADER_HEIGHT,gutter,_view.size.y-HEADER_HEIGHT),Color.WHITE)
-	var sheet := preload("res://assets/art/reference/level.webp")
 	var font := UiTheme.body_font()
 	for p in level.players:
 		var x := 10.0 if p.player_id == 1 else width-CORNER
-		if p.hair in [0,1]:
-			var source := Rect2(8,0,204,143) if p.hair == 0 else Rect2(1300,5,140,130)
-			_view.draw_texture_rect_region(sheet,Rect2(x+(0 if p.hair == 0 else 35),2,140 if p.hair == 0 else 105,98),source)
-		else:
-			Crayon.picture(_view,PORTRAITS[p.hair],Rect2(x,2,140,98))
+		Crayon.picture(_view,PORTRAITS[p.hair],Rect2(x,2,140,98))
 		# Hearts are hair: only the hearts actually lost fade, whatever happened.
 		for i in p.max_hp:
-			_view.draw_texture_rect_region(sheet,Rect2(x+145+i*43,8,42,43),Rect2(215,25,63,65),Color.WHITE if i < p.hp else Color(1,1,1,0.18))
+			_view.draw_texture_rect(HEART if i < p.hp else HEART_EMPTY,Rect2(x+145+i*43,8,42,43),false)
 		_view.draw_string(font,Vector2(x+148,80),key_hint(p),HORIZONTAL_ALIGNMENT_LEFT,CORNER-152.0,KEY_FONT_SIZE,Crayon.INK)
 	# The active boss uses the central header slot; it never covers the room.
 	if level.room_index < level.rooms.size():
@@ -98,11 +96,8 @@ func _paint() -> void:
 	var start := (width-count*step)/2.0
 	for i in count:
 		var x := start+i*step
-		var color := Crayon.INK if i == level.room_index else Color("8db76e") if i < level.room_index else Color("c6c6c2")
-		var corners := [Vector2(x+9,20),Vector2(x+33,16),Vector2(x+37,59),Vector2(x+5,62),Vector2(x+9,20)]
-		for n in 4: Crayon.line(_view,corners[n],corners[n+1],color,3.5)
-		_view.draw_circle(Vector2(x+29,43),2.5,color)
-		if i == level.room_index:
-			Crayon.loop(_view,Rect2(x-6,8,57,72),Crayon.GOLD,3.0)
-			_view.draw_string(UiTheme.heading_font(),Vector2(x+15,44),str(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,24,Crayon.INK)
-		elif i < level.room_index: Crayon.check(_view,Vector2(x+13,38))
+		var here := i == level.room_index
+		var art: Texture2D = ROOM_HERE if here else ROOM_DONE if i < level.room_index else ROOM_TODO
+		var icon := Vector2(56, 80.5) if here else Vector2(44, 63.25)
+		_view.draw_texture_rect(art,Rect2(Vector2(x+step*0.5,48)-icon*0.5,icon),false)
+		if here: _view.draw_string(UiTheme.heading_font(),Vector2(x+step*0.5-11,57),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,18,24,Crayon.INK)

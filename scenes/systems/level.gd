@@ -47,12 +47,6 @@ var _room_clips: Array[String] = []
 
 
 func _ready() -> void:
-	# Fit the entire room above the HUD's reserved footer, including both text rows.
-	# Keep a uniform scale and center it horizontally; physics stays in room units.
-	var room_scale := (720.0 - Hud.HEADER_HEIGHT) / 720.0
-	var side_margin := (1280.0 - 1280.0 * room_scale) / 2.0
-	camera.zoom = Vector2.ONE * room_scale
-	camera.offset = Vector2(-side_margin / room_scale, -Hud.HEADER_HEIGHT / room_scale)
 	add_child(Hud.new())
 	menu = LevelMenu.new()
 	add_child(menu)
@@ -68,6 +62,8 @@ func _ready() -> void:
 	for room in $Rooms.get_children():
 		rooms.append(room)
 		room.exit.both_inside.connect(_on_room_cleared.bind(room))
+	GroundArt.cover($Tiles, rooms)
+	room_changed.connect(func(): _fit_camera(rooms[room_index]))
 	for player in $Players.get_children():
 		players.append(player)
 		player.died.connect(_on_player_died)
@@ -92,6 +88,22 @@ func _ready() -> void:
 	banner.text = ""
 	banner.modulate.a = 0.0
 	_log_room_start(restarted)
+
+
+## Screen pixels per room pixel: the whole room fits below the HUD header.
+static func room_scale(room: Room) -> float:
+	return minf((720.0 - Hud.HEADER_HEIGHT) / room.view_size.y, 1280.0 / room.view_size.x)
+
+
+## Uniform scale, centred horizontally; physics stays in room units.
+static func _camera_offset(room: Room) -> Vector2:
+	var k := room_scale(room)
+	return Vector2(-(1280.0 - room.view_size.x * k) / 2.0, -Hud.HEADER_HEIGHT) / k
+
+
+func _fit_camera(room: Room) -> void:
+	camera.zoom = Vector2.ONE * room_scale(room)
+	camera.offset = _camera_offset(room)
 
 
 func _process(delta: float) -> void:
@@ -246,6 +258,8 @@ func _on_room_cleared(room: Room) -> void:
 	room_index += 1
 	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	pan.tween_property(camera, "position", rooms[room_index].position, 0.7)
+	pan.parallel().tween_property(camera, "zoom", Vector2.ONE * room_scale(rooms[room_index]), 0.7)
+	pan.parallel().tween_property(camera, "offset", _camera_offset(rooms[room_index]), 0.7)
 	await pan.finished
 	_activate_room(room_index)
 	_place_players()

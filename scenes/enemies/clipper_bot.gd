@@ -65,14 +65,19 @@ func take_hit(damage: int, stun_time: float = 0.0, knockback := Vector2.ZERO) ->
 		queue_free()
 
 
-const ART := preload("res://assets/art/enemies/enemy_clipper.png")
+const WALK := preload("res://assets/art/enemies/clipper/walk.png")
+const STUNNED := preload("res://assets/art/enemies/clipper/stunned.png")
+const FRAME := Vector2(96, 72)  # painted at 2x, feet on the bottom edge
+const STEP := 9.0  # px walked per frame
 
 
 func _draw() -> void:
-	# An electric hair clipper on the loose (tools/art/make_world_art.py), blades forward.
-	var stunned := stun > 0.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(direction, 1.0))
-	draw_texture_rect(preload("res://assets/art/crayon/clipper.png"), Rect2(-22,-31,44,32), false, Color("c9d4d0") if stunned else Color.WHITE)
+	var at := Rect2(-FRAME.x / 4.0, -FRAME.y / 2.0, FRAME.x / 2.0, FRAME.y / 2.0)
+	if stun > 0.0:
+		draw_texture_rect(STUNNED, at, false)
+	else:
+		var frames := int(WALK.get_width() / FRAME.x)
+		var frame := posmod(floori(global_position.x * direction / STEP), frames)
+		draw_texture_rect_region(WALK, at, Rect2(Vector2(frame * FRAME.x, 0), FRAME))
 	draw_set_transform(Vector2.ZERO)
-	if stunned:
-		draw_circle(Vector2(0, -36), 4.0, Color.YELLOW)

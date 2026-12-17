@@ -130,7 +130,7 @@ func _room_2() -> RoomBuilder:
 	return rb
 
 
-## Room 3, the chapter's exam "Rush Hour": BOTH bells must ring, each over its own trench,
+## Room 3, the chapter's exam "Double Ding": BOTH bells must ring, each over its own trench,
 ## so the Hair Catch is played twice from two places - under room 1's quicker dispenser.
 ##   Bell A (trench x=12-13): parry from the start floor, catch, toss - room 1's lesson.
 ##   Bell B (trench x=21-22): a clipper bot patrols between the trenches and would take the
@@ -139,7 +139,7 @@ func _room_2() -> RoomBuilder:
 ## Shelves and the exit counter are room 1's (2 tiles apart, a 3.56 jump clears them).
 const RUSH_INTERVAL := 2.2
 func _room_3() -> RoomBuilder:
-	var rb := RoomBuilder.new(self, room_node("Room3", "3 - Rush Hour", Color("e8def0"), "res://assets/art/l2/bg_l2_01_reception.png"))
+	var rb := RoomBuilder.new(self, room_node("Room3", "3 - Double Ding", Color("e8def0"), "res://assets/art/l2/bg_l2_01_reception.png"))
 	rb.solid(0, 19, 11, 22)
 	rb.solid(12, 21, 13, 22)    # trench A, 2 deep: scissors fly over a friend in it
 	rb.solid(14, 19, 20, 22)

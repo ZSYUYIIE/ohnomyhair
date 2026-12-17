@@ -96,7 +96,7 @@
 | 章 | 房间数 | 房间 |
 |---|---|---|
 | 1 Fresh Cut | 4 | Mirror Mirror / The Washing Basin / The Gel Curtain / Split Ends |
-| 2 Return to Sender | 3 | Return to Sender / Scissor Corridor / Rush Hour |
+| 2 Return to Sender | 3 | Return to Sender / Scissor Corridor / Double Ding |
 | 3 Wash & Blow-Dry | 4 | Blow-Dry Bar / Shampoo Station / Rinse & Repeat / Spin Cycle |
 | 4 The Assistant | 4 | Closing Time / The Chair / Rush Hour（机器人波次）/ The Runaway Assistant（Boss 房） |
 

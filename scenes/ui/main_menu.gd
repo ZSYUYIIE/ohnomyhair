@@ -378,8 +378,9 @@ func _open_slots() -> void:
 				where += "   ·   " + ("???" if chapter == Progress.LEVELS.size() - 1 and info.cleared < Progress.LEVELS.size() else Progress.LEVELS[chapter].title)
 			var all_clips := 0
 			for c in Progress.LEVELS.size(): all_clips += Progress.clips_total(c)
-			b.text = "Slot %d%s   ·   %s\nLast played %s   ·   %s played   ·   %d/%d chapters   ·   %d/%d clips" % [i + 1, "  ★" if i == recent else "", where,
-				Progress.format_date(info.last_played), Progress.format_play_time(info.play_time), info.cleared, Progress.LEVELS.size(), info.clips, all_clips]
+			b.text = "Slot %d%s   ·   %s\nLast played %s   ·   %s played   ·   %d/%d chapters%s" % [i + 1, "  ★" if i == recent else "", where,
+				Progress.format_date(info.last_played), Progress.format_play_time(info.play_time), info.cleared, Progress.LEVELS.size(),
+				"   ·   %d/%d clips" % [info.clips, all_clips] if all_clips > 0 else ""]
 			b.pressed.connect(_resume_slot.bind(i))
 			order.append(b)
 		UiTheme.wire_button(b, 1.02)

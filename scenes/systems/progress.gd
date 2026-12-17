@@ -6,7 +6,13 @@ extends RefCounted
 ## A slot also remembers its checkpoint (chapter + room), play time and dates, so
 ## Continue can resume it. New Game takes an empty slot, else the least recently played.
 
-## "clips": golden hair clips hidden in the chapter (tests/test_clips.gd keeps it honest).
+## Golden hair clips (an optional collectible) are switched off for now: no room has one
+## and no screen mentions them. To bring them back, set this to true and rerun
+## tools/build_level_01/02/03.gd, which still know where each clip goes.
+const CLIPS_ENABLED := false
+
+## "clips": golden hair clips hidden in the chapter while CLIPS_ENABLED
+## (tests/test_clips.gd keeps it honest).
 const LEVELS: Array[Dictionary] = [
 	{"id": "fresh_cut", "path": "res://scenes/levels/level_01.tscn", "title": "Fresh Cut", "clips": 4},
 	{"id": "return_to_sender", "path": "res://scenes/levels/level_02.tscn", "title": "Return to Sender", "clips": 3},
@@ -330,6 +336,8 @@ static func clips_found(chapter: int) -> int:
 
 
 static func clips_total(chapter: int) -> int:
+	if not CLIPS_ENABLED:
+		return 0
 	return LEVELS[chapter].get("clips", 0) if chapter >= 0 and chapter < LEVELS.size() else 0
 
 

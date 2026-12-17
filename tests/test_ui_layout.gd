@@ -62,7 +62,7 @@ func _run() -> void:
 				await settle()
 				var transform := room.get_global_transform_with_canvas()
 				var top := transform * Vector2.ZERO
-				var bottom := transform * Room.SIZE
+				var bottom := transform * (room as Room).view_size
 				check(top.y >= Hud.HEADER_HEIGHT-1 and bottom.y <= screen.size.y+1,tag+": room fits below header without bottom strip")
 				await shot(tag+"-"+entry.id+"-room-"+str(level.room_index))
 			await shot(tag+"-"+entry.id+"-hud")

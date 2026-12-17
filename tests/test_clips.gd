@@ -3,6 +3,7 @@ extends PlayBot
 ## right under it (standing on it, or twin-tails launched off pompadour's head there),
 ## the chapter totals in Progress.LEVELS match the scenes, and a clip only counts once its
 ## room is cleared (a restart puts it back; room replays never record it).
+## While Progress.CLIPS_ENABLED is off: no room has a clip and every total is 0.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_clips.gd
 
 
@@ -18,7 +19,8 @@ func _run() -> void:
 			rooms_with_clip[clip.get_parent().name] = rooms_with_clip.get(clip.get_parent().name, 0) + 1
 			await _reach(clip)
 		check(rooms_with_clip.values().all(func(n): return n == 1), "%s: at most one clip per room" % entry.title)
-	await _counts_on_clear()
+	if Progress.CLIPS_ENABLED:
+		await _counts_on_clear()
 	finish()
 
 

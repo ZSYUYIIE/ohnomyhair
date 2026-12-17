@@ -18,6 +18,9 @@ extends Hazard
 		queue_redraw()
 
 const FRAME := Vector2(64, 32)
+const COLD := preload("res://assets/art/props/iron_cold.png")
+const WARM := preload("res://assets/art/props/iron_warm.png")
+const HOT := preload("res://assets/art/props/iron_hot.png")
 
 var _t := 0.0
 
@@ -53,9 +56,10 @@ func _touch(body: Node) -> void:
 func _draw() -> void:
 	var top := size.y - FRAME.y
 	var hot := is_active()
-	draw_texture_rect(preload("res://assets/art/crayon/iron.png"),Rect2(0,top,size.x,FRAME.y),false,Color.WHITE if hot else Color("aca9b5"))
+	var warning := _is_warning()
+	draw_texture_rect(HOT if hot else WARM if warning else COLD,Rect2(0,top,size.x,FRAME.y),false)
 	if hot:
 		for x in range(8,int(size.x)-4,16):
-			Crayon.line(self,Vector2(x,top),Vector2(x+sin(_t*9+x)*4,top-22),Color("e66322"),2.5)
-	elif _is_warning():
+			Crayon.line(self,Vector2(x,top),Vector2(x+sin(_t*9+x)*4,top-16),Color("e66322"),2.5)
+	elif warning:
 		draw_string(UiTheme.heading_font(),Vector2(size.x/2-5,top-8),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,28,Color("d47900"))

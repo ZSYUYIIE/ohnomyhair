@@ -12,6 +12,7 @@
 | 1 - Mirror, Mirror | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 | 2 - The Washing Basin | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 | 3 - The Gel Curtain | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
+| 4 - Split Ends | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 
 ```mermaid
 flowchart LR
@@ -34,6 +35,16 @@ flowchart LR
   R1 --> R2
   R2 --- G2_0{{"Regrowing gel curtain over dye"}}
   G2_0 -.- V2_0(["sling"])
+  R3["4 - Split Ends"]
+  R2 --> R3
+  R3 --- G3_0{{"6-up counter"}}
+  G3_0 -.- V3_0(["launch"])
+  R3 --- G3_1{{"Spring lever step, timed"}}
+  G3_1 -.- V3_1(["lever"])
+  R3 --- G3_2{{"10-wide dye pool from 2 up, both friends"}}
+  G3_2 -.- V3_2(["carry"])
+  R3 --- G3_3{{"Regrowing gel wall"}}
+  G3_3 -.- V3_3(["dash_gel"])
 ```
 
 ## Chapter 2: Return to Sender
@@ -42,6 +53,7 @@ flowchart LR
 |---|---|---|---|
 | 1 - Return to Sender | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 | 2 - Scissor Corridor | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
+| 3 - Double Ding | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 
 ```mermaid
 flowchart LR
@@ -58,6 +70,14 @@ flowchart LR
   G1_1 -.- V1_1(["catch_toss"])
   R1 --- G1_2{{"Clipper bots"}}
   G1_2 -.- V1_2(["whip / parry / jump"])
+  R2["3 - Double Ding"]
+  R1 --> R2
+  R2 --- G2_0{{"Dispenser on the body line, faster"}}
+  G2_0 -.- V2_0(["parry"])
+  R2 --- G2_1{{"Two ceiling bells, both needed"}}
+  G2_1 -.- V2_1(["catch_toss"])
+  R2 --- G2_2{{"Clipper bot between the trenches"}}
+  G2_2 -.- V2_2(["whip / parry / jump"])
 ```
 
 ## Chapter 3: Wash & Blow-Dry
@@ -67,6 +87,7 @@ flowchart LR
 | 1 - Blow-Dry Bar | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 | 2 - Shampoo Station | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 | 3 - Rinse & Repeat | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
+| 4 - Spin Cycle | Twin-Tails / Pompadour | Twin-Tails, Pompadour | 1 |
 
 ```mermaid
 flowchart LR
@@ -97,6 +118,16 @@ flowchart LR
   G2_3 -.- V2_3(["lever"])
   R2 --- G2_4{{"16 tiles from the cart, both friends"}}
   G2_4 -.- V2_4(["hair_copter"])
+  R3["4 - Spin Cycle"]
+  R2 --> R3
+  R3 --- G3_0{{"Gel wall behind a rinse curtain"}}
+  G3_0 -.- V3_0(["dash_gel"])
+  R3 --- G3_1{{"Lever shelf 10 up"}}
+  G3_1 -.- V3_1(["glide"])
+  R3 --- G3_2{{"Power lever for the big dryer"}}
+  G3_2 -.- V3_2(["lever"])
+  R3 --- G3_3{{"Exit ledge 11 up under a shower, both friends"}}
+  G3_3 -.- V3_3(["hair_copter"])
 ```
 
 ## Chapter 4: The Assistant

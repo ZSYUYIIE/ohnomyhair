@@ -28,20 +28,20 @@ func _run() -> void:
 
 func _room_1() -> void:
 	var room := level.get_node("Rooms/Room1")
-	await walk_to(p2, 17 * TILE - 20)
+	await walk_to(p2, 11 * TILE - 20)
 	await tap(p2, "skill")
 	await _ticks(30)
 	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R1: pompadour dash smashes the gel wall")
 
-	await walk_to(p1, 20 * TILE)
-	check(await glide_jump(p1, 22 * TILE - 4, 32 * TILE + 20), "R1: twin-tails glides over the 10-tile pit")
-	await walk_to(p1, 34 * TILE + 16)
+	await walk_to(p1, 14 * TILE)
+	check(await glide_jump(p1, 16 * TILE - 4, 26 * TILE + 16), "R1: twin-tails glides over the 10-tile pit")
+	await walk_to(p1, 27 * TILE + 16)
 	await tap(p1, "skill")
 	check(room.get_node("Lever").is_on, "R1: twin-tails pulls the lever")
 	await _ticks(60)
 
-	await walk_to(p2, 33 * TILE)
-	check(p2.global_position.y < 15 * TILE, "R1: pompadour crosses the lowered bridge")
+	await walk_to(p2, 28 * TILE)
+	check(p2.global_position.y < 12 * TILE, "R1: pompadour crosses the lowered bridge")
 	await enter_exit(room, 1)
 
 

@@ -5,8 +5,11 @@ extends Node2D
 @export var layout_seed := 0
 @export var size := Vector2(1280,720)
 @export var wall_color := Color.WHITE
+## The default furnishing; rooms dressed with DecorPieces hang their own.
+var show_mirror := true
 const SHEET := preload("res://assets/art/reference/level.webp")
 func _ready() -> void:
+	if not show_mirror: return
 	var mirror := Node2D.new()
 	mirror.set_script(preload("res://scenes/ui/reference_cutout.gd"))
 	mirror.texture = SHEET

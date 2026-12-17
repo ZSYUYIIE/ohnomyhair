@@ -3,7 +3,7 @@ extends Area2D
 ## Hair-growth tonic bottle: grows back one notch of hair (1 HP). A friend at full hair
 ## leaves it for the other. Comes back when the room restarts. Position is its center.
 
-const ART := preload("res://assets/art/props/prop_tonic.png")
+const ART := preload("res://assets/art/props/tonic.png")
 
 var _t := 0.0
 
@@ -26,6 +26,6 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var bob := sin(_t * 3.0) * 3.0
-	draw_texture(ART, Vector2(-12, -18 + bob))
+	draw_texture_rect(ART, Rect2(-12, -18 + bob, 24, 36), false)
 	if int(_t * 4.0) % 2 == 0:
 		draw_circle(Vector2(12, -16 + bob), 2.0, Color(1, 1, 1, 0.95))

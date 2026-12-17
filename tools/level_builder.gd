@@ -59,19 +59,27 @@ class RoomBuilder:
 	var node: Node2D
 	var grid: Array[PackedByteArray] = []
 
-	func _init(builder: LevelBuilder, room: Node2D) -> void:
+	var cols := COLS
+	var rows := ROWS
+
+	## A compact room (fewer tiles) is shown closer up and fills the page (Room.view_size).
+	func _init(builder: LevelBuilder, room: Node2D, width := COLS, height := ROWS) -> void:
 		b = builder
 		node = room
+		cols = width
+		rows = height
+		if cols != COLS or rows != ROWS:
+			node.view_size = Vector2(cols, rows) * TILE
 		node.starting_hair = PackedInt32Array(b.pair)
 		node.styles = PackedInt32Array(b.pair)
-		for y in ROWS:
+		for y in rows:
 			var row := PackedByteArray()
-			row.resize(COLS)
+			row.resize(cols)
 			grid.append(row)
-		solid(0, 0, COLS - 1, 0)
-		solid(0, 0, 0, ROWS - 1)
-		solid(COLS - 1, 0, COLS - 1, ROWS - 1)
-		solid(0, ROWS - 1, COLS - 1, ROWS - 1)
+		solid(0, 0, cols - 1, 0)
+		solid(0, 0, 0, rows - 1)
+		solid(cols - 1, 0, cols - 1, rows - 1)
+		solid(0, rows - 1, cols - 1, rows - 1)
 
 	## Fill tiles x0..x1, y0..y1 (inclusive).
 	func solid(x0: int, y0: int, x1: int, y1: int) -> void:
@@ -83,10 +91,10 @@ class RoomBuilder:
 
 	## Load an ASCII map ('#' solid, '=' one-way, anything else empty). Rows may be
 	## shorter than the room; the border stays solid either way.
-	func ascii(rows: Array) -> void:
-		for y in rows.size():
-			var line: String = rows[y]
-			for x in mini(line.length(), COLS):
+	func ascii(lines: Array) -> void:
+		for y in lines.size():
+			var line: String = lines[y]
+			for x in mini(line.length(), cols):
 				if line[x] == "#":
 					grid[y][x] = SOLID
 				elif line[x] == "=":
@@ -187,8 +195,21 @@ class RoomBuilder:
 		s.phase = phase
 		return add(s, name)
 
+	## Scenery from assets/art/decor/, room-local pixels: bottom centre on the floor, or
+	## the middle of a wall piece / top of a hanging one.
+	func decor(kind: String, at: Vector2, anchor := DecorPiece.Anchor.FLOOR, mirrored := false) -> Node2D:
+		var d := DecorPiece.new()
+		d.kind = kind
+		d.position = at
+		d.anchor = anchor
+		d.mirrored = mirrored
+		return add(d, "Decor%d" % node.get_child_count())
+
 	## Golden hair clip (optional collectible) centered in a tile: put it on a harder path.
+	## Adds nothing while Progress.CLIPS_ENABLED is off.
 	func clip(col: int, row: int) -> Node2D:
+		if not Progress.CLIPS_ENABLED:
+			return null
 		var c := HairClip.new()
 		c.position = _center(col, row)
 		return add(c, "HairClip")
@@ -393,8 +414,8 @@ func _reown(node: Node) -> void:
 
 
 func _paint(tiles: TileMapLayer, grid: Array[PackedByteArray], col_offset: int) -> void:
-	for y in ROWS:
-		for x in COLS:
+	for y in grid.size():
+		for x in grid[y].size():
 			var cell := Vector2i(col_offset + x, y)
 			match grid[y][x]:
 				SOLID:
@@ -414,7 +435,7 @@ func _edge_tile(grid: Array[PackedByteArray], x: int, y: int) -> Vector2i:
 	var mask := 0
 	for i in 4:
 		var n := Vector2i(x, y) + SIDES[i]
-		if n.x < 0 or n.y < 0 or n.x >= COLS or n.y >= ROWS or grid[n.y][n.x] == SOLID:
+		if n.x < 0 or n.y < 0 or n.x >= grid[y].size() or n.y >= grid.size() or grid[n.y][n.x] == SOLID:
 			mask |= 1 << i
 	var variant := (x * 7 + y * 13) % 4
 	if mask == 15 and variant > 0:
@@ -424,9 +445,9 @@ func _edge_tile(grid: Array[PackedByteArray], x: int, y: int) -> Vector2i:
 
 func _print_ascii(rb: RoomBuilder) -> void:
 	print("\n", rb.node.name, "  ", rb.node.title)
-	for y in ROWS:
+	for y in rb.rows:
 		var line := ""
-		for x in COLS:
+		for x in rb.cols:
 			line += ".#="[rb.grid[y][x]]
 		print(line)
 

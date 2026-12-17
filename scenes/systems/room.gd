@@ -6,6 +6,9 @@ extends Node2D
 const SIZE := Vector2(1280, 720)
 
 @export var title := ""
+## Playable area from the top-left corner. Rooms always sit SIZE apart; a smaller room
+## is shown closer up, so friends and props are bigger on screen.
+@export var view_size := SIZE
 ## The pair (P1, P2) both friends wear when this room starts or restarts.
 ## Empty = keep whatever they wear.
 @export var starting_hair := PackedInt32Array()
@@ -42,11 +45,13 @@ func _ready() -> void:
 	var paper := SalonDecor.new()
 	paper.name = "CrayonPaper"
 	paper.z_index = -8
+	paper.size = view_size
+	paper.show_mirror = find_children("*", "DecorPiece", false, false).is_empty()
 	add_child(paper)
 	for child in get_children():
 		if child is Label and String(child.name).begins_with("Hint"):
 			_tutorials.append(child)
-			style_hint(child)
+			style_hint(child, view_size)
 			child.hide()
 	var timer := Timer.new()
 	timer.wait_time = 0.2
@@ -56,10 +61,11 @@ func _ready() -> void:
 
 
 ## Paper note: no wrapping (authored line breaks), sized to the text by the Label itself.
-static func style_hint(hint: Label) -> void:
+static func style_hint(hint: Label, area := SIZE) -> void:
+	hint.set_meta("area", area)
 	hint.set_meta("anchor", hint.position)
 	hint.add_theme_font_override("font", UiTheme.body_font())
-	hint.add_theme_font_size_override("font_size", HINT_FONT_SIZE)
+	hint.add_theme_font_size_override("font_size", _hint_font_size(area))
 	hint.add_theme_color_override("font_color", Crayon.INK)
 	hint.add_theme_constant_override("outline_size", 0)
 	hint.add_theme_constant_override("line_spacing", 2)
@@ -71,19 +77,25 @@ static func style_hint(hint: Label) -> void:
 	fit_hint(hint)
 
 
+## Notes read the same size on screen however close the room is shown.
+static func _hint_font_size(area: Vector2) -> int:
+	return roundi(HINT_FONT_SIZE * area.y / SIZE.y)
+
+
 ## Fitted to the (possibly re-resolved) text and pushed back inside the room.
 static func fit_hint(hint: Label) -> void:
 	# Measured from the font: a Label's cached minimum size can lag a wrap/font change.
 	var font := hint.get_theme_font("font")
-	var text_size := font.get_multiline_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT_SIZE)
+	var area: Vector2 = hint.get_meta("area", SIZE)
+	var text_size := font.get_multiline_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _hint_font_size(area))
 	var lines := hint.text.count("\n") + 1
 	text_size.y += (lines - 1) * hint.get_theme_constant("line_spacing")
 	var size := text_size + hint.get_theme_stylebox("normal").get_minimum_size() + Vector2(2, 0)
 	hint.custom_minimum_size = size
 	hint.size = size
 	var anchor: Vector2 = hint.get_meta("anchor", hint.position)
-	hint.position = Vector2(clampf(anchor.x, HINT_MARGIN, SIZE.x - HINT_MARGIN - size.x),
-		clampf(anchor.y, HINT_MARGIN, SIZE.y - HINT_MARGIN - size.y))
+	hint.position = Vector2(clampf(anchor.x, HINT_MARGIN, area.x - HINT_MARGIN - size.x),
+		clampf(anchor.y, HINT_MARGIN, area.y - HINT_MARGIN - size.y))
 
 
 func _update_tutorials() -> void:

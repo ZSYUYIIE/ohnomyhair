@@ -38,7 +38,7 @@ func _ready() -> void:
 	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: every hit or dip in hair dye costs one. Out of hearts? The room restarts.\nEvery new room refills your hearts and saves your progress.", 24))
 	basics.add_child(_text("ROOM SHORTCUTS", "Esc or the pause button  Pause     R  Restart room\nHold S / ↓ to drop through shelves. Press down to let go when carried.", 24))
 	basics.add_child(_text("LEVERS", "Twin-Tails: tap skill near a lever to move its platform. Tap again to bring it back.", 24))
-	basics.add_child(_text("GOLDEN HAIR CLIPS", "Some rooms hide a golden clip on a harder path. You never need one to finish, but the map counts them.", 24))
+	if Progress.CLIPS_ENABLED: basics.add_child(_text("GOLDEN HAIR CLIPS", "Some rooms hide a golden clip on a harder path. You never need one to finish, but the map counts them.", 24))
 	var combos := _page("Hair combos")
 	for entry in [
 		["01  CARRY & GLIDE", "Twin-Tails: hold skill beside your friend to pick them up. Jump and keep holding to glide together."],
