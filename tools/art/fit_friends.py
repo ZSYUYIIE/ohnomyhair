@@ -62,9 +62,9 @@ def hair_weight(a, who):
     r, g, b = (a[..., k] for k in range(3))
     return np.clip(((np.minimum(r, b) - g) if who == "twin_tails" else (b - np.maximum(r, g))) / 60.0, 0, 1)
 
-for who in HAIR:  # HUD portraits: the same white face
+for who in HAIR:  # HUD portraits: nothing is ever behind them, so the face is simply bare
     f = OUT / "portraits" / (who + ".png"); a = np.asarray(Image.open(f).convert("RGBA")).astype(float)
-    skin = (np.ptp(a[..., :3], axis=2) < 60) & (a[..., :3].mean(2) > 200) & (a[..., 3] > 40); a[skin] = 255
+    skin = (np.ptp(a[..., :3], axis=2) < 60) & (a[..., :3].mean(2) > 200) & (a[..., 3] > 40); a[skin, 3] = 0
     Image.fromarray(a.astype("uint8"), "RGBA").save(f)
 for who in ("twin_tails", "pompadour"):
     for f in sorted((SRC / who).glob("*.png")):

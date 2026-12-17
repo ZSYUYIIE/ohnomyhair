@@ -16,9 +16,11 @@ var pause_button: Button
 const PORTRAITS := [preload("res://assets/art/characters/portraits/twin_tails.png"), preload("res://assets/art/characters/portraits/pompadour.png")]
 const HEART := preload("res://assets/art/ui/hud/heart_full.png")
 const HEART_EMPTY := preload("res://assets/art/ui/hud/heart_empty.png")
-const ROOM_HERE := preload("res://assets/art/ui/hud/room_current.png")
-const ROOM_DONE := preload("res://assets/art/ui/hud/room_done.png")
-const ROOM_TODO := preload("res://assets/art/ui/hud/room_todo.png")
+## One crooked door per room: green once cleared, brown for the room you're in, dusty red
+## for the ones ahead. Door i has the same shape in every colour.
+const DOOR_ART := "res://assets/art/ui/hud/room_%s_%d.png"
+const DOOR_SIZE := Vector2(47, 65)
+var _doors := {}
 const PAUSE := preload("res://assets/art/ui/hud/pause.png")
 const PAUSE_HOVER := preload("res://assets/art/ui/hud/pause_hover.png")
 func _ready() -> void:
@@ -103,10 +105,12 @@ func _paint() -> void:
 	for i in count:
 		var x := start+i*step
 		var here := i == level.room_index
-		var art: Texture2D = ROOM_HERE if here else ROOM_DONE if i < level.room_index else ROOM_TODO
-		var icon := art.get_size() * 0.5  # painted at 2x
-		_view.draw_texture_rect(art,Rect2(Vector2(x+step*0.5,48)-icon*0.5,icon),false)
-		if here:
-			# The one yellow ring up here: this is the room you're in.
-			Crayon.loop(_view,Rect2(x+step*0.5-35,4,70,90),Crayon.GOLD,5.0)
-			_view.draw_string(UiTheme.heading_font(),Vector2(x+step*0.5-14,58),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,28,30,Crayon.INK)
+		var center := Vector2(x + step * 0.5, 49)
+		_view.draw_texture_rect(_door("current" if here else "done" if i < level.room_index else "todo", i), Rect2(center - DOOR_SIZE * 0.5, DOOR_SIZE), false)
+		# The one yellow ring up here: this is the room you're in.
+		if here: Crayon.loop(_view, Rect2(center - Vector2(35, 45), Vector2(70, 90)), Crayon.GOLD, 5.0)
+
+func _door(state: String, index: int) -> Texture2D:
+	var path := DOOR_ART % [state, index % 4 + 1]
+	if not _doors.has(path): _doors[path] = load(path)
+	return _doors[path]

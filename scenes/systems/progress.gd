@@ -218,6 +218,22 @@ static func format_date(unix: int) -> String:
 	return "%04d-%02d-%02d  %02d:%02d" % [d.year, d.month, d.day, d.hour, d.minute]
 
 
+## The same, the way a friend would say it: "today 21:24", "yesterday", "Dec 17".
+static func format_day(unix: int) -> String:
+	if unix <= 0:
+		return "--"
+	var bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var d := Time.get_datetime_dict_from_unix_time(unix + bias)
+	var now := int(Time.get_unix_time_from_system()) + bias
+	var days := floori(now / 86400.0) - floori((unix + bias) / 86400.0)
+	if days == 0:
+		return "today %02d:%02d" % [d.hour, d.minute]
+	if days == 1:
+		return "yesterday"
+	var text := "%s %d" % [["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.month - 1], d.day]
+	return text if d.year == Time.get_datetime_dict_from_unix_time(now).year else "%s, %d" % [text, d.year]
+
+
 ## Play time, "1 h 05 min" / "12 min".
 static func format_play_time(seconds: float) -> String:
 	var minutes := int(seconds / 60.0)

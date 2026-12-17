@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cra4o8stfl4h0"
-path="res://.godot/imported/room_todo.png-cada62a621674fd2aeb5f838e67e2561.ctex"
+uid="uid://c2nk54exsctat"
+path="res://.godot/imported/room_todo_2.png-f8d761b90c4967ce48cad9137634c441.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/hud/room_todo.png"
-dest_files=["res://.godot/imported/room_todo.png-cada62a621674fd2aeb5f838e67e2561.ctex"]
+source_file="res://assets/art/ui/hud/room_todo_2.png"
+dest_files=["res://.godot/imported/room_todo_2.png-f8d761b90c4967ce48cad9137634c441.ctex"]
 
 [params]
 

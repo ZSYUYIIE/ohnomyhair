@@ -51,6 +51,7 @@ func _ready() -> void:
 	add_child(canvas)
 	canvas.draw.connect(_paint)
 	friends = Node2D.new()
+	friends.material = Player.paper_face()
 	friends.draw.connect(func():
 		for who in [[PINK, -66.0], [BLUE, 84.0]]:
 			var k := 0.5

@@ -157,6 +157,8 @@ func set_hair(new_hair: Hair) -> void:
 	visual.add_child(ability)
 	# Body and hair are drawn together, so a new haircut is a whole new set of frames.
 	sprite.sprite_frames = ability.frames
+	sprite.use_parent_material = true
+	squash.material = paper_face()
 	# Side by side, her big tails hang behind him and never over his face.
 	sprite.z_index = 1 if hair == Hair.POMPADOUR else 0
 	sprite.play(&"idle")
@@ -617,6 +619,18 @@ func hit_stop(duration: float) -> void:
 static func freeze_frame(tree: SceneTree, duration: float) -> void:
 	Engine.time_scale = 0.05
 	tree.create_timer(duration, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+
+
+## Shared by everything that draws the friends' strips (also the chapter map).
+static var _paper_face: ShaderMaterial
+
+
+static func paper_face() -> ShaderMaterial:
+	if _paper_face == null:
+		_paper_face = ShaderMaterial.new()
+		_paper_face.shader = preload("res://scenes/player/paper_face.gdshader")
+		_paper_face.set_shader_parameter("paper", GroundArt.PAPER)
+	return _paper_face
 
 
 ## Adds a rectangle CollisionShape2D (centered at `offset`) to a physics node built in code.

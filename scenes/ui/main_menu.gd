@@ -297,7 +297,7 @@ func _new_game() -> void:
 		return
 	var info := Progress.slot_info(slot)
 	_confirm("All three saves are in use",
-		"Start over in Slot %d?\nIt is the save played least recently:\n%s  ·  last played %s" % [slot + 1, Progress.describe_checkpoint(info), Progress.format_date(info.last_played)],
+		"Start over in the one played longest ago?\n%s  ·  %s" % [Progress.describe_checkpoint(info), Progress.format_day(info.last_played)],
 		"Start over", _begin_new_game.bind(slot))
 
 func _begin_new_game(slot: int) -> void:
@@ -307,66 +307,96 @@ func _begin_new_game(slot: int) -> void:
 	_select_chapter(0)
 	_enter_game()
 
-## Continue: the three slots with checkpoint, play time and last-played date.
+## Continue: three cards side by side - a picture of the chapter, where, and when.
 func _open_slots() -> void:
 	if _continue_button.disabled or _controls.visible or _chapters.visible or not _stack.is_empty(): return
-	var box := _push_screen("Continue", "Pick a save. Up to three are kept; New Game replaces the one played least recently.", _pop_screen)
+	var box := _push_screen("Continue", "", _pop_screen)
+	box.add_theme_constant_override("separation", 22)
 	_slot_buttons.clear()
 	_delete_buttons.clear()
 	var order: Array[Button] = []
 	var recent := Progress.most_recent_slot()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 26)
+	box.add_child(row)
 	for i in Progress.SLOT_COUNT:
-		var info := Progress.slot_info(i)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		box.add_child(row)
-		var b := Button.new()
-		b.name = "Slot%d" % (i + 1)
-		b.custom_minimum_size = Vector2(640, 104)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_override("font", UiTheme.body_font())  # dates and counts: small and plain
-		b.add_theme_font_size_override("font_size", 26)
-		if info.is_empty():
-			b.text = "Slot %d   ·   empty" % (i + 1)
-			b.disabled = true
-		else:
-			var chapter := int(info.chapter)
-			var where := Progress.describe_checkpoint(info)
-			if chapter < Progress.LEVELS.size():
-				# The finale's name stays a mystery until that save has cleared it.
-				where += "   ·   " + ("???" if chapter == Progress.LEVELS.size() - 1 and info.cleared < Progress.LEVELS.size() else Progress.LEVELS[chapter].title)
-			var all_clips := 0
-			for c in Progress.LEVELS.size(): all_clips += Progress.clips_total(c)
-			b.text = "Slot %d%s   ·   %s\nLast played %s   ·   %s played   ·   %d/%d chapters%s" % [i + 1, "  ★" if i == recent else "", where,
-				Progress.format_date(info.last_played), Progress.format_play_time(info.play_time), info.cleared, Progress.LEVELS.size(),
-				"   ·   %d/%d clips" % [info.clips, all_clips] if all_clips > 0 else ""]
-			b.pressed.connect(_resume_slot.bind(i))
-			order.append(b)
-		UiTheme.wire_button(b, 1.02)
-		row.add_child(b)
-		_slot_buttons.append(b)
-		var delete := Button.new()
-		delete.name = "DeleteSlot%d" % (i + 1)
-		delete.text = "Delete"
-		delete.tooltip_text = "Delete Slot %d" % (i + 1)
-		delete.custom_minimum_size = Vector2(118, 104)
-		delete.add_theme_font_size_override("font_size", 22)
-		delete.disabled = info.is_empty()
-		delete.pressed.connect(_ask_delete_slot.bind(i))
-		UiTheme.wire_button(delete)
-		row.add_child(delete)
-		_delete_buttons.append(delete)
-		if not delete.disabled: order.append(delete)
-	var back := _screen_button(box, "‹  Back", _pop_screen)
+		var card := _slot_card(i, Progress.slot_info(i), i == recent)
+		row.add_child(card)
+		var delete := _slot_delete(i, card.disabled)
+		card.add_child(delete)
+		if not card.disabled: order.append_array([card, delete])
+	var back := _screen_button(box, "Back", _pop_screen)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.custom_minimum_size.x = 220
 	order.append(back)
 	UiTheme.focus_loop(order)
 	UiTheme.focus_if_visible.call_deferred(_slot_buttons[recent] if recent >= 0 else back)
 
+func _slot_card(slot: int, info: Dictionary, latest: bool) -> Button:
+	var b := Button.new()
+	b.name = "Slot%d" % (slot + 1)
+	b.custom_minimum_size = Vector2(280, 320)
+	b.disabled = info.is_empty()
+	UiTheme.wire_button(b, 1.02)
+	_slot_buttons.append(b)
+	if info.is_empty():
+		b.text = "empty"
+		b.add_theme_stylebox_override("disabled", UiTheme.paper(Color.WHITE, Color("be928f"), 3.0, 10.0))
+		b.add_theme_color_override("font_disabled_color", Color("be928f"))
+		b.add_theme_font_size_override("font_size", 32)
+		return b
+	b.pressed.connect(_resume_slot.bind(slot))
+	# The save played last sits on a sunnier piece of paper.
+	if latest: b.add_theme_stylebox_override("normal", UiTheme.paper(Color("fff2bd"), UiTheme.INK, 3.0, 10.0, 4.0))
+	var inside := VBoxContainer.new()
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 18)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_theme_constant_override("separation", 4)
+	b.add_child(inside)
+	var picture := TextureRect.new()
+	picture.texture = SalonMap.PICTURES[clampi(int(info.chapter), 0, SalonMap.PICTURES.size() - 1)]
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_child(picture)
+	for line: Label in [UiTheme.heading(Progress.describe_checkpoint(info), 27), UiTheme.label(Progress.format_day(info.last_played), 22, UiTheme.MUTED)]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(line)
+	return b
+
+## A small crayon cross in the card's corner; it still asks before anything is erased.
+func _slot_delete(slot: int, empty: bool) -> Button:
+	var b := Button.new()
+	b.name = "DeleteSlot%d" % (slot + 1)
+	b.tooltip_text = "Delete this save"
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -50
+	b.offset_top = 8
+	b.offset_right = -8
+	b.offset_bottom = 50
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	b.draw.connect(func():
+		var hot := b.is_hovered() or b.has_focus()
+		var ink := Color("d6221e") if hot else Color("be928f")
+		Crayon.line(b, Vector2(12, 11), Vector2(31, 31), ink, 5.0)
+		Crayon.line(b, Vector2(31, 12), Vector2(11, 30), ink, 5.0)
+		if b.has_focus(): Crayon.loop(b, Rect2(0, 0, 42, 42), Crayon.GOLD, 4.0))
+	for changed: Signal in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited]:
+		changed.connect(b.queue_redraw)
+	b.disabled = empty
+	b.visible = not empty
+	b.pressed.connect(_ask_delete_slot.bind(slot))
+	UiTheme.wire_button(b, 1.1)
+	_delete_buttons.append(b)
+	return b
+
 func _ask_delete_slot(slot: int) -> void:
 	var info := Progress.slot_info(slot)
 	if info.is_empty(): return
-	_confirm("Delete Slot %d?" % (slot + 1), "%s  ·  last played %s\nThis can't be undone." % [Progress.describe_checkpoint(info), Progress.format_date(info.last_played)],
+	_confirm("Delete this save?", "%s  ·  %s\nThis can't be undone." % [Progress.describe_checkpoint(info), Progress.format_day(info.last_played)],
 		"Delete", func():
 			Progress.delete_slot(slot)
 			_close_all_screens()
@@ -447,11 +477,15 @@ func _push_screen(title: String, subtitle: String, close: Callable) -> VBoxConta
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	box.add_child(UiTheme.heading(title, 44))
-	var detail := UiTheme.label(subtitle, 24)
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.custom_minimum_size.x = 600
-	box.add_child(detail)
+	var top := UiTheme.heading(title, 44)
+	box.add_child(top)
+	if subtitle.is_empty():
+		top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		var detail := UiTheme.label(subtitle, 24)
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail.custom_minimum_size.x = 600
+		box.add_child(detail)
 	_stack.append({"node": screen, "close": close, "return": opener})
 	return box
 

@@ -309,20 +309,21 @@ def tool_rack(p):
 PICS["decor/ch4_tool_rack"] = (208, 152, tool_rack, ())
 
 # --- header: the same door as the exits, the same stroke, drawn at 2x its size on screen -------
-def hud_door(p, ink, fill, knob, x0, y0, x1, y1, number=False):
-    j = lambda: rng.uniform(-2, 2)
-    door = [(x0 + j(), y0 + 5 + j()), (x1 + j(), y0 - 2 + j()), (x1 - 2 + j(), y1 + j()), (x0 - 2 + j(), y1 + 1 + j())]
-    p.paper(door, .9)
-    if fill: p.hatch(door, fill, 7.5)
-    if number:    # a bare patch to write the room number on
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; patch = ell(cx, cy, 25, 32); p.paper(patch, 1.0); p.paper(patch, 1.0)
-    p.line(door + [door[0]], ink, .5, 1.0)
-    if not number: p.blob(ell(x1 - 13, y0 + (y1 - y0) * .62, 6, 6), INK if fill else ink, knob, 3, .6, .9, .6)
-PICS["ui/hud/room_current"] = (112, 160, hud_door, (GREEN_INK, GREEN, GOLD, 24, 26, 90, 136, True))
-def hud_done(p):
-    hud_door(p, GREEN_INK, GREEN, GOLD, 14, 18, 70, 112); p.line([(84, 74), (97, 92)], GREEN_INK, .2, 1.25); p.line([(97, 92), (124, 48)], GREEN_INK, .3, 1.25)
-PICS["ui/hud/room_done"] = (136, 126, hud_done, ())
-PICS["ui/hud/room_todo"] = (120, 126, hud_door, (DECOR, None, None, 32, 18, 88, 112))
+# Four crooked doors; door i keeps its shape in every state and only changes colour.
+DOORS = [[(22, 30), (52, 20), (84, 24), (88, 70), (80, 130), (50, 137), (18, 133), (24, 84)],
+         [(34, 20), (60, 27), (94, 18), (86, 76), (90, 134), (58, 130), (26, 138), (22, 78)],
+         [(18, 22), (50, 26), (78, 16), (90, 72), (92, 132), (60, 138), (28, 130), (26, 74)],
+         [(28, 26), (58, 17), (90, 28), (82, 80), (84, 138), (54, 131), (20, 134), (30, 72)]]
+def hud_door(p, shape, ink, fill):
+    q = [(x + rng.uniform(-1.5, 1.5), y + rng.uniform(-1.5, 1.5)) for x, y in shape]
+    p.paper(q, .85)
+    if fill: p.hatch(q, fill, 8.0, -52 + rng.uniform(-8, 8), 1.0)
+    p.line(q + [q[0]], ink, .9, 1.15); kx, ky = q[3][0] - 17, q[3][1] + 6
+    p.blob(ell(kx, ky, 6, 7), INK if fill else ink, GOLD if fill else None, 3, .6, .9, .6)
+for i, shape in enumerate(DOORS, 1):
+    PICS[f"ui/hud/room_done_{i}"] = (112, 156, hud_door, (shape, GREEN_INK, GREEN))
+    PICS[f"ui/hud/room_current_{i}"] = (112, 156, hud_door, (shape, INK, None))
+    PICS[f"ui/hud/room_todo_{i}"] = (112, 156, hud_door, (shape, DECOR, None))
 def heart(p, full):
     t = np.linspace(0, 2 * np.pi, 27); k = rng.uniform(.96, 1.04, 27); k[-1] = k[0]
     q = [(42 + 2.15 * a * 16 * np.sin(u) ** 3, 40 - 2.2 * a * (13 * np.cos(u) - 5 * np.cos(2 * u) - 2 * np.cos(3 * u) - np.cos(4 * u))) for u, a in zip(t, k)]
