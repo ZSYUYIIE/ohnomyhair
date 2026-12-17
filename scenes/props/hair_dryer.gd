@@ -18,7 +18,8 @@ extends Area2D
 ## Off = no warm air at all (no lift, no drying, no slow fall). A lever can switch it on.
 @export var active := true
 
-const ART := preload("res://assets/art/props/prop_dryer.png")
+## About as tall as a friend, so a dryer never hides the door or the lever beside it.
+const ART_SIZE := Vector2(110, 122)
 
 var _t := 0.0
 var _drawing: Node2D
@@ -93,6 +94,6 @@ func _draw() -> void:
 func _draw_dryer(tint: Color) -> void:
 	# Keep the hood, stand and foot in their painted proportions.
 	if not is_instance_valid(_drawing): return
-	_drawing.destination = Rect2(size.x*0.5-74,size.y-164,148,164)
+	_drawing.destination = Rect2(size.x*0.5-ART_SIZE.x*0.5,size.y-ART_SIZE.y,ART_SIZE.x,ART_SIZE.y)
 	_drawing.modulate = tint
 	_drawing.queue_redraw()

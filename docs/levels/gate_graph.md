@@ -31,18 +31,24 @@ flowchart LR
   G1_1 -.- V1_1(["launch"])
   R1 --- G1_2{{"Step lever"}}
   G1_2 -.- V1_2(["lever"])
+  R1 --- G1_3{{"Gel wall on the cliff"}}
+  G1_3 -.- V1_3(["dash_gel"])
   R2["3 - The Gel Curtain"]
   R1 --> R2
   R2 --- G2_0{{"Regrowing gel curtain over dye"}}
   G2_0 -.- V2_0(["sling"])
+  R2 --- G2_1{{"Lever shelf 5 up"}}
+  G2_1 -.- V2_1(["launch"])
+  R2 --- G2_2{{"Gate lever"}}
+  G2_2 -.- V2_2(["lever"])
   R3["4 - Split Ends"]
   R2 --> R3
   R3 --- G3_0{{"6-up counter"}}
   G3_0 -.- V3_0(["launch"])
   R3 --- G3_1{{"Spring lever step, timed"}}
   G3_1 -.- V3_1(["lever"])
-  R3 --- G3_2{{"10-wide dye pool from 2 up, both friends"}}
-  G3_2 -.- V3_2(["carry"])
+  R3 --- G3_2{{"Regrowing gel curtain over dye"}}
+  G3_2 -.- V3_2(["sling"])
   R3 --- G3_3{{"Regrowing gel wall"}}
   G3_3 -.- V3_3(["dash_gel"])
 ```
@@ -58,10 +64,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   R0["1 - Return to Sender"]
-  R0 --- G0_0{{"Dispenser on the body line"}}
-  G0_0 -.- V0_0(["parry"])
-  R0 --- G0_1{{"Ceiling bell"}}
-  G0_1 -.- V0_1(["catch_toss"])
+  R0 --- G0_0{{"Gel wall shielding the start"}}
+  G0_0 -.- V0_0(["dash_gel"])
+  R0 --- G0_1{{"Dispenser on the body line"}}
+  G0_1 -.- V0_1(["parry"])
+  R0 --- G0_2{{"Ceiling bell"}}
+  G0_2 -.- V0_2(["catch_toss"])
   R1["2 - Scissor Corridor"]
   R0 --> R1
   R1 --- G1_0{{"Any two of three ceiling bells"}}
@@ -78,6 +86,10 @@ flowchart LR
   G2_1 -.- V2_1(["catch_toss"])
   R2 --- G2_2{{"Clipper bot between the trenches"}}
   G2_2 -.- V2_2(["whip / parry / jump"])
+  R2 --- G2_3{{"Lever shelf 6 up"}}
+  G2_3 -.- V2_3(["launch"])
+  R2 --- G2_4{{"Lever that uncovers bell B"}}
+  G2_4 -.- V2_4(["lever"])
 ```
 
 ## Chapter 3: Wash & Blow-Dry
@@ -96,11 +108,13 @@ flowchart LR
   G0_0 -.- V0_0(["glide"])
   R0 --- G0_1{{"Gate lever"}}
   G0_1 -.- V0_1(["lever"])
-  R0 --- G0_2{{"Exit ledge 11 up, both friends"}}
+  R0 --- G0_2{{"Exit ledge 10 up, both friends"}}
   G0_2 -.- V0_2(["hair_copter"])
+  R0 --- G0_3{{"Gel wall on the exit ledge"}}
+  G0_3 -.- V0_3(["dash_gel"])
   R1["2 - Shampoo Station"]
   R0 --> R1
-  R1 --- G1_0{{"17-wide dye pool from 9 up, both friends"}}
+  R1 --- G1_0{{"15-wide dye pool from 7 up, both friends"}}
   G1_0 -.- V1_0(["carry"])
   R1 --- G1_1{{"Shower over the take-off counter"}}
   G1_1 -.- V1_1(["walk"])
@@ -110,14 +124,16 @@ flowchart LR
   R1 --> R2
   R2 --- G2_0{{"Dryer column under a timed shower, both friends"}}
   G2_0 -.- V2_0(["hair_copter"])
-  R2 --- G2_1{{"18-wide dye basin from 13 up under a shower, both friends"}}
+  R2 --- G2_1{{"From the ledge to the cabinet, both friends"}}
   G2_1 -.- V2_1(["carry"])
-  R2 --- G2_2{{"Service shelf 8 up"}}
-  G2_2 -.- V2_2(["launch"])
-  R2 --- G2_3{{"Cart lever"}}
-  G2_3 -.- V2_3(["lever"])
-  R2 --- G2_4{{"16 tiles from the cart, both friends"}}
-  G2_4 -.- V2_4(["hair_copter"])
+  R2 --- G2_2{{"From the cabinet past the pool shower, both friends"}}
+  G2_2 -.- V2_2(["carry"])
+  R2 --- G2_3{{"Service shelf 8 up"}}
+  G2_3 -.- V2_3(["launch"])
+  R2 --- G2_4{{"Cart lever"}}
+  G2_4 -.- V2_4(["lever"])
+  R2 --- G2_5{{"From the cart over the basin, both friends"}}
+  G2_5 -.- V2_5(["hair_copter"])
   R3["4 - Spin Cycle"]
   R2 --> R3
   R3 --- G3_0{{"Gel wall behind a rinse curtain"}}
@@ -126,8 +142,10 @@ flowchart LR
   G3_1 -.- V3_1(["glide"])
   R3 --- G3_2{{"Power lever for the big dryer"}}
   G3_2 -.- V3_2(["lever"])
-  R3 --- G3_3{{"Exit ledge 11 up under a shower, both friends"}}
+  R3 --- G3_3{{"Exit ledge 10 up under a shower, both friends"}}
   G3_3 -.- V3_3(["hair_copter"])
+  R3 --- G3_4{{"Gel wall on the exit ledge, arrive dry"}}
+  G3_4 -.- V3_4(["dash_gel"])
 ```
 
 ## Chapter 4: The Assistant

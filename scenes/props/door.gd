@@ -40,17 +40,33 @@ func open() -> void:
 	queue_redraw()
 
 
-const ART := "res://assets/art/props/prop_door.png"
+## Painted at 2x: 48 px caps and a 160 px middle that repeats, so a door can be 3 tiles
+## tall or fill a whole wall; the knob is drawn once, at a friend's hand height.
+const ART := preload("res://assets/art/props/staff_door_closed.png")
+const KNOB := preload("res://assets/art/props/staff_door_knob.png")
+const CAP := 24.0
+const MIDDLE := 80.0
 
 
 func _draw() -> void:
 	var ink := Crayon.INK
 	if not is_open:
-		draw_texture_rect(preload("res://assets/art/crayon/door.png"), Rect2(Vector2.ZERO,size), false)
+		_draw_closed()
 	else:
 		Crayon.line(self,Vector2.ZERO,Vector2(0,size.y),Color("92bb77"),2.0)
 		Crayon.check(self,Vector2(size.x/2.0,size.y/2.0))
 	if needed > 1: _draw_counter(ink)
+
+
+func _draw_closed() -> void:
+	var y := CAP
+	while y < size.y - CAP:
+		var h := minf(MIDDLE, size.y - CAP - y)
+		draw_texture_rect_region(ART, Rect2(0, y, size.x, h), Rect2(0, CAP * 2.0, ART.get_width(), h * 2.0))
+		y += h
+	draw_texture_rect_region(ART, Rect2(0, 0, size.x, CAP), Rect2(0, 0, ART.get_width(), CAP * 2.0))
+	draw_texture_rect_region(ART, Rect2(0, size.y - CAP, size.x, CAP), Rect2(0, ART.get_height() - CAP * 2.0, ART.get_width(), CAP * 2.0))
+	draw_texture_rect(KNOB, Rect2(size.x - 20.0, size.y - 60.0, 16, 16), false)
 
 
 func _draw_counter(ink: Color) -> void:

@@ -187,6 +187,8 @@ func walk_to(p: Player, x: float, max_ticks := 600, aim_error := true) -> void:
 	if sloppy and aim_error:
 		x += rng.randf_range(-AIM_JITTER, AIM_JITTER)
 	for i in max_ticks:
+		if not is_instance_valid(p):  # an un-awaited walk outlived its level
+			return
 		# Stop once the level is busy (clear / pan) or has moved on: the target point
 		# belongs to the old room, and steering back would walk around the next one.
 		if is_instance_valid(level) and (level._busy or level.room_index != start_room):
@@ -203,9 +205,11 @@ func walk_to(p: Player, x: float, max_ticks := 600, aim_error := true) -> void:
 			hold(p, "jump", false)
 		else:
 			await physics_frame
+	if not is_instance_valid(p):
+		return
 	hold(p, "right", false)
 	hold(p, "left", false)
-	await wait_until(func(): return p.is_on_floor() and absf(p.velocity.x) < 1.0, 60)
+	await wait_until(func(): return not is_instance_valid(p) or p.is_on_floor() and absf(p.velocity.x) < 1.0, 60)
 
 
 ## Run right, jump at take_off_x holding jump + skill (glide), land past land_x.

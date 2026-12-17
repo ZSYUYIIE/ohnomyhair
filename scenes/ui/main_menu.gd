@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
-## Illustrated salon cover with New Game / Continue / About drawn in crayon; the escape
-## route lives in a separate chapter sheet. Continue lists up to three save slots.
+## The painted main page: New Game / Continue / About are part of the picture, with a hit
+## area over each word. The escape route lives in a separate chapter sheet. Continue lists up to three save slots.
 ## Overlays opened from the title (slots, confirms) form a screen stack: only the top
 ## one takes input and focus, Esc pops it, and focus returns to whatever opened it.
 const Guide := preload("res://scenes/ui/controls_guide.gd")
@@ -9,11 +9,14 @@ const Opening := preload("res://scenes/ui/opening_cutscene.gd")
 const Ending := preload("res://scenes/ui/ending_cutscene.gd")
 const Cover := preload("res://scenes/ui/crayon_cover.gd")
 const COVER_SIZE := Vector2(1672, 941)
-## Crayon buttons on the cover, in cover pixels. The painted PLAY pill and "about" are
-## papered over (Cover.BLANK) and these are drawn in their place.
-const START_RECT := Rect2(40, 556, 520, 150)
-const CONTINUE_RECT := Rect2(70, 718, 460, 104)
-const ABOUT_RECT := Rect2(110, 834, 380, 86)
+## Hit areas over the painted words, in cover pixels.
+const START_RECT := Rect2(636, 690, 460, 92)
+const CONTINUE_RECT := Rect2(594, 792, 464, 76)
+const ABOUT_RECT := Rect2(712, 868, 232, 58)
+const QUIT_RECT := Rect2(1554, 14, 100, 98)
+## The yellow loop: painted around NEW GAME, refitted around whichever word is pointed at.
+const LOOP := preload("res://assets/art/ui/title/main_menu_loop.png")
+const LOOP_RECT := Rect2(466, 661, 675, 142)
 const SalonMap := preload("res://scenes/ui/salon_map.gd")
 var _play_buttons: Array[Button] = []
 var _menu_buttons: Array[Button] = []
@@ -22,6 +25,9 @@ var _controls_button: Button
 var _start_button: Button
 var _continue_button: Button
 var _cover: Control
+var _page: Cover
+## The loop follows the mouse; keyboard focus only shows it once keys are being used.
+var _using_keys := false
 ## Screen stack for title overlays: {"node", "close", "return"} - top is the last one.
 var _stack: Array[Dictionary] = []
 var _slot_buttons: Array[Button] = []
@@ -54,35 +60,25 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
 	Sound.music("menu")
-	var art := Cover.new()
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(art)
+	_page = Cover.new()
+	_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_page)
 	var cover := Control.new()
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cover)
 	_cover = cover
-	_start_button = _cover_button(START_RECT, "NEW GAME", 82, _new_game, true)
-	_start_button.tooltip_text = "New Game"
-	cover.add_child(_start_button)
-	_menu_buttons.append(_start_button)
-	_continue_button = _cover_button(CONTINUE_RECT, "CONTINUE", 66, _open_slots)
-	_continue_button.tooltip_text = "Continue a saved game"
-	cover.add_child(_continue_button)
-	_menu_buttons.append(_continue_button)
+	_start_button = _cover_button(START_RECT, "NewGame", _new_game, LOOP_RECT)
+	_continue_button = _cover_button(CONTINUE_RECT, "Continue", _open_slots, Rect2(548, 772, 560, 112))
+	_controls_button = _cover_button(ABOUT_RECT, "About", _toggle_controls, Rect2(678, 852, 300, 84))
 	_chapters_button = _continue_button
-	_controls_button = _cover_button(ABOUT_RECT, "ABOUT", 56, _toggle_controls)
-	_controls_button.tooltip_text = "About & how to play"
-	cover.add_child(_controls_button)
-	_menu_buttons.append(_controls_button)
 	_refresh_continue()
+	# A browser tab can't be quit from inside the page, so only desktop builds offer it.
+	_page.can_quit = not OS.has_feature("web")
+	if _page.can_quit:
+		_cover_button(QUIT_RECT, "Quit", _ask_quit, QUIT_RECT.grow(5.0))
 	resized.connect(_place_cover_buttons)
 	_place_cover_buttons()
-	# A browser tab can't be quit from inside the page, so only desktop builds offer it.
-	if not OS.has_feature("web"):
-		var quit_button := _quit_button()
-		cover.add_child(quit_button)
-		_menu_buttons.append(quit_button)
 	_build_chapters()
 	_controls = Guide.new()
 	add_child(_controls)
@@ -104,85 +100,52 @@ func _refresh_continue() -> void:
 	_continue_button.disabled = not Progress.has_any_slot()
 	_continue_button.focus_mode = Control.FOCUS_NONE if _continue_button.disabled else Control.FOCUS_ALL
 	_continue_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if _continue_button.disabled else Control.CURSOR_POINTING_HAND
-	_continue_button.tooltip_text = "No saved games yet" if _continue_button.disabled else "Continue a saved game"
-	_continue_button.queue_redraw()
+	_page.can_continue = not _continue_button.disabled
 
-## A crayon-lettered title button. Hover/focus: a gold ring and little snipping
-## scissors pointing at the word. The main one (New Game) always wears its yellow loop.
-func _cover_button(rect: Rect2, label: String, font_size: int, action: Callable, main := false) -> Button:
+## An invisible button over a word of the painting. `loop` is where the yellow loop goes
+## (cover pixels) while the word is pointed at.
+func _cover_button(rect: Rect2, id: String, action: Callable, loop: Rect2) -> Button:
 	var b := Button.new()
-	b.name = label.capitalize().replace(" ", "")
+	b.name = id
 	b.flat = true
 	b.set_meta("cover_rect", rect)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.draw.connect(func(): _paint_cover_button(b, label, font_size, main))
-	b.focus_entered.connect(b.queue_redraw)
-	b.focus_exited.connect(b.queue_redraw)
-	b.mouse_entered.connect(b.queue_redraw)
-	b.mouse_exited.connect(b.queue_redraw)
-	UiTheme.wire_button(b, 1.06)
+	b.draw.connect(_paint_loop.bind(b, loop))
+	for changed: Signal in [b.focus_entered, b.focus_exited, b.mouse_entered, b.mouse_exited]:
+		changed.connect(b.queue_redraw)
+	UiTheme.wire_button(b)
 	b.pressed.connect(action)
+	_cover.add_child(b)
+	_menu_buttons.append(b)
 	return b
 
-func _paint_cover_button(b: Button, label: String, font_size: int, main: bool) -> void:
+func _paint_loop(b: Button, loop: Rect2) -> void:
+	if b.disabled or not (b.has_focus() if _using_keys else b.is_hovered()): return
 	var rect: Rect2 = b.get_meta("cover_rect")
 	var k := b.size.x / rect.size.x  # cover pixels -> screen pixels
-	var hot := (b.has_focus() or b.is_hovered()) and not b.disabled
-	var ring := Rect2(Vector2(8, 8) * k, b.size - Vector2(16, 16) * k)
-	if main:
-		Crayon.loop(b, ring, Crayon.GOLD, 7.0 * k)
-	if hot:
-		Crayon.loop(b, ring.grow(-7.0 * k) if main else ring, Color("f39c1e") if main else Crayon.GOLD, 5.0 * k)
-	var size := int(font_size * k)
-	var font := UiTheme.heading_font()
-	var width := 0.0
-	for i in label.length():
-		width += font.get_string_size(label.substr(i, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var at := Vector2((b.size.x - width) * 0.5 + (14.0 * k if main else 0.0), b.size.y * 0.5 + size * 0.34)
-	Crayon.letters(b, label, at, size, Color("b5aea4") if b.disabled else Crayon.INK)
-	if main or hot:
-		# Scissors snip toward the word: the cover's play arrow, in crayon.
-		var snip := 0.12 + (0.22 * absf(sin(Time.get_ticks_msec() / 90.0)) if hot else 0.1)
-		Crayon.scissors(b, Vector2(at.x - 48.0 * k, b.size.y * 0.5), 64.0 * k, snip)
+	var at := Rect2((loop.position - rect.position) * k, loop.size * k)
+	if loop.size.aspect() < 1.5:
+		Crayon.loop(b, at, Crayon.GOLD, 7.0 * k)  # the painted loop can't be squeezed round
+	else:
+		b.draw_texture_rect(LOOP, at, false)
 
-## The scissors beside a hovered / focused title button keep snipping.
-func _process(_delta: float) -> void:
-	for b in [_start_button, _continue_button, _controls_button]:
-		if b.has_focus() or b.is_hovered(): b.queue_redraw()
+func _input(event: InputEvent) -> void:
+	var keys := _using_keys
+	if event is InputEventKey or event is InputEventJoypadButton: keys = true
+	elif event is InputEventMouse: keys = false
+	if keys != _using_keys:
+		_using_keys = keys
+		for b in _menu_buttons: b.queue_redraw()
 
-## Keep the cut-outs glued to the painted pills however the cover is cropped.
+## Keep the hit areas glued to the painted words however the page is fitted.
 func _place_cover_buttons() -> void:
-	var image := COVER_SIZE
-	var s := minf(size.x / image.x, size.y / image.y)
-	var offset := (size - image * s) / 2.0
-	for b in [_start_button, _continue_button, _controls_button]:
+	var s := minf(size.x / COVER_SIZE.x, size.y / COVER_SIZE.y)
+	var offset := (size - COVER_SIZE * s) / 2.0
+	for b in _menu_buttons:
 		var rect: Rect2 = b.get_meta("cover_rect")
 		b.position = offset + rect.position * s
 		b.size = rect.size * s
-
-func _quit_button() -> Button:
-	var b := _button("", _ask_quit)
-	b.name = "Quit"
-	b.tooltip_text = "Quit"
-	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	b.offset_left = -82
-	b.offset_right = -28
-	b.offset_top = 24
-	b.offset_bottom = 78
-	var skins := {"normal": UiTheme.button_skin(UiTheme.CREAM), "hover": UiTheme.button_skin(Color("fff0af"), true), "pressed": UiTheme.button_skin(Color("edc95d"), false, true)}
-	for state in skins:
-		skins[state].set_corner_radius_all(27)
-		b.add_theme_stylebox_override(state, skins[state])
-	var icon := Control.new()
-	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.draw.connect(func():
-		var c := icon.size / 2.0 - Vector2(0, 2)
-		icon.draw_arc(c, 11.0, deg_to_rad(-55), deg_to_rad(235), 24, UiTheme.INK, 3.5, true)
-		icon.draw_line(c - Vector2(0, 15), c - Vector2(0, 3), UiTheme.INK, 3.5, true))
-	b.add_child(icon)
-	return b
 
 func _build_quit_confirm() -> void:
 	_quit_confirm = ColorRect.new()

@@ -27,39 +27,46 @@ func _room_1() -> void:
 	var o: float = room.global_position.x
 	var turret: ScissorTurret = room.get_node("Turret")
 	var iron: HotIron = room.get_node("FlatIron")
-	# The flat iron covers x=5-6 of the start floor: cross it right after it cools.
-	await _cross_when_cold(p2, iron, o + 10 * TILE)
+	# The flat iron covers x=4-5 of the start floor: cross it right after it cools.
+	await _cross_when_cold(p2, iron, o + 7.9 * TILE)
 	check(p2.alive, "R1: P2 crosses the flat iron between heats")
 	check(await parry_next_scissor(p2, 400), "R1: P2 parries a turret scissor on the ledge")
 	check(await wait_until(func(): return turret._jam > 0.0, 240), "R1: the parried scissor jams the turret")
 
-	await _cross_when_cold(p1, iron, o + 9 * TILE)
+	await _cross_when_cold(p1, iron, o + 6.8 * TILE)
 	check(p1.alive, "R1: P1 crosses the flat iron too")
 	check(await wait_for_clear_window(p2, turret, 1200), "R1: P2 keeps parrying until the turret is jammed and the air is clear")
 	# Grab works from beside, never from on top of each other: step next to P2 first
 	# (the hop onto the ledge can land P1 on P2's head).
 	await walk_to(p1, p2.global_position.x - 30.0)
 	check(await grab(p1, p2), "R1: twin-tails grabs pompadour on the ledge")
-	check(await glide_jump(p1, o + 12 * TILE - 4, o + 22 * TILE, false), "R1: carry over the 9-tile pool while the turret is jammed")
+	check(await glide_jump(p1, o + 9 * TILE - 4, o + 18.5 * TILE, false), "R1: carry over the 9-tile pool while the turret is jammed")
 	hold(p1, "skill", false)
 	await _ticks(10)
 	check(p1.alive and p2.alive, "R1: both land alive")
 
 	var bot: ClipperBot = room.get_node("ClipperBot")
 	check(await smash_bot(p2, bot), "R1: pompadour's dash takes out the clipper bot")
-	await enter_exit(room, 1)
+	# One more flat iron in front of the exit.
+	var exit_iron: HotIron = room.get_node("ExitIron")
+	await walk_to(p2, o + 25.5 * TILE)
+	await _cross_when_cold(p2, exit_iron, o + 30.5 * TILE)
+	await walk_to(p1, o + 25.5 * TILE)
+	await _cross_when_cold(p1, exit_iron, o + 29.5 * TILE)
+	check(p1.alive and p2.alive, "R1: both cross the iron by the door between heats")
+	check(await wait_until(func(): return level.room_index == 1 and not level._busy, 240), "R1: both in the exit pans to the next room")
 
 
 func _room_2() -> void:
 	var room := level.get_node("Rooms/Room2")
 	var o: float = room.global_position.x
-	await walk_to(p1, o + 20 * TILE)
+	await walk_to(p1, o + 12 * TILE)
 	await _ticks(5)
 	check(p1.ability is Pompadour and p2.ability is TwinTails, "R2: the barber's chair swaps both haircuts")
 	check(room.get_node("AfterSwapHints").visible, "R2: post-swap hints appear")
-	await walk_to(p2, o + 21 * TILE)
+	await walk_to(p2, o + 13 * TILE)
 
-	await walk_to(p1, o + 23 * TILE - 20)
+	await walk_to(p1, o + 15 * TILE - 20)
 	await tap(p1, "skill")
 	await _ticks(30)
 	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R2: P1's new dash smashes the gel wall")
@@ -67,12 +74,12 @@ func _room_2() -> void:
 	# Hair Catch with the roles reversed: P1 parries, P2 catches in the trench and tosses.
 	var dispenser: ScissorTurret = room.get_node("Dispenser")
 	var bell: HitSwitch = room.get_node("Bell")
-	await walk_to(p1, o + 26 * TILE)
+	await walk_to(p1, o + 18 * TILE)
 	# P2 has to step out in front of P1 to reach the trench: jam the dispenser first.
 	await guard_until(p1, func(): return dispenser._jam > 2.0, 900)
-	await walk_to(p2, o + 28 * TILE)
+	await walk_to(p2, o + 20 * TILE)
 	await wait_until(func(): return p2.is_on_floor(), 60)
-	check(p2.global_position.y > 19 * TILE, "R2: P2 (now twin-tails) drops into the trench")
+	check(p2.global_position.y > 14 * TILE, "R2: P2 (now twin-tails) drops into the trench")
 	for attempt in 8:
 		if bell.pressed:
 			break
@@ -84,15 +91,15 @@ func _room_2() -> void:
 
 	# Jam the dispenser, then launch from behind it (it only fires left).
 	await guard_until(p1, func(): return dispenser._jam > 2.0, 900)
-	await walk_to(p1, o + 31.5 * TILE)
+	await walk_to(p1, o + 23.5 * TILE)
 	check(await climb_onto_head(p2, p1), "R2: P2 stands on P1's head")
-	await launch_onto(p2, p1, o + 33.5 * TILE)
-	check(p2.global_position.y < 13 * TILE, "R2: P1 launches P2 onto the cliff")
+	await launch_onto(p2, p1, o + 25.5 * TILE)
+	check(p2.global_position.y < 8 * TILE, "R2: P1 launches P2 onto the cliff")
 	await tap(p2, "skill")
 	await _ticks(60)
-	check(room.get_node("ChairLever").is_on, "R2: P2 pulls the lever with the new hair")
-	await walk_to(p1, o + 34 * TILE)
-	check(p1.global_position.y < 13 * TILE, "R2: P1 climbs the risen step")
+	check(room.get_node("ChairLever").is_on, "R2: P2 pulls the spring lever with the new hair")
+	await walk_to(p1, o + 26 * TILE)
+	check(p1.global_position.y < 8 * TILE, "R2: P1 climbs the risen step")
 	await enter_exit(room, 2)
 
 
@@ -113,10 +120,10 @@ func _room_3() -> void:
 	var iron: HotIron = room.get_node("IronLeft")
 	check(dispenser.process_mode == Node.PROCESS_MODE_DISABLED and not iron.active and not door.is_open,
 			"R3: the dispenser and irons sleep and the door is shut before the waves")
-	await walk_to(p2, o + 7.5 * TILE)
+	await walk_to(p2, o + 5.5 * TILE)
 	await jump_up(p2)
-	check(p2.global_position.y < 16 * TILE, "R3: P2 waits up on the shelf")
-	await walk_to(p1, o + 16 * TILE)
+	check(p2.global_position.y < 11 * TILE, "R3: P2 waits up on the shelf")
+	await walk_to(p1, o + 12.5 * TILE)
 	for wave in 3:
 		check(await wait_until(func(): return arena.wave == wave and arena.robots_left() > 0, 600),
 				"R3: wave %d drops its robots through the vents" % (wave + 1))
@@ -207,7 +214,7 @@ func _room_4() -> void:
 	var boss: BarberBot = room.get_node("BarberBot")
 	var door: Door = room.get_node("BossDoor")
 	var backup: WaveArena = room.get_node("Backup")
-	var floor_y: float = 19 * TILE - Player.HALF_SIZE.y
+	var floor_y: float = 15 * TILE - Player.HALF_SIZE.y
 	check(p1.ability is Pompadour, "R4: hair stays swapped in the boss room")
 	# Ten real launch/stomp cycles isolate the route from survival AI. Arena damage,
 	# wet/dry behavior and limited healing are covered separately in test_boss_encounter.
@@ -217,7 +224,7 @@ func _room_4() -> void:
 		if not is_instance_valid(boss) or boss.hp <= 0:
 			break
 		await wait_until(func(): return boss.state == BarberBot.State.WALK, 300)
-		var side := 1.0 if boss.global_position.x < room.global_position.x + 20 * TILE else -1.0
+		var side := 1.0 if boss.global_position.x < room.global_position.x + 15 * TILE else -1.0
 		p1.global_position = Vector2(boss.global_position.x + side * 140.0, floor_y)
 		p2.global_position = p1.global_position + Vector2(0, -2 * Player.HALF_SIZE.y - 4)
 		p1.velocity = Vector2.ZERO
@@ -261,12 +268,12 @@ func _boss_unit_checks() -> void:
 	var bars := boss.get_children().filter(func(n): return n is BarberBot.BossBar)
 	check(bars.size() == 1 and bars[0].visible, "a boss bar shows its name, phase and hair left")
 
-	# Corner ledge (one-way, row 16): down drops through it.
+	# Corner ledge (one-way, row 12): down drops through it.
 	var room_x: float = level.get_node("Rooms/Room4").global_position.x
-	p1.global_position = Vector2(room_x + 2.5 * TILE, 16 * TILE - Player.HALF_SIZE.y - 4)
+	p1.global_position = Vector2(room_x + 2.5 * TILE, 12 * TILE - Player.HALF_SIZE.y - 4)
 	check(await wait_until(func(): return p1.is_on_floor() and p1.alive, 60), "players can stand on a corner ledge")
 	hold(p1, "down", true)
-	check(await wait_until(func(): return p1.global_position.y > 17 * TILE, 60), "holding down drops through a one-way ledge")
+	check(await wait_until(func(): return p1.global_position.y > 13 * TILE, 60), "holding down drops through a one-way ledge")
 	hold(p1, "down", false)
 	boss.take_hit(1, 1.0)
 	check(boss.state != BarberBot.State.DAZED, "boss ignores a whip-sized stun")

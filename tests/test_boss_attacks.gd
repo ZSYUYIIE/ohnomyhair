@@ -63,8 +63,8 @@ func _shelf_trial(dodge: bool, furious := false) -> void:
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
 	if furious: boss.hp = 1
 	# The real left platform, not a synthetic collision or injected hit callback.
-	p1.respawn_at(room.global_position + Vector2(80, 490))
-	p2.respawn_at(room.global_position + Vector2(800, 586))
+	p1.respawn_at(room.global_position + Vector2(80, 362))
+	p2.respawn_at(room.global_position + Vector2(890, 458))
 	await _ticks(20)
 	p1._invincible = 0
 	p2.make_invincible(30)

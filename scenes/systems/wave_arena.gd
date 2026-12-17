@@ -136,7 +136,7 @@ func _drop_robot(col: int) -> void:
 	bot.hp = robot_hp
 	if roam_room:
 		bot.use_platforms = true
-		bot.direction = 1.0 if col < 20 else -1.0
+		bot.direction = 1.0 if col * TILE < (get_parent() as Room).view_size.x * 0.5 else -1.0
 		bot.speed = float(waves[wave].get("speed", 100.0))
 	get_parent().add_child(bot)
 	robots.append(bot)

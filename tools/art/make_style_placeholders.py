@@ -103,6 +103,32 @@ def recolour_door(src, name):
     im.save(ART / f"props/{name}.png")
 
 
+def staff_door():
+    """64x256: caps of 48 px, a middle of 160 px that repeats; the knob is its own file."""
+    w, cap, mid = 64, 48, 160
+    h = cap * 2 + mid
+    green, edge = (150, 232, 140), (24, 146, 36)
+    im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((5 * SS, 5 * SS, 59 * SS, (h - 5) * SS), fill=(246, 255, 244, 255))
+    body = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    hatch(ImageDraw.Draw(body), w, h, green, random.Random(8), gap=16, width=7, period=mid)
+    box = (7 * SS, 7 * SS, 57 * SS, (h - 7) * SS)
+    im.alpha_composite(body.crop(box), box[:2])
+    for x in (6, 58):
+        for y in range(6, h - 6, 4):
+            r, q = random.Random(y % mid + x), random.Random((y + 4) % mid + x)
+            wax(d, [(x + r.uniform(-1, 1), y), (x + q.uniform(-1, 1), y + 4)], edge, 7, r, 0.05)
+    rng = random.Random(9)
+    wax(d, path((6, 7), (58, 7), rng), edge, 8, rng, 0.04)
+    wax(d, path((6, h - 7), (58, h - 7), rng), edge, 8, rng, 0.04)
+    im.resize((w, h), Image.LANCZOS).save(ART / "props/staff_door_closed.png")
+    knob = Image.new("RGBA", (32 * SS, 32 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(knob)
+    d.ellipse((6 * SS, 6 * SS, 26 * SS, 26 * SS), fill=(242, 198, 43, 255), outline=(139, 80, 44, 255), width=4 * SS)
+    knob.resize((32, 32), Image.LANCZOS).save(ART / "props/staff_door_knob.png")
+
+
 def portrait(src):
     """Pompadour's face was painted far bigger than Twin-Tails': match the two in the HUD."""
     im = Image.open(src / "characters/portraits/pompadour.png").convert("RGBA")
@@ -153,6 +179,7 @@ if __name__ == "__main__":
     gel()
     plank()
     ground()
+    staff_door()
     portrait(Path(sys.argv[1]))
     for name in ("exit_door_closed", "exit_door_open"):
         recolour_door(Path(sys.argv[1]), name)

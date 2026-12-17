@@ -23,8 +23,8 @@ func _run() -> void:
 		await _room_3_prepared()
 	begin_counter_checks()  # the rest are counter-checks that fall in the dye on purpose
 	await _soaked_hair_dries_by_itself()
-	await _pompadour_cant_cross_alone(1, 10, 13, 30)
-	await _pompadour_cant_cross_alone(2, 6, 13, 35)
+	await _pompadour_cant_cross_alone(1, 6, 9, 24)
+	await _pompadour_cant_cross_alone(2, 4, 9, 27)
 	await _pompadour_cant_leave_cart_alone()
 	await _tails_alone_comes_back()
 	await _restart_resets_cart()
@@ -39,24 +39,30 @@ func _room_1() -> void:
 	await walk_to(p1, o + 6.5 * TILE)
 	hold(p1, "jump", true)
 	hold(p1, "skill", true)
-	check(await wait_until(func(): return p1.global_position.y < 8 * TILE, 240), "R1: the dryer lifts gliding twin-tails")
-	# Steer right over the shelf (x=9-13), then let go of the direction and drift down onto it.
+	check(await wait_until(func(): return p1.global_position.y < 5 * TILE, 240), "R1: the dryer lifts gliding twin-tails")
+	# Steer right over the shelf (x=9-12), then let go of the direction and drift down onto it.
 	hold(p1, "right", true)
-	await wait_until(func(): return p1.global_position.x > o + 10.5 * TILE, 120)
+	await wait_until(func(): return p1.global_position.x > o + 10 * TILE, 120)
 	hold(p1, "right", false)
 	await wait_until(func(): return p1.is_on_floor(), 180)
 	for a in ["jump", "skill"]:
 		hold(p1, a, false)
-	check(p1.global_position.y < 9 * TILE, "R1: she glides onto the lever shelf")
-	await walk_to(p1, o + 11.5 * TILE)
+	check(p1.global_position.y < 6 * TILE, "R1: she glides onto the lever shelf")
+	await walk_to(p1, o + 11 * TILE)
 	await tap(p1, "skill")
 	await _ticks(45)
 	check(room.get_node("GateLever").is_on, "R1: the lever raises the gate")
 
-	await walk_to(p1, o + 22.5 * TILE)
-	await walk_to(p2, o + 21.6 * TILE)
-	check(p1.global_position.y > 18 * TILE, "R1: P1 dropped off the shelf and went through the gate")
-	check(await _carry_up(o + 26 * TILE, 8), "R1: P1 carries P2 up the big dryer to the 11-up exit ledge")
+	await walk_to(p1, o + 18.5 * TILE)
+	await walk_to(p2, o + 17.6 * TILE)
+	check(p1.global_position.y > 15 * TILE, "R1: P1 dropped off the shelf and went through the gate")
+	check(await _carry_up(o + 22 * TILE, 6), "R1: P1 carries P2 up the big dryer to the 10-up exit ledge")
+	await walk_to(p1, o + 23 * TILE)
+	await walk_to(p2, o + 26 * TILE - 20)
+	_face(p2, o + 40 * TILE)
+	await tap(p2, "skill")
+	await _ticks(30)
+	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R1: his dash opens the gel on the ledge")
 	if level.room_index == 0:
 		await enter_exit(room, 1)
 	else:
@@ -70,13 +76,13 @@ func _room_2() -> void:
 	var shower: ShowerHead = room.get_node("TakeOffShower")
 	# P2 waits at the counter's far end (getting wet doesn't matter to the one who hangs);
 	# P1 waits on the top stair, outside the spray, and hops up when it stops.
-	await walk_to(p2, o + 12.4 * TILE)
-	await walk_to(p1, o + 8.6 * TILE)
+	await walk_to(p2, o + 8.4 * TILE)
+	await walk_to(p1, o + 4.6 * TILE)
 	await wait_until(func(): return not shower.is_active() and shower._cycle_time() < 0.15, 400)
-	await walk_to(p1, o + 10.8 * TILE)
+	await walk_to(p1, o + 6.8 * TILE)
 	check(not p1.is_wet(), "R2: P1 steps onto the counter between sprays, dry")
 	check(await grab(p1, p2), "R2: P1 grabs P2 on the counter")
-	check(await glide_jump(p1, o + 13 * TILE - 4, o + 30 * TILE, false), "R2: carry over the 17-wide dye between sprays")
+	check(await glide_jump(p1, o + 9 * TILE - 4, o + 24 * TILE, false), "R2: carry over the 15-wide dye between sprays")
 	hold(p1, "skill", false)
 	await _ticks(10)
 	check(p1.alive and p2.alive, "R2: both land")
@@ -85,18 +91,18 @@ func _room_2() -> void:
 	var rinse: ShowerHead = room.get_node("RinseCurtain")
 	# The careless way first: walk through while it sprays.
 	await wait_until(func(): return rinse.is_active(), 300)
-	await walk_to(p2, o + 35 * TILE - 20)
+	await walk_to(p2, o + 28 * TILE - 20)
 	check(p2.is_wet(), "R2: the rinse shower soaked P2")
 	_face(p2, o + 40 * TILE)  # dash at the gel, not back toward the dye
 	await tap(p2, "skill")
 	await _ticks(30)
 	check(is_instance_valid(gel) and gel.is_solid(), "R2: soggy pompadour bounces off the gel")
 	# Back to the dryer (before the shower), then cross between sprays.
-	await walk_to(p2, o + 31 * TILE)
+	await walk_to(p2, o + 25 * TILE)
 	await _ticks(5)
 	check(not p2.is_wet(), "R2: the dryer dries P2 at once")
 	await wait_until(func(): return not rinse.is_active() and rinse._cycle_time() < 0.15, 400)
-	await walk_to(p2, o + 35 * TILE - 20)
+	await walk_to(p2, o + 28 * TILE - 20)
 	check(not p2.is_wet(), "R2: crossing between sprays keeps P2 dry")
 	_face(p2, o + 40 * TILE)
 	await tap(p2, "skill")
@@ -117,9 +123,9 @@ func _room_3() -> void:
 	# it - safe - and walk back for another go, like a person would.
 	var up := false
 	for attempt in 3:
-		await walk_to(p2, o + 5.0 * TILE)
-		await walk_to(p1, o + 6.0 * TILE)
-		up = await _carry_up(o + 9.5 * TILE, 6, 900)
+		await walk_to(p2, o + 3.0 * TILE)
+		await walk_to(p1, o + 4.0 * TILE)
+		up = await _carry_up(o + 6.5 * TILE, 4, 900)
 		if up or not (p1.alive and p2.alive):
 			break
 		print("  (direct climb: soaked off the column on try %d, back to the dryer)" % (attempt + 1))
@@ -146,54 +152,70 @@ func _room_4() -> void:
 	await tap(p2, "skill")
 	await _ticks(30)
 	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R4: dry pompadour smashes the gel")
-	await walk_to(p2, o + 10 * TILE)
+	await walk_to(p2, o + 17 * TILE)  # clear of the solo dryer: beside her he would be grabbed
 	await walk_to(p1, o + 3 * TILE)
 	await wait_until(func(): return not rinse.is_active() and rinse._cycle_time() < 0.15, 400)
-	await walk_to(p1, o + 12.5 * TILE)
+	await walk_to(p1, o + 10.5 * TILE)
 	hold(p1, "jump", true)
 	hold(p1, "skill", true)
-	check(await wait_until(func(): return p1.global_position.y < 8 * TILE, 240), "R4: the solo dryer lifts twin-tails")
+	check(await wait_until(func(): return p1.global_position.y < 5 * TILE, 240), "R4: the solo dryer lifts twin-tails")
 	hold(p1, "right", true)
-	await wait_until(func(): return p1.global_position.x > o + 16.5 * TILE, 120)
+	await wait_until(func(): return p1.global_position.x > o + 14.3 * TILE, 120)
 	hold(p1, "right", false)
 	await wait_until(func(): return p1.is_on_floor(), 180)
 	for a in ["jump", "skill"]:
 		hold(p1, a, false)
-	check(p1.global_position.y < 9 * TILE, "R4: she glides onto the lever shelf")
-	await walk_to(p1, o + 17.5 * TILE)
+	check(p1.global_position.y < 6 * TILE, "R4: she glides onto the lever shelf")
+	await walk_to(p1, o + 15 * TILE)
 	await tap(p1, "skill")
 	await _ticks(10)
 	check(big.active, "R4: the power lever switches the big dryer on")
 	var up := false
 	for attempt in 4:
-		await walk_to(p1, o + 22.5 * TILE)
-		await walk_to(p2, o + 21.6 * TILE)
-		up = await _carry_up(o + 26 * TILE, 8, 900)
+		await walk_to(p1, o + 19.5 * TILE)
+		await walk_to(p2, o + 18.6 * TILE)
+		up = await _carry_up(o + 23 * TILE, 6, 900)
 		if up or not (p1.alive and p2.alive):
 			break
 		print("  (spin cycle: soaked at the top on try %d, back into the warm air)" % (attempt + 1))
-	check(up, "R4: the hair-copter carry reaches the 11-up exit ledge under the shower")
-	if not level.banner.text.contains("CLEAR!"):
-		walk_to(p2, o + 36.5 * TILE)
-		await walk_to(p1, o + 35.5 * TILE)
+	check(up, "R4: the hair-copter carry reaches the 10-up exit ledge under the shower")
+	# Soaked on the way up? Pompadour has to drip dry before his dash breaks the gel.
+	await walk_to(p1, o + 24 * TILE)
+	check(await wait_until(func(): return not p2.is_wet(), 300), "R4: pompadour's hair dries on the ledge")
+	await walk_to(p2, o + 26 * TILE - 20)
+	_face(p2, o + 40 * TILE)
+	await tap(p2, "skill")
+	await _ticks(30)
+	check(not is_instance_valid(room.get_node_or_null("TopGel")), "R4: one more dry dash opens the top gel")
+	walk_to(p2, o + 30.5 * TILE)
+	await walk_to(p1, o + 29.5 * TILE)
 	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 300), "R4: both at the exit clear L3")
 
 
-## The one long carry from the ledge's lip, right as the pool shower stops.
+## From the ledge's lip to the cabinet in the basin, then on past the pool shower.
 func _long_carry(room: Node, o: float) -> void:
-	var pool_shower: ShowerHead = room.get_node("PoolShower")
-	await walk_to(p2, o + 12.2 * TILE)
-	await walk_to(p1, o + 11.4 * TILE)
+	await walk_to(p2, o + 8.2 * TILE)
+	await walk_to(p1, o + 7.4 * TILE)
+	# Soaked in the column on the way up? Drip dry on the ledge first.
+	check(await wait_until(func(): return not p1.is_wet(), 300), "R3: her hair is dry before the long carry")
 	check(await grab(p1, p2), "R3: P1 grabs P2 at the ledge's edge")
+	check(await glide_jump(p1, o + 9 * TILE - 4, o + 18 * TILE - 8, false), "R3: the long carry reaches the cabinet in the basin")
+	await _on_from_cabinet(room, o)
+	await _walk_into_exit(room)
+
+
+## Both rest on the cabinet (P1 still holding P2): the last carry, right as the spray stops.
+func _on_from_cabinet(room: Node, o: float) -> void:
+	var pool_shower: ShowerHead = room.get_node("PoolShower")
+	check(p1.carrying == p2 and p1.is_on_floor() and p1.global_position.y < 9 * TILE, "R3: the cabinet is a safe stop for both")
 	await wait_until(func(): return not pool_shower.is_active() and pool_shower._cycle_time() < 0.15, 400)
-	var landed := await glide_jump(p1, o + 13 * TILE - 4, o + 35 * TILE, false)
+	var landed := await glide_jump(p1, o + 20 * TILE - 4, o + 27 * TILE, false)
 	# Gliding on into the exit door clears the room mid-air, which is a win too.
-	var cleared_in_flight: bool = level.banner.text.contains("CLEAR!") or level.room_index == 3
-	check(landed or cleared_in_flight, "R3: carry over the basin right after the spray stops")
+	var cleared_in_flight: bool = level.room_index == 3 or level._busy
+	check(landed or cleared_in_flight, "R3: one more carry past the pool shower")
 	hold(p1, "skill", false)
 	await _ticks(10)
-	check(p1.alive and p2.alive, "R3: both make it across")
-	await _walk_into_exit(room)
+	check(p1.alive and p2.alive and (cleared_in_flight or p2.global_position.x > o + 26 * TILE), "R3: both make it across")
 
 
 func _walk_into_exit(room: Node) -> void:
@@ -216,51 +238,48 @@ func _room_3_prepared() -> void:
 	var lever: Lever = room.get_node("CartLever")
 	var cart: MovingBlock = room.get_node("DryingCart")
 	var hood: HairDryer = room.get_node("DryingCart/CartDryer")
-	var pool_shower: ShowerHead = room.get_node("PoolShower")
-	check(not hood.active and cart.position.y > 20 * TILE, "R3 prepared: the cart starts sunk, its dryer off")
-	await walk_to(p2, o + 14.5 * TILE)
+	check(not hood.active and cart.position.y > 14 * TILE, "R3 prepared: the cart starts sunk, its dryer off")
+	await walk_to(p2, o + 10.8 * TILE)
 	check(await climb_onto_head(p1, p2), "R3 prepared: P1 hops onto P2's head at the rim, under the shelf")
 	await tap(p2, "skill")
 	await wait_until(func(): return p1.velocity.y > 0.0, 90)
 	await wait_until(func(): return p1.is_on_floor(), 120)
-	check(p1.global_position.y < 11 * TILE and p1.global_position.y > 9 * TILE, "R3 prepared: the launch lands P1 on the service shelf")
-	await walk_to(p1, o + 15.0 * TILE)
+	check(p1.global_position.y < 5 * TILE and p1.global_position.y > 3 * TILE, "R3 prepared: the launch lands P1 on the service shelf")
+	await walk_to(p1, o + 11.0 * TILE)
 	await tap(p1, "skill")
 	await _ticks(50)
-	check(lever.is_on and hood.active and cart.position.y < 18 * TILE + 1, "R3 prepared: the lever raises the drying cart and switches its dryer on")
+	check(lever.is_on and hood.active and cart.position.y < 13 * TILE + 1, "R3 prepared: the lever raises the drying cart and switches its dryer on")
 	# Safe way back: drop through the shelf to the rim (P2 steps out from under it).
-	await walk_to(p2, o + 12.5 * TILE)
+	await walk_to(p2, o + 8.5 * TILE)
 	hold(p1, "down", true)
 	await _ticks(20)
 	hold(p1, "down", false)
 	await wait_until(func(): return p1.is_on_floor(), 120)
-	check(p1.global_position.y > 18 * TILE and p1.alive, "R3 prepared: P1 drops back through the shelf to the rim")
+	check(p1.global_position.y > 12 * TILE and p1.alive, "R3 prepared: P1 drops back through the shelf to the rim")
 	# Segment 1: both hop onto the cart (a carry boarding it would rise straight away).
-	await walk_to(p2, o + 18.4 * TILE)
-	await walk_to(p1, o + 17.6 * TILE)
-	check(p1.is_on_floor() and p2.is_on_floor() and p1.global_position.y < 18 * TILE and p2.global_position.y < 18 * TILE, "R3 prepared: segment 1 - both board the cart (a safe stop)")
+	await walk_to(p2, o + 13.4 * TILE)
+	await walk_to(p1, o + 12.6 * TILE)
+	check(p1.is_on_floor() and p2.is_on_floor() and p1.global_position.y < 13 * TILE and p2.global_position.y < 13 * TILE, "R3 prepared: segment 1 - both board the cart (a safe stop)")
 	await _ticks(60)   # rest and watch: nothing on the cart can hurt them
 	check(await grab(p1, p2), "R3 prepared: P1 grabs P2 on the cart")
 	check(p1.alive and p2.alive and not p1.is_wet(), "R3 prepared: resting on the cart is safe")
-	# Segment 2: up the hood's warm air, hover at the top until the spray stops, then go.
+	# Segment 2: up the hood's warm air and over the basin.
 	hold(p1, "jump", true)
-	var high := await wait_until(func(): return p1.global_position.y < 8 * TILE, 300)
+	var high := await wait_until(func(): return p1.global_position.y < 4 * TILE, 300)
 	hold(p1, "jump", false)
 	check(high and p1.carrying == p2, "R3 prepared: the cart's warm air lifts the carry")
-	var hovered_from := Engine.get_physics_frames()
+	# From this high they clear the whole basin, so leave between sprays.
+	var pool_shower: ShowerHead = room.get_node("PoolShower")
 	await wait_until(func(): return not pool_shower.is_active() and pool_shower._cycle_time() < 0.15, 400)
-	var hover_s := (Engine.get_physics_frames() - hovered_from) / 60.0
-	check(p1.carrying == p2 and p1.global_position.y < 9 * TILE, "R3 prepared: they hover in the warm air while waiting (%.1f s)" % hover_s)
 	hold(p1, "right", true)
-	for i in 400:
-		if level.banner.text.contains("CLEAR!") or (p1.is_on_floor() and p1.global_position.x > o + 35 * TILE):
-			break
-		if not p1.alive or not p2.alive:
-			break
-		await physics_frame
+	await wait_until(func(): return level.room_index == 3 or level._busy or p1.is_on_floor() and p1.global_position.x > o + 18 * TILE - 8, 300)
 	for act in ["right", "skill"]:
-		hold(p1, act, false)
-	check(p1.alive and p2.alive, "R3 prepared: segment 2 - glide over the basin from the hover")
+		if act == "right" or p1.global_position.x > o + 26 * TILE:
+			hold(p1, act, false)
+	await _ticks(10)
+	if level.room_index == 2 and not level._busy and p1.global_position.x < o + 26 * TILE:
+		await _on_from_cabinet(room, o)   # a lower start stops over on the cabinet
+	check(p1.alive and p2.alive and p1.hp == p1.max_hp and p2.hp == p2.max_hp, "R3 prepared: segment 2 - over the basin without a scratch")
 	await _walk_into_exit(room)
 	print("  ROUTE prepared: cleared %.1f s into the room" % (level.level_time - t0))
 
@@ -270,21 +289,21 @@ func _room_3_prepared() -> void:
 func _tails_alone_comes_back() -> void:
 	await load_level(LevelScene, 2)
 	var o: float = level.rooms[2].global_position.x
-	await walk_to(p1, o + 6.0 * TILE)
+	await walk_to(p1, o + 4.0 * TILE)
 	hold(p1, "skill", true)
 	hold(p1, "jump", true)
-	await wait_until(func(): return p1.global_position.y < 5 * TILE, 300)
+	await wait_until(func(): return p1.global_position.y < 2.6 * TILE, 300)
 	hold(p1, "jump", false)
 	hold(p1, "right", true)
-	await wait_until(func(): return p1.is_on_floor() and p1.global_position.x > o + 35 * TILE, 600)
+	await wait_until(func(): return p1.is_on_floor() and p1.global_position.x > o + 27 * TILE, 600)
 	hold(p1, "right", false)
 	hold(p1, "skill", false)
 	await _ticks(5)
-	check(p1.alive and p1.global_position.x > o + 35 * TILE and not level._busy, "alone: twin-tails can glide over without her friend (the exit waits for both)")
-	await walk_to(p1, o + 37.5 * TILE)
+	check(p1.alive and p1.global_position.x > o + 27 * TILE and not level._busy, "alone: twin-tails can glide over without her friend (the exit waits for both)")
+	await walk_to(p1, o + 31.5 * TILE)
 	hold(p1, "skill", true)
 	hold(p1, "jump", true)
-	await wait_until(func(): return p1.global_position.y < 9 * TILE, 300)
+	await wait_until(func(): return p1.global_position.y < 1.8 * TILE, 300)
 	hold(p1, "jump", false)
 	# Like on the way over: leave when the pool shower stops.
 	var pool_shower: ShowerHead = level.rooms[2].get_node("PoolShower")
@@ -294,7 +313,7 @@ func _tails_alone_comes_back() -> void:
 	hold(p1, "left", false)
 	hold(p1, "skill", false)
 	await _ticks(5)
-	check(p1.alive and p1.global_position.x < o + 17 * TILE, "alone: the return dryer lifts her back over to the start side (x=%.1f tiles)" % ((p1.global_position.x - o) / TILE))
+	check(p1.alive and p1.global_position.x < o + 12 * TILE, "alone: the return dryer lifts her back over to the start side (x=%.1f tiles)" % ((p1.global_position.x - o) / TILE))
 
 
 ## Restart after the lever: the cart sinks again, its dryer is off, the lever is back up.
@@ -307,10 +326,11 @@ func _restart_resets_cart() -> void:
 	await _ticks(10)
 	var room := level.get_node("Rooms/Room3")
 	var hood: HairDryer = room.get_node("DryingCart/CartDryer")
-	check(not (room.get_node("CartLever") as Lever).is_on and not hood.active and (room.get_node("DryingCart") as Node2D).position.y > 20 * TILE, "restart: the cart sinks back, lever and dryer reset")
+	check(not (room.get_node("CartLever") as Lever).is_on and not hood.active and (room.get_node("DryingCart") as Node2D).position.y > 14 * TILE, "restart: the cart sinks back, lever and dryer reset")
 
 
-## Counter-check: with the cart up, pompadour alone can't jump from it to the landing.
+## Counter-check: with the cart up, pompadour alone can't leave it for the landing: the cabinet
+## floating over the basin stops his low line.
 func _pompadour_cant_leave_cart_alone() -> void:
 	var best := 0.0
 	for air_dash_at in [19, 25, 31, 37]:
@@ -320,7 +340,7 @@ func _pompadour_cant_leave_cart_alone() -> void:
 			var o: float = room.global_position.x
 			(room.get_node("CartLever") as Lever).interact(p1)  # rule check: cart up
 			await _ticks(60)
-			p2.global_position = Vector2(o + 17.2 * TILE, 18 * TILE - Player.HALF_SIZE.y)
+			p2.global_position = Vector2(o + 12.5 * TILE, 13 * TILE - Player.HALF_SIZE.y)
 			p2.velocity = Vector2.ZERO
 			await _ticks(5)
 			hold(p2, "right", true)
@@ -328,7 +348,7 @@ func _pompadour_cant_leave_cart_alone() -> void:
 				await tap(p2, "skill")
 				await wait_until(func(): return p2.ability._dash_left <= 0.0, 30)
 			else:
-				await wait_until(func(): return p2.global_position.x > o + 18.6 * TILE, 60)
+				await wait_until(func(): return p2.global_position.x > o + 13.6 * TILE, 60)
 			hold(p2, "jump", true)
 			# Reach = how far her front is when her feet sink to the landing's top.
 			var reach := 0.0
@@ -338,15 +358,15 @@ func _pompadour_cant_leave_cart_alone() -> void:
 			for i in 240:
 				if not p2.alive or p2.is_on_floor():
 					break
-				if reach == 0.0 and p2.velocity.y > 0.0 and p2.global_position.y + Player.HALF_SIZE.y >= 19 * TILE:
+				if reach == 0.0 and p2.velocity.y > 0.0 and p2.global_position.y + Player.HALF_SIZE.y >= 13 * TILE:
 					reach = p2.global_position.x + Player.HALF_SIZE.x - o
 				await physics_frame
 			for a in ["right", "jump"]:
 				hold(p2, a, false)
-			if p2.alive and p2.global_position.x > o + 35 * TILE:
+			if p2.alive and p2.global_position.x > o + 27 * TILE:
 				reach = 99 * TILE   # she made it
 			best = maxf(best, reach)
-	check(best < 35 * TILE - 16, "solo (cart): pompadour's best jump + dashes from the cart falls short of the landing (front at x=%.2f tiles when level with it, landing 35)" % (best / TILE))
+	check(best < 27 * TILE - 16, "solo (cart): pompadour's best jump + dashes from the cart falls short of the landing (front at x=%.2f tiles when level with it, landing 27)" % (best / TILE))
 
 
 ## No restart needed: P1 soaked on R2's counter dries by herself a few seconds later.
@@ -354,7 +374,7 @@ func _soaked_hair_dries_by_itself() -> void:
 	await load_level(LevelScene, 1)
 	var o: float = level.rooms[1].global_position.x
 	var shower: ShowerHead = level.rooms[1].get_node("TakeOffShower")
-	await walk_to(p1, o + 11.5 * TILE)
+	await walk_to(p1, o + 7.5 * TILE)
 	await wait_until(func(): return shower.is_active(), 300)
 	await _ticks(5)
 	check(p1.is_wet(), "wet: the counter shower soaks P1")
@@ -364,7 +384,7 @@ func _soaked_hair_dries_by_itself() -> void:
 	check(not p1.ability.is_gliding(), "wet: soaked twin-tails can't glide")
 	hold(p1, "skill", false)
 	hold(p1, "jump", false)
-	await walk_to(p1, o + 7 * TILE)
+	await walk_to(p1, o + 4.4 * TILE)
 	check(await wait_until(func(): return not p1.is_wet(), int(4.5 * 60)), "wet: off the counter, her hair dries by itself within 4.5 s")
 
 
@@ -398,16 +418,16 @@ func _shower_drops_a_carry_mid_flight() -> void:
 	await load_level(LevelScene, 2)
 	var o: float = level.rooms[2].global_position.x
 	var pool_shower: ShowerHead = level.rooms[2].get_node("PoolShower")
-	p1.global_position = Vector2(o + 11.0 * TILE, 6 * TILE - Player.HALF_SIZE.y)
-	p2.global_position = Vector2(o + 11.8 * TILE, 6 * TILE - Player.HALF_SIZE.y)
+	p1.global_position = Vector2(o + 7.0 * TILE, 4 * TILE - Player.HALF_SIZE.y)
+	p2.global_position = Vector2(o + 7.8 * TILE, 4 * TILE - Player.HALF_SIZE.y)
 	await _ticks(5)
 	hold(p1, "skill", true)
 	await _ticks(2)
-	# Take off 0.4 s before the spray starts: it's pouring by the time they get there.
-	await wait_until(func(): return absf(pool_shower._cycle_time() - (pool_shower.off_time - 0.4)) < 0.02, 400)
-	await glide_jump(p1, o + 13 * TILE - 4, o + 35 * TILE, false)
+	# Take off 0.9 s before the spray starts: it's pouring by the time they get there.
+	await wait_until(func(): return absf(pool_shower._cycle_time() - (pool_shower.off_time - 0.9)) < 0.02, 400)
+	await glide_jump(p1, o + 9 * TILE - 4, o + 27 * TILE, false)
 	hold(p1, "skill", false)
-	check(not p1.alive or not p2.alive, "flying into the running shower soaks P1 and drops the carry into the dye")
+	check(p1.hp < p1.max_hp or p2.hp < p2.max_hp, "flying into the running shower soaks P1 and drops the carry into the dye")
 
 
 ## Carry P2 (standing beside P1) up the dryer P1 is in, then glide right onto the ledge

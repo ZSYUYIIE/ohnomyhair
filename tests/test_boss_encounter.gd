@@ -24,10 +24,10 @@ func _run() -> void:
 	check(arena.robots_left() == 3, "three phase-2 reinforcements arrive after the warning")
 	var left: ClipperBot = arena.robots[0]
 	var right: ClipperBot = arena.robots[-1]
-	check(await wait_until(func(): return left.is_on_floor() and left.position.y < 550, 90), "left minion physically lands on the one-way shelf")
-	check(await wait_until(func(): return right.is_on_floor() and right.position.y < 550, 20), "right minion physically lands on its shelf")
-	check(await wait_until(func(): return left.is_on_floor() and left.position.y >= 600, 180), "minion walks off its shelf and lands on the ground floor")
-	check(await wait_until(func(): return left.position.x > 600, 360), "reinforcement crosses the middle instead of staying near its spawn")
+	check(await wait_until(func(): return left.is_on_floor() and left.position.y < 422, 90), "left minion physically lands on the one-way shelf")
+	check(await wait_until(func(): return right.is_on_floor() and right.position.y < 422, 20), "right minion physically lands on its shelf")
+	check(await wait_until(func(): return left.is_on_floor() and left.position.y >= 472, 180), "minion walks off its shelf and lands on the ground floor")
+	check(await wait_until(func(): return left.position.x > 480, 360), "reinforcement crosses the middle instead of staying near its spawn")
 	encounter._supply_wait = 999
 	p1.global_position = left.global_position + Vector2(0, -22)
 	p1.hp = 3
@@ -36,12 +36,12 @@ func _run() -> void:
 	check(p1.hp == 2, "a roaming minion damages a player through real contact")
 	p1.make_invincible(240)
 	p1.hp = 3
-	p1.global_position = room.global_position + Vector2(400, 586)
-	p2.global_position = room.global_position + Vector2(320, 586)
+	p1.global_position = room.global_position + Vector2(330, 458)
+	p2.global_position = room.global_position + Vector2(240, 458)
 	p2.velocity = Vector2.ZERO
 	check(await wait_until(func(): return p2.is_wet(), 400), "phase-2 shower physically soaks a player in its lane")
 	check(p2.hp == 3, "water changes hair abilities without dealing direct damage")
-	await walk_to(p2, room.global_position.x + 624, 180, false)
+	await walk_to(p2, room.global_position.x + 480, 180, false)
 	await _ticks(5)
 	check(not p2.is_wet() and encounter.dryer in p2.updrafts, "walking to the central dryer restores wet hair before natural drying")
 	var never_both := true
@@ -85,7 +85,7 @@ func _run() -> void:
 	p1.hp = 1
 	await _ticks(120)
 	check(encounter.tonics.is_empty(), "critical health cannot bypass the potion cooldown")
-	p1.global_position = room.global_position + Vector2(400, 586)
+	p1.global_position = room.global_position + Vector2(330, 458)
 	await _ticks(900)
 	check(encounter.supplies_spawned == 2 and encounter.tonics.size() == 1, "critical health gets a single emergency tonic after cooldown")
 	# Accelerate the supply clock, never the spawn count, to check the finite reserve.

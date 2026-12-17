@@ -3,6 +3,10 @@ extends Node2D
 ## All clocks belong to the room, so restart/pause/inactive-room behavior is inherited.
 const SUPPLY_LIMIT := 4
 const SUPPLY_COOLDOWN := 16.0
+## The arena, in room pixels: floor line, middle, and the two shower lanes beside it.
+const FLOOR := 480.0
+const CENTRE := 480.0
+const SHOWER_LANES := [208.0, 688.0]
 var boss: BarberBot
 var backup: WaveArena
 var showers: Array[ShowerHead] = []
@@ -23,10 +27,10 @@ func _ready() -> void:
 	backup = get_parent().get_node("Backup")
 	boss.phase_changed.connect(_phase_changed)
 	boss.defeated.connect(_stop)
-	for x in [288.0, 864.0]:
+	for x in SHOWER_LANES:
 		var shower := ShowerHead.new()
 		shower.position = Vector2(x, 64)
-		shower.size = Vector2(64, 544)
+		shower.size = Vector2(64, FLOOR - 64.0)
 		shower.off_time = 4.0
 		shower.on_time = 2.0
 		shower.warn_time = 0.8
@@ -35,7 +39,7 @@ func _ready() -> void:
 		add_child(shower)
 		showers.append(shower)
 	dryer = HairDryer.new()
-	dryer.position = Vector2(592, 464)
+	dryer.position = Vector2(CENTRE - 32.0, FLOOR - 144.0)
 	dryer.size = Vector2(64, 144)
 	add_child(dryer)
 
@@ -88,10 +92,10 @@ func _try_supply() -> void:
 		critical = critical or player.hp <= 1
 	if not wounded or not (_phase_reward or _scrapped >= 3 or critical): return
 	var tonic := GrowthTonic.new()
-	var x := 624.0
+	var x := CENTRE
 	if absf(boss.position.x - x) < 120:
-		x = 432.0 if boss.position.x > x else 816.0
-	tonic.position = Vector2(x, 580)
+		x = CENTRE - 160.0 if boss.position.x > x else CENTRE + 160.0
+	tonic.position = Vector2(x, FLOOR - 28.0)
 	add_child(tonic)
 	tonics.append(tonic)
 	supplies_spawned += 1

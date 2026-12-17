@@ -48,110 +48,126 @@ func _room_1() -> void:
 func _room_2() -> void:
 	var room := level.get_node("Rooms/Room2")
 	var o: float = room.global_position.x
-	await walk_to(p2, o + 9.5 * TILE)
-	await walk_to(p1, o + 8 * TILE)
+	await walk_to(p2, o + 7.3 * TILE)
+	await walk_to(p1, o + 6 * TILE)
 	check(await grab(p1, p2), "R2: twin-tails grabs pompadour")
 	# Sloppy on purpose (real players did this): P1 only taps jump, P2 mashes jump while carried.
 	hold(p2, "jump", true)
-	check(await glide_jump(p1, o + 12 * TILE - 4, o + 21 * TILE, false, 6), "R2: sloppy carry (tap jump, P2 mashing jump) still crosses the dye")
+	check(await glide_jump(p1, o + 9 * TILE - 4, o + 18 * TILE, false, 6), "R2: sloppy carry (tap jump, P2 mashing jump) still crosses the dye")
 	hold(p2, "jump", false)
 	hold(p1, "skill", false)
 	await _ticks(10)
-	check(p2.alive and p2.global_position.x > o + 20 * TILE, "R2: pompadour lands safely")
+	check(p2.alive and p2.global_position.x > o + 17 * TILE, "R2: pompadour lands safely")
 
-	await walk_to(p2, o + 24 * TILE)
+	await walk_to(p2, o + 20 * TILE)
 	check(await climb_onto_head(p1, p2), "R2: twin-tails stands on pompadour's head")
-	await launch_onto(p1, p2, o + 30 * TILE + 16)
-	check(p1.global_position.y < 13 * TILE, "R2: launch puts twin-tails on the cliff")
+	await launch_onto(p1, p2, o + 24 * TILE + 16)
+	check(p1.global_position.y < 7 * TILE, "R2: launch puts twin-tails on the cliff")
 	await tap(p1, "skill")
 	await _ticks(60)
 	check(room.get_node("Lever").is_on, "R2: lever raises the step")
-	await walk_to(p2, o + 32 * TILE)
-	check(p2.global_position.y < 13 * TILE, "R2: pompadour climbs the step onto the cliff")
+	await walk_to(p2, o + 25.5 * TILE)
+	check(p2.global_position.y < 7 * TILE, "R2: pompadour climbs the step onto the cliff")
+	await walk_to(p2, o + 27 * TILE - 20)
+	await tap(p2, "skill")
+	await _ticks(30)
+	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R2: his dash opens the gel on the cliff")
 	await enter_exit(room, 2)
 
 
-## Gel Curtain: carry off the counter, and P2 (hanging) presses skill mid-flight to be
-## flung through the regrowing gel; P1, lighter now, glides through the hole.
-func _room_3() -> void:
-	var room := level.get_node("Rooms/Room3")
-	var o: float = room.global_position.x
-	var curtain: BreakableWall = room.get_node("GelCurtain")
-	await walk_to(p2, o + 15 * TILE)
-	await walk_to(p1, o + 14 * TILE)
-	check(p1.global_position.y < 13 * TILE and p2.global_position.y < 13 * TILE, "R3: both climb the stairs onto the counter")
-	check(await grab(p1, p2), "R3: twin-tails grabs pompadour on the counter")
+## Carry off a counter whose edge is at `edge_col` and fling P2 through the curtain 6 tiles
+## out; P1, lighter now, glides through the hole. The landing starts at `land_col`.
+func _sling_through(o: float, edge_col: int, land_col: int, label: String) -> void:
+	await walk_to(p2, o + (edge_col - 2) * TILE)
+	await walk_to(p1, o + (edge_col - 3) * TILE)
+	check(await grab(p1, p2), label + ": twin-tails grabs pompadour on the counter")
 	hold(p1, "right", true)
-	await wait_until(func(): return p1.global_position.x >= o + 16 * TILE + 10, 120)
+	await wait_until(func(): return p1.global_position.x >= o + (edge_col - 1) * TILE + 10, 120)
 	hold(p1, "jump", true)
-	await wait_until(func(): return p1.global_position.x >= o + 19.5 * TILE, 120)
+	await wait_until(func(): return p1.global_position.x >= o + (edge_col + 2.5) * TILE, 120)
 	await tap(p2, "skill")
-	check(p2.carried_by == null, "R3: P2 presses skill while hanging and gets flung")
+	check(p2.carried_by == null, label + ": P2 presses skill while hanging and gets flung")
 	await wait_until(func(): return not p2.ability.is_slinging(), 60)
-	check(p2.global_position.x > o + 25 * TILE, "R3: the sling dash punches through the gel curtain")
+	check(p2.global_position.x > o + land_col * TILE, label + ": the sling dash punches through the gel curtain")
 	await wait_until(func(): return p1.is_on_floor(), 240)
 	for a in ["right", "jump", "skill"]:
 		hold(p1, a, false)
 	await _ticks(20)
-	check(p1.alive and p2.alive and p1.global_position.x > o + 25 * TILE, "R3: twin-tails glides through the hole before it closes")
+	check(p1.alive and p2.alive and p1.global_position.x > o + land_col * TILE, label + ": twin-tails glides through the hole before it closes")
+
+
+## Gel Curtain: the sling dash, then a launch to the gate lever under the ceiling.
+func _room_3() -> void:
+	var room := level.get_node("Rooms/Room3")
+	var o: float = room.global_position.x
+	var curtain: BreakableWall = room.get_node("GelCurtain")
+	await walk_to(p2, o + 12 * TILE)
+	await walk_to(p1, o + 11 * TILE)
+	check(p1.global_position.y < 7 * TILE and p2.global_position.y < 7 * TILE, "R3: both climb the stairs onto the counter")
+	await _sling_through(o, 14, 22, "R3")
 	await _ticks(150)
 	check(curtain.is_solid(), "R3: the curtain grows back behind them")
 
-	await walk_to(p2, o + 37.5 * TILE)
-	await walk_to(p1, o + 36.5 * TILE)
+	if p1.global_position.y > 4 * TILE:  # the bob can carry her straight onto the shelf
+		await walk_to(p2, o + 25.5 * TILE)
+		check(await climb_onto_head(p1, p2), "R3: twin-tails stands on pompadour's head under the lever shelf")
+		await tap(p2, "skill")
+		await _ticks(10)
+		await wait_until(func(): return p1.is_on_floor(), 180)
+	check(p1.global_position.y < 4 * TILE, "R3: the launch lands her on the lever shelf")
+	await walk_to(p1, o + 25.5 * TILE)
+	await tap(p1, "skill")
+	await _ticks(50)
+	check(room.get_node("GateLever").is_on, "R3: her lever opens the gate")
 	await enter_exit(room, 3)
 
 
-## Split Ends: launch, a spring lever that only holds the step for a moment, a carry over
-## the dye from 2 higher, and a regrowing gel wall both must pass close together.
+## Split Ends: launch, a spring lever that only holds the step for a moment, a sling dash
+## through a regrowing curtain, and a regrowing gel wall both must pass close together.
 func _room_4() -> void:
 	var room := level.get_node("Rooms/Room4")
 	var o: float = room.global_position.x
 	var lever: Lever = room.get_node("StepLever")
-	await walk_to(p2, o + 5.5 * TILE)
+	await walk_to(p2, o + 3.6 * TILE)
 	check(await climb_onto_head(p1, p2), "R4: twin-tails stands on pompadour's head")
-	await launch_onto(p1, p2, o + 11 * TILE)
-	check(p1.global_position.y < 13 * TILE, "R4: the launch puts twin-tails on the counter")
-	await walk_to(p2, o + 8 * TILE)
-	await walk_to(p1, o + 9 * TILE + 20)
+	await launch_onto(p1, p2, o + 9 * TILE)
+	check(p1.global_position.y < 7 * TILE, "R4: the launch puts twin-tails on the counter")
+	await walk_to(p2, o + 5 * TILE)
+	await walk_to(p1, o + 6 * TILE + 20)
 	await tap(p1, "skill")
 	check(lever.is_on, "R4: twin-tails pulls the spring lever")
-	await walk_to(p1, o + 12 * TILE)
+	await walk_to(p1, o + 10.5 * TILE)
 	await _ticks(40)
-	await walk_to(p2, o + 11 * TILE)
-	check(p2.global_position.y < 13 * TILE, "R4: pompadour rides the step and hops onto the counter in time")
+	await walk_to(p2, o + 9 * TILE)
+	check(p2.global_position.y < 7 * TILE, "R4: pompadour rides the step and hops onto the counter in time")
 	check(await wait_until(func(): return not lever.is_on, 300), "R4: the lever springs back by itself")
-	await walk_to(p2, o + 13.5 * TILE)
-	await walk_to(p1, o + 12.5 * TILE)
-	check(await grab(p1, p2), "R4: twin-tails grabs pompadour on the counter")
-	check(await glide_jump(p1, o + 15 * TILE - 4, o + 26 * TILE), "R4: the carry crosses the 10-wide dye")
-	await _ticks(10)
-	check(p2.alive and p2.global_position.x > o + 25 * TILE and p2.hp == p2.max_hp, "R4: pompadour lands safely on the far ledge")
-	await walk_to(p1, o + 28 * TILE)
-	await walk_to(p2, o + 31 * TILE - 20)
+	await _sling_through(o, 12, 20, "R4")
+	await walk_to(p1, o + 23 * TILE)
+	await walk_to(p2, o + 25 * TILE - 20)
+	_face(p2, o + 30 * TILE)
 	await tap(p2, "skill")
 	await _ticks(20)
-	check(not is_instance_valid(room.get_node_or_null("GelWall")) or not room.get_node("GelWall").is_solid(), "R4: pompadour's dash opens the gel wall")
-	await walk_to(p2, o + 36.5 * TILE)
-	await walk_to(p1, o + 35.5 * TILE)
-	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 120), "R4: both at the back door clears L1")
+	check(not room.get_node("GelWall").is_solid(), "R4: pompadour's dash opens the gel wall")
+	walk_to(p2, o + 30.5 * TILE)
+	await walk_to(p1, o + 29.5 * TILE)
+	check(await wait_until(func(): return level.banner.text.contains("CLEAR!"), 120), "R4: both slip through before it regrows and clear L1")
 
 
 ## Without the fling: a plain carry flies into the curtain and drops both into the dye.
 func _carry_alone_fails() -> void:
 	await load_level(LevelScene, 2)
 	var o: float = level.get_node("Rooms/Room3").global_position.x
-	await walk_to(p2, o + 15 * TILE)
-	await walk_to(p1, o + 14 * TILE)
+	await walk_to(p2, o + 12 * TILE)
+	await walk_to(p1, o + 11 * TILE)
 	hold(p1, "skill", true)
 	await _ticks(2)
 	hold(p1, "right", true)
-	await wait_until(func(): return p1.global_position.x >= o + 16 * TILE + 10, 120)
+	await wait_until(func(): return p1.global_position.x >= o + 13 * TILE + 10, 120)
 	hold(p1, "jump", true)
-	await wait_until(func(): return not p1.alive or not p2.alive, 300)
+	await wait_until(func(): return not p1.alive or not p2.alive or p1.hp < p1.max_hp or p2.hp < p2.max_hp, 300)
 	for a in ["right", "jump", "skill"]:
 		hold(p1, a, false)
-	check(not p1.alive or not p2.alive or p1.global_position.x < o + 23 * TILE, "R3: a carry without the fling can't get past the curtain")
+	check(p1.global_position.x < o + 20 * TILE, "R3: a carry without the fling can't get past the curtain")
 	await _ticks(60)
 
 

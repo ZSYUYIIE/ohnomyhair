@@ -22,21 +22,21 @@ func _pair_route(pair: Array) -> void:
 	check(not room.has_node("StylingStation"), label + ": boss arena has no spawn-point chair")
 	var boss: BarberBot = room.get_node("BarberBot")
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
-	boss.position = Vector2(500, 608)
+	boss.position = Vector2(500, 480)
 	boss.velocity = Vector2.ZERO
 	for p in [p1, p2]: p.make_invincible(60)
 	var base := p1 if p1.hair == Player.Hair.POMPADOUR else p2
 	var actor := base.teammate()
-	base.respawn_at(Vector2(origin + 80, 586))
-	actor.respawn_at(Vector2(origin + 80, 542))
+	base.respawn_at(Vector2(origin + 80, 458))
+	actor.respawn_at(Vector2(origin + 80, 414))
 	await _ticks(10)
 	await tap(base, "skill")
 	await _ticks(10)
-	var reached := await wait_until(func(): return actor.is_on_floor() and actor.global_position.y < 400, 180)
+	var reached := await wait_until(func(): return actor.is_on_floor() and actor.global_position.y < 272, 180)
 	check(reached, label + ": reaches the high corner using its equipped ability")
 	if not reached: return
 	# Keep the other friend on the left to bait the assistant towards the corner wall.
-	base.respawn_at(Vector2(origin + 250, 586))
+	base.respawn_at(Vector2(origin + 250, 458))
 	for p in [p1, p2]: p.make_invincible(60)
 	boss.process_mode = Node.PROCESS_MODE_INHERIT
 	check(await wait_until(func(): return boss.state == BarberBot.State.DAZED, 300), label + ": charge crashes into the wall without a parry")

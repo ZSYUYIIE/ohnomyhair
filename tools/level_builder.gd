@@ -5,8 +5,8 @@ extends SceneTree
 ## Generated scenes are normal .tscn files; rerunning a builder OVERWRITES its scene,
 ## so once a level is hand-edited in the editor, edit it there instead.
 ##
-## Coordinates are in tiles (32px), local to each 40x23-tile room (row 22 is half
-## off-screen). Measured metrics to size gaps against (tools/measure_metrics.gd):
+## Coordinates are in tiles (32px), local to each room. Rooms sit 40 tiles apart, but a
+## room may use fewer (W x H): it is then shown closer up (Room.view_size). Measured metrics to size gaps against (tools/measure_metrics.gd):
 ##   jump: 3.56 high, 6.2 flat / 7.0 landing 2 lower / 8.1 landing 6 lower
 ##   glide: 12.5 flat     carry: 8.9 flat / 11.4 two lower / 16.5 six lower
 ##   launch: rider rises 8 tiles above the launcher's head     dash: 5.2
@@ -16,6 +16,11 @@ const COLS := 40
 const ROWS := 23
 const TILESET_PATH := "res://assets/tiles/greybox_tileset.tres"
 const HINT_COLOR := Color("3b3240")
+## The standard room since 2026-12-17: 34x17 tiles, shown 1.3x closer than a full slot.
+## Floors sit at rows 13-16; a pit under row 13 leaves two rows for dye.
+const W := 34
+const H := 17
+const DOOR := Vector2i(3, 5)  # exit zone that shows the door as tall as a friend
 const EMPTY := 0
 const SOLID := 1
 const ONE_WAY := 2
