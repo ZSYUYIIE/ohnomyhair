@@ -140,6 +140,9 @@ func _paint() -> void:
 		var b: Vector2 = HIT_RECTS[i+1].get_center()
 		for segment in range(5,16,2):
 			var t := float(segment)/20.0
+			var mid := a.lerp(b,t+0.0225)
+			var selected_center := Vector2(clampf(HIT_RECTS[selected].get_center().x,235,1437),549)
+			if ((mid-selected_center)/Vector2(230,210)).length() < 1.0: continue
 			Crayon.line(canvas,a.lerp(b,t),a.lerp(b,t+0.045),Color("aaa193"),5.0)
 	for i in 4:
 		var rect: Rect2 = HIT_RECTS[i]

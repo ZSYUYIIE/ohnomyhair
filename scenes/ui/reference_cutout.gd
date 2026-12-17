@@ -18,7 +18,7 @@ void vertex() { ink_modulate = COLOR; }
 uniform vec4 yellow_keep;
 void fragment() {
  vec4 c = texture(TEXTURE, UV);
- bool yellow = c.r > 0.65 && c.g > 0.5 && c.r - c.b > 0.04 && c.g - c.b > 0.025;
+ bool yellow = c.r > 0.65 && c.g > 0.5 && c.g - c.b > 0.025 && c.g - c.b > (c.r - c.g) * 1.5;
  bool keep = UV.x >= yellow_keep.x && UV.y >= yellow_keep.y && UV.x <= yellow_keep.z && UV.y <= yellow_keep.w;
  bool blue = c.b > c.r * 1.03 && c.b > c.g * 1.03;
  bool red = c.r > c.g * 1.03 && c.r > c.b * 1.03;
