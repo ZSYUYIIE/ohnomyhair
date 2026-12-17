@@ -10,13 +10,13 @@ const Ending := preload("res://scenes/ui/ending_cutscene.gd")
 const Cover := preload("res://scenes/ui/crayon_cover.gd")
 const COVER_SIZE := Vector2(1672, 941)
 ## Hit areas over the painted words, in cover pixels.
-const START_RECT := Rect2(636, 690, 460, 92)
-const CONTINUE_RECT := Rect2(594, 792, 464, 76)
-const ABOUT_RECT := Rect2(712, 868, 232, 58)
+const START_RECT := Rect2(70, 404, 444, 96)
+const CONTINUE_RECT := Rect2(82, 530, 420, 92)
+const ABOUT_RECT := Rect2(168, 650, 250, 92)
 const QUIT_RECT := Rect2(1554, 14, 100, 98)
 ## The yellow loop: painted around NEW GAME, refitted around whichever word is pointed at.
 const LOOP := preload("res://assets/art/ui/title/main_menu_loop.png")
-const LOOP_RECT := Rect2(466, 661, 675, 142)
+const LOOP_RECT := Rect2(30, 386, 528, 130)
 const SalonMap := preload("res://scenes/ui/salon_map.gd")
 var _play_buttons: Array[Button] = []
 var _menu_buttons: Array[Button] = []
@@ -63,8 +63,8 @@ func _ready() -> void:
 	add_child(cover)
 	_cover = cover
 	_start_button = _cover_button(START_RECT, "NewGame", _new_game, LOOP_RECT)
-	_continue_button = _cover_button(CONTINUE_RECT, "Continue", _open_slots, Rect2(548, 772, 560, 112))
-	_controls_button = _cover_button(ABOUT_RECT, "About", _toggle_controls, Rect2(678, 852, 300, 84))
+	_continue_button = _cover_button(CONTINUE_RECT, "Continue", _open_slots, Rect2(42, 512, 504, 128))
+	_controls_button = _cover_button(ABOUT_RECT, "About", _toggle_controls, Rect2(126, 634, 334, 122))
 	_chapters_button = _continue_button
 	_refresh_continue()
 	# A browser tab can't be quit from inside the page, so only desktop builds offer it.
@@ -550,8 +550,8 @@ func _finish_collection(box: VBoxContainer) -> void:
 func _open_story() -> void:
 	if _controls.visible or is_instance_valid(_collection): return
 	var box := _open_collection("Story", "Replay the story whenever you like.", "story")
-	_collection_button(box, "Opening  ·  39 sec", _replay_story.bind(false))
-	_collection_button(box, "Ending  ·  25 sec" if Progress.campaign_completed() else "Ending  ·  Complete all chapters to unlock", _replay_story.bind(true), not Progress.campaign_completed())
+	_collection_button(box, "Opening  ·  1 min", _replay_story.bind(false))
+	_collection_button(box, "Ending  ·  35 sec" if Progress.campaign_completed() else "Ending  ·  Complete all chapters to unlock", _replay_story.bind(true), not Progress.campaign_completed())
 	_finish_collection(box)
 
 func _replay_story(ending: bool) -> void:

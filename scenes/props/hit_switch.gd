@@ -24,10 +24,10 @@ func on_scissor(scissor: Scissor) -> void:
 
 
 const ART := preload("res://assets/art/props/bell_idle.png")
+const RUNG := preload("res://assets/art/props/bell_rung.png")
 
 
 func _draw() -> void:
-	draw_texture_rect(ART,Rect2(-16,-18,32,36),false)
+	draw_texture_rect(RUNG if pressed else ART,Rect2(-16,-18,32,36),false)
 	if pressed:
 		Crayon.check(self,Vector2(15,-14))
-		draw_string(UiTheme.heading_font(),Vector2(-22,36),"DING!",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Crayon.INK)

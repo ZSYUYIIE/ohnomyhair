@@ -62,6 +62,23 @@ def hair_weight(a, who):
     r, g, b = (a[..., k] for k in range(3))
     return np.clip(((np.minimum(r, b) - g) if who == "twin_tails" else (b - np.maximum(r, g))) / 60.0, 0, 1)
 
+# Her tails hang close unless they are doing something: scissors only hurt the body, so a
+# wide head of hair looked hit when it wasn't. Open tails now mean gliding or catching.
+CLOSE = {"idle", "run", "jump", "fall", "hang"}
+def gather(a, keep=.6, head=34):
+    pink = hair_weight(a, "twin_tails") > .25; tails, rest = a.copy(), a.copy(); tails[~pink, 3] = 0; rest[pink, 3] = 0
+    dx = xx - MID; tails = warp(tails, yy, MID + np.sign(dx) * np.where(abs(dx) < head, abs(dx), head + (abs(dx) - head) / keep))
+    tails[..., 3] = (tails[..., 3] * 1.15).clip(0, 255); return over(rest, tails)
+
+def hatch(a, seed):
+    """The parry sheet filled his hair in solid: let the paper through again."""
+    rng = np.random.default_rng(seed); inner = nd.binary_erosion((hair_weight(a, "pompadour") > .4) & (a[..., 3] > 120), iterations=4); ys, xs = np.where(inner)
+    u = np.array([np.cos(np.radians(-58)), np.sin(np.radians(-58))]); d = -(xx - xs.mean()) * u[1] + (yy - ys.mean()) * u[0]; t = (xx - xs.mean()) * u[0] + (yy - ys.mean()) * u[1]
+    gap = np.zeros((H, W)); k = -95.0
+    while k < 95:
+        wide = rng.uniform(.8, 2.1); bow = rng.uniform(-.0016, .0016) * t * t + 1.1 * np.sin(t / 7 + k); gap = np.maximum(gap, np.clip(wide - abs(d - k - bow), 0, 1) * np.clip(nd.gaussian_filter1d(rng.standard_normal(400), 5)[(t + 200).astype(int).clip(0, 399)] * 3 + 1.1, 0, 1)); k += rng.uniform(4.6, 8.2)
+    a = a.copy(); w = (gap * nd.gaussian_filter(inner.astype(float), .8) * .92)[..., None]; a[..., :3] = a[..., :3] * (1 - w) + np.array([222., 232, 252]) * w; return a
+
 for who in HAIR:  # HUD portraits: nothing is ever behind them, so the face is simply bare
     f = OUT / "portraits" / (who + ".png"); a = np.asarray(Image.open(f).convert("RGBA")).astype(float)
     skin = (np.ptp(a[..., :3], axis=2) < 60) & (a[..., :3].mean(2) > 200) & (a[..., 3] > 40); a[skin, 3] = 0
@@ -70,7 +87,10 @@ for who in ("twin_tails", "pompadour"):
     for f in sorted((SRC / who).glob("*.png")):
         im = np.asarray(Image.open(f).convert("RGBA")).astype(float); out = np.zeros_like(im); info = []
         for i in range(im.shape[1] // W):
-            o, t = fit(im[:, i * W:(i + 1) * W].copy(), who, f.stem); out[:, i * W:(i + 1) * W] = o
+            o, t = fit(im[:, i * W:(i + 1) * W].copy(), who, f.stem)
+            if who == "twin_tails" and f.stem in CLOSE: o = gather(o)
+            if f.stem == "parry": o = hatch(o, i)
+            out[:, i * W:(i + 1) * W] = o
             ys, xs = np.where(o[..., 3] > 60); info.append(t + (FOOT - ys.min(), int(xs.min()), int(xs.max())))
         (OUT / who).mkdir(exist_ok=True); Image.fromarray(out.clip(0, 255).astype("uint8"), "RGBA").save(OUT / who / f.name)
         print(who, f.stem, "(face, chin->foot before, after, height, x0, x1)", info)

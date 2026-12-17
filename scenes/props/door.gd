@@ -12,6 +12,8 @@ var is_open := false
 ## How many open() calls it takes (locks as authored) and how many it has had.
 var needed := 1
 var progress := 0
+## Service bells wired to this door: the sign on it shows one little bell for each it needs.
+var _bells := false
 var _shape: CollisionShape2D
 
 
@@ -20,6 +22,7 @@ func _ready() -> void:
 	collision_mask = 0
 	_shape = Player.add_rect_shape(self, size, size / 2)
 	needed = maxi(locks, 1)
+	_bells = get_incoming_connections().any(func(c): return c.signal.get_object() is HitSwitch)
 
 
 func open() -> void:
@@ -29,14 +32,12 @@ func open() -> void:
 	progress = mini(progress + 1, needed)
 	queue_redraw()
 	if locks > 0:
-		# Multi-lock doors say how far along the friends are (the bells only ding).
-		Level.banner_for(self, "DING!  %d / %d  -  ring one more to open the staff door" % [progress, needed], 2.2)
 		return
 	is_open = true
 	Sound.play("door", 0.0)
 	_shape.set_deferred("disabled", true)
-	if needed > 1:
-		Level.banner_for(self, "%d / %d  -  the staff door is open!" % [progress, needed], 2.2)
+	if _bells:
+		Level.banner_for(self, "The staff door is open!", 1.8)
 	queue_redraw()
 
 
@@ -44,14 +45,17 @@ func _draw() -> void:
 	# Open: only a faint trace of the door is left, with a check on it.
 	draw_texture_rect(PropArt.sized("staff_door", size), PropArt.sized_rect(size), false, Color(1, 1, 1, 0.16) if is_open else Color.WHITE)
 	if is_open: Crayon.check(self,Vector2(size.x/2.0,size.y/2.0))
-	if needed > 1: _draw_counter(Crayon.INK)
+	elif _bells: _draw_sign()
 
 
-func _draw_counter(ink: Color) -> void:
-	for i in needed:
-		var pip := Vector2(size.x / 2.0, size.y * 0.6 + i * 13)
-		draw_circle(pip, 5.5, ink)
-		draw_circle(pip, 4.0, Color("f1c40f") if i < progress else Color("f4e9d8"))
-	var label := Rect2(Vector2(1, size.y * 0.6 + needed * 13 - 2), Vector2(size.x - 2, 13))
-	draw_rect(label, ink)
-	draw_string(UiTheme.heading_font(), label.position + Vector2(0, 10.5), "%d/%d" % [progress, needed], HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 11, Color("f1c40f") if progress > 0 else Color("f4e9d8"))
+const SIGNS := [preload("res://assets/art/props/door_sign_1.png"), preload("res://assets/art/props/door_sign_2.png"), preload("res://assets/art/props/door_sign_3.png")]
+const BELL := [preload("res://assets/art/props/door_bell_off.png"), preload("res://assets/art/props/door_bell_on.png")]
+
+
+## Grey bells are still to ring, gold ones have rung.
+func _draw_sign() -> void:
+	var board: Texture2D = SIGNS[mini(needed, 3) - 1]
+	var at := Vector2((size.x - board.get_width() * 0.5) * 0.5, size.y * 0.14)
+	draw_texture_rect(board, Rect2(at, board.get_size() * 0.5), false)
+	for i in mini(needed, 3):
+		draw_texture_rect(BELL[1 if i < progress else 0], Rect2(at + Vector2(4, 4 + i * 15), Vector2(18, 15)), false)

@@ -42,7 +42,7 @@ func _run() -> void:
 		total += shot.seconds
 		if i < Opening.SHOTS.size() - 1:
 			opening._process(shot.seconds)
-	check(total == 39.0, "the complete opening lasts exactly 39 seconds")
+	check(total == 57.0, "the complete opening lasts exactly 57 seconds")
 	opening._process(Opening.SHOTS[-1].seconds - 0.01)
 	check(current_scene == opening and Progress.has_seen_opening(), "the first Start persists its flag while the final panel remains visible")
 	opening._process(0.01)

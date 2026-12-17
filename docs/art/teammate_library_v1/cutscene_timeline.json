@@ -10,13 +10,13 @@
     140
   ],
   "skip": "any_key",
-  "total_seconds": 39,
+  "total_seconds": 57.0,
   "shots": [
     {
       "id": "01",
-      "duration_seconds": 4,
+      "duration_seconds": 5.0,
       "image": "cutscene/panels/cutscene_01_closing_time.png",
-      "subtitle": "Two friends. One last chance for a great haircut.",
+      "subtitle": "One evening, just before closing time, two best friends hurried in for a brand-new haircut.",
       "framing": "wide",
       "emotion": "joy_and_surprise",
       "suggested_camera": {
@@ -30,9 +30,9 @@
     },
     {
       "id": "02",
-      "duration_seconds": 3,
+      "duration_seconds": 6.0,
       "image": "cutscene/panels/cutscene_02_robot_assistant.png",
-      "subtitle": "Back in a moment. My assistant will handle everything.",
+      "subtitle": "\"I'll only be a minute,\" said the barber. \"My little robot will take good care of you.\"",
       "framing": "medium_wide",
       "emotion": "curiosity_and_doubt",
       "suggested_camera": {
@@ -46,9 +46,9 @@
     },
     {
       "id": "03",
-      "duration_seconds": 4,
+      "duration_seconds": 5.5,
       "image": "cutscene/panels/cutscene_03_good_hair_day.png",
-      "subtitle": "A fresh look. That's all we wanted.",
+      "subtitle": "So they climbed into the big red chairs, sat very still, and waited to look wonderful.",
       "framing": "two_person_closeup",
       "emotion": "happy_anticipation",
       "suggested_camera": {
@@ -62,9 +62,9 @@
     },
     {
       "id": "04",
-      "duration_seconds": 4,
+      "duration_seconds": 5.5,
       "image": "cutscene/panels/cutscene_04_robot_malfunction.png",
-      "subtitle": "Something's off.",
+      "subtitle": "But something inside the robot went fizz, and then pop, and it grinned a great big grin.",
       "framing": "robot_eye_extreme_closeup",
       "emotion": "mechanical_glitch",
       "suggested_camera": {
@@ -78,9 +78,9 @@
     },
     {
       "id": "05",
-      "duration_seconds": 2,
+      "duration_seconds": 4.5,
       "image": "cutscene/panels/cutscene_05_hair_burst.png",
-      "subtitle": "That was definitely too much.",
+      "subtitle": "Snip, snap, snip! It cut and it cut, and it would not stop.",
       "framing": "graphic_detail",
       "emotion": "comic_impact",
       "suggested_camera": {
@@ -94,9 +94,9 @@
     },
     {
       "id": "06",
-      "duration_seconds": 5,
+      "duration_seconds": 5.0,
       "image": "cutscene/panels/cutscene_06_power_hair_reveal.png",
-      "subtitle": "Our hair has other plans.",
+      "subtitle": "Then a very strange thing happened: their hair began to dance, all by itself!",
       "framing": "reaction_closeup",
       "emotion": "crying_and_fear",
       "suggested_camera": {
@@ -110,9 +110,9 @@
     },
     {
       "id": "07",
-      "duration_seconds": 3,
+      "duration_seconds": 5.0,
       "image": "cutscene/panels/cutscene_07_door_lock.png",
-      "subtitle": "The front door is locked.",
+      "subtitle": "Click went the lock on the front door. The robot did not want them to leave.",
       "framing": "door_lock_closeup",
       "emotion": "trapped",
       "suggested_camera": {
@@ -126,9 +126,9 @@
     },
     {
       "id": "08",
-      "duration_seconds": 3,
+      "duration_seconds": 6.0,
       "image": "cutscene/panels/cutscene_08_protect_friend.png",
-      "subtitle": "Hey! Stay away from my friend!",
+      "subtitle": "\"You leave my friend alone!\" said the one with the blue hair, and stood up as tall as tall could be.",
       "framing": "medium_wide",
       "emotion": "anger_and_fear",
       "suggested_camera": {
@@ -142,9 +142,9 @@
     },
     {
       "id": "09",
-      "duration_seconds": 3,
+      "duration_seconds": 5.5,
       "image": "cutscene/panels/cutscene_09_another_way.png",
-      "subtitle": "Wait. There's another way.",
+      "subtitle": "\"Look!\" whispered the one with the pink hair. \"There's another door, right at the back.\"",
       "framing": "discovery_closeup",
       "emotion": "recognition",
       "suggested_camera": {
@@ -158,9 +158,9 @@
     },
     {
       "id": "10",
-      "duration_seconds": 4,
+      "duration_seconds": 4.0,
       "image": "cutscene/panels/cutscene_10_trust_me.png",
-      "subtitle": "Trust me.",
+      "subtitle": "\"Hold my hand, and don't let go.\"",
       "framing": "decision_two_shot",
       "emotion": "trust",
       "suggested_camera": {
@@ -174,9 +174,9 @@
     },
     {
       "id": "11",
-      "duration_seconds": 4,
+      "duration_seconds": 5.0,
       "image": "cutscene/panels/cutscene_11_escape_together.png",
-      "subtitle": "Today, we just wanted a good haircut.",
+      "subtitle": "And off they ran, as fast as their silly new hair could carry them.",
       "framing": "running_medium_wide",
       "emotion": "shared_action",
       "suggested_camera": {

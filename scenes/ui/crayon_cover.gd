@@ -5,7 +5,7 @@ const DESIGN := Vector2(1672, 941)
 const PAGE := preload("res://assets/art/ui/title/main_menu.webp")
 ## Blank-paper patches, in page pixels: one fades CONTINUE, one hides the power icon.
 const CONTINUE_OFF := preload("res://assets/art/ui/title/main_menu_continue_off.png")
-const CONTINUE_OFF_AT := Vector2(594, 784)
+const CONTINUE_OFF_AT := Vector2(62, 526)
 const NO_QUIT := preload("res://assets/art/ui/title/main_menu_no_quit.png")
 const NO_QUIT_AT := Vector2(1550, 12)
 var canvas: Control

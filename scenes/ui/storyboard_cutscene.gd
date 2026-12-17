@@ -7,8 +7,12 @@ var shots: Array = []
 const INPUT_GRACE := 0.35
 ## Minimum time between page turns, so mashing or a held auto-repeat can't blow past panels.
 const ADVANCE_COOLDOWN := 0.25
-## Each panel fades in from black over this long.
+## Each panel fades in over this long.
 const FADE_IN := 0.18
+## Pages are drawn at this size and shown whole, so the wax is equally broad on every one.
+const PAGE := Vector2(1280, 720)
+## Where the words start on a page.
+const WORDS_Y := 556.0
 
 var _shot_index := 0
 var _shot_elapsed := 0.0
@@ -17,7 +21,6 @@ var _next_advance_at := INPUT_GRACE
 var _finished := false
 var _image: TextureRect
 var _subtitle: Label
-var _ink_cache := {}
 var _strip: ColorRect
 var _skip: Button
 
@@ -108,22 +111,7 @@ func _process(delta: float) -> void:
 	_image.material.set_shader_parameter("ink", _image.modulate.a)
 
 func _show_shot() -> void:
-	var source: Texture2D = shots[_shot_index].texture
-	if not _ink_cache.has(source):
-		var pixels := source.get_image()
-		var lo := Vector2(pixels.get_width(), pixels.get_height())
-		var hi := Vector2.ZERO
-		for y in range(0, pixels.get_height(), 3):
-			for x in range(0, pixels.get_width(), 3):
-				var color := pixels.get_pixel(x,y)
-				if color.a > 0.1 and minf(color.r,minf(color.g,color.b)) < 0.72:
-					lo = lo.min(Vector2(x,y))
-					hi = hi.max(Vector2(x,y))
-		var atlas := AtlasTexture.new()
-		atlas.atlas = source
-		atlas.region = Rect2(lo-Vector2(12,12),hi-lo+Vector2(24,24)).intersection(Rect2(Vector2.ZERO,source.get_size())) if hi.x > lo.x else Rect2(Vector2.ZERO,source.get_size())
-		_ink_cache[source] = atlas
-	_image.texture = _ink_cache[source]
+	_image.texture = shots[_shot_index].texture
 	_image.modulate.a = minf(1.0, _shot_elapsed / FADE_IN)
 	_image.material.set_shader_parameter("ink", _image.modulate.a)
 	_subtitle.text = shots[_shot_index].subtitle
@@ -176,16 +164,16 @@ func _finish() -> void:
 
 func _layout_panel() -> void:
 	if not is_instance_valid(_image) or not _image.texture: return
-	var art := _image.texture.get_size()
-	var available := Vector2(size.x*0.78, size.y*0.64)
-	var fitted := art * minf(available.x/art.x,available.y/art.y)
-	var top := maxf(82.0,(size.y-fitted.y-100.0)*0.5)
+	var k := minf(size.x / PAGE.x, size.y / PAGE.y)
+	var corner := (size - PAGE * k) * 0.5
 	_image.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_image.position = Vector2((size.x-fitted.x)*0.5,top)
-	_image.size = fitted
-	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_subtitle.position = Vector2(size.x*0.08,top+fitted.y+14.0)
-	_subtitle.size = Vector2(size.x*0.84,80)
-	_strip.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_strip.position = _subtitle.position
-	_strip.size = _subtitle.size
+	_image.position = corner
+	_image.size = PAGE * k
+	# Two lines of about the same length, never one word left over.
+	var wide := 1100.0
+	var long := UiTheme.heading_font().get_string_size(_subtitle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x / k
+	if long > wide: wide = minf(wide, long * 0.5 + 110.0)
+	for words: Control in [_subtitle, _strip]:
+		words.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		words.position = corner + Vector2((PAGE.x - wide) * 0.5, WORDS_Y) * k
+		words.size = Vector2(wide, 120) * k

@@ -17,7 +17,10 @@ const ROWS := [["QWERTYUIOP", 0.0], ["ASDFGHJKL", 24.0], ["ZXCVBNM", 72.0]]
 const ARROWS := Vector2(1268, 465)
 ## Words hang below the keyboard on this baseline.
 const WORDS := 724.0
-const CREDITS := [["NPC Union", 350.0, 130], ["GameJamPlus 26/27", 462.0, 64], ["Singapore", 540.0, 64]]
+## text, middle of its baseline, size, quiet
+const CREDITS := [["NPC Union", Vector2(836, 300), 126, false], ["GameJamPlus 26/27  -  Singapore", Vector2(836, 380), 50, true],
+	["Hongshan", Vector2(560, 496), 74, false], ["e1471281@u.nus.edu", Vector2(560, 560), 38, true],
+	["Zuyi", Vector2(1112, 496), 74, false], ["e1471323@u.nus.edu", Vector2(1112, 560), 38, true]]
 const BOSS := preload("res://assets/art/enemies/boss/walk.png")
 
 ## The haircuts of the left-hand and the right-hand player: keys stay, moves follow the hair.
@@ -125,7 +128,7 @@ func _paint() -> void:
 	_page.draw_texture_rect(BACK, Rect2(20, 20, 140, 93), false)
 	if tab == 0: _paint_keyboard()
 	elif tab == 2:
-		for line in CREDITS: _say(line[0], Vector2(DESIGN.x * 0.5, line[1]), line[2])
+		for line in CREDITS: _say(line[0], line[1], line[2], UiTheme.MUTED if line[3] else Crayon.INK)
 		_ground_line()
 
 
@@ -205,4 +208,7 @@ func _paint_friends() -> void:
 	elif tab == 2:
 		ComboDemo.friend(_friends, Player.Hair.TWIN_TAILS, "idle", frame % 6, Vector2(600, _ground(600) - 3), 0.8)
 		ComboDemo.friend(_friends, Player.Hair.POMPADOUR, "idle", (frame + 2) % 6, Vector2(790, _ground(790) - 3), 0.8)
-		_friends.draw_texture_rect(BOSS, Rect2(960, _ground(1060) - 246, 205, 256), false)
+		# He comes after them, so he faces left.
+		_friends.draw_set_transform(Vector2(1165, _ground(1060) - 246), 0.0, Vector2(-1, 1))
+		_friends.draw_texture_rect(BOSS, Rect2(0, 0, 205, 256), false)
+		_friends.draw_set_transform(Vector2.ZERO)

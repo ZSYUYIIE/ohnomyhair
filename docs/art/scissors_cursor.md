@@ -1,6 +1,6 @@
 # Scissors cursor
 
-The main page's gold crayon scissors, drawn by `tools/art/make_cursor.py` into
+Crayon scissors with steel blades and red handles, like chapter 2's, drawn by `tools/art/make_cursor.py` into
 `assets/art/ui/cursor/`: `scissors_open.png` and `scissors_closed.png`. Both are transparent
 64×64 images with one dark outline and a thin rim of paper for dark backgrounds.
 

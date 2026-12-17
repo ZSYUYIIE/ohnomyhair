@@ -147,10 +147,21 @@ def gel(p):
     p.line([top[-1], (w - 17 + j(), h - 16), (17 + j(), h - 16), top[0]], PINK_INK, .8, 1.05)
 for h in (160, 192, 256, 416): PICS[f"obstacles/gel_64x{h}"] = (160, h * 2 + 32, gel, ())
 def staff_door(p):
+    """Planks, so nobody takes it for the green way out."""
     w, h = p.w, p.h; j = lambda: rng.uniform(-3, 3)
-    p.shape([(19 + j(), 18), (w - 18 + j(), 17), (w - 18 + j(), h - 17), (18 + j(), h - 16)], GREEN_INK, GREEN, 8.5, 1.05, .7, .9)
-    p.blob(ell(w - 36, h - 126, 9, 9), INK, GOLD, 4, .7, .9, .7)
+    q = [(19 + j(), 18), (w / 2, 15), (w - 18 + j(), 18), (w - 20 + j(), h / 2), (w - 18 + j(), h - 17), (w / 2, h - 14), (18 + j(), h - 17), (21 + j(), h * .45)]
+    p.paper(q, .95); p.hatch(q, (206, 146, 92), 8, -88)
+    for x in (w * .4, w * .6): p.line([(x + j(), 20), (x + j(), h - 18)], (122, 68, 34), .6, .7)
+    p.line(q + [q[0]], INK, .7, 1.0); p.blob(ell(w - 33, h - 78, 7, 7), INK, GOLD, 3.5, .7, .97, .7)
 for h in (96, 128, 160, 448): PICS[f"obstacles/staff_door_32x{h}"] = (96, h * 2 + 32, staff_door, ())
+def door_sign(p, bells):
+    """Hangs on a door that waits for bells: one line each (Door draws them)."""
+    q = [(6, 6), (46, 4), (48, p.h - 6), (5, p.h - 5)]; p.paper(q, 1).paper(q, 1); p.line(q + [q[0]], INK, .25, .7)
+for n in (1, 2, 3): PICS[f"props/door_sign_{n}"] = (52, 14 + n * 30, door_sign, (n,))
+def door_bell(p, rung):
+    ink, fill = (INK, GOLD) if rung else (DECOR, None)
+    p.blob([(9, 24), (11, 13), (18, 7), (25, 13), (27, 24)], ink, fill, 3.5, .6, .97); p.line([(6, 25), (30, 25)], ink, .05, .65); p.blob(ell(18, 5, 2.6, 2.6, n=8), ink, fill, 3, .45)
+PICS["props/door_bell_off"] = (36, 30, door_bell, (False,)); PICS["props/door_bell_on"] = (36, 30, door_bell, (True,))
 def block(p):
     w, h = p.w, p.h; j = lambda: rng.uniform(-3, 3)
     p.shape([(18 + j(), 18 + j()), (w - 18 + j(), 18 + j()), (w - 18 + j(), h - 18 + j()), (18 + j(), h - 18 + j())], INK, WOOD, 9.5, 1.1, .7, .92)

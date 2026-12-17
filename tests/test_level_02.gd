@@ -1,8 +1,8 @@
 extends PlayBot
 ## Bot playthrough of L2 "Return to Sender": parry + Hair Catch rings the service bells.
-## Room 1 teaches it with one bell. Room 2 has three bells and any two open the door:
-## every pair is played end to end (near+far, near+loft, far+loft), plus a repeat toss into
-## a rung bell, the third bell after opening, and counter-checks on the loft.
+## Room 1 teaches it with one bell. Room 2 has three bells and all three open the door: near,
+## far, loft from a fresh walk-in, then loft first, plus a repeat toss into a rung bell and
+## counter-checks on the loft.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_level_02.gd
 
 const LevelScene := preload("res://scenes/levels/level_02.tscn")
@@ -18,9 +18,7 @@ func _run() -> void:
 	if failed == 0:
 		await _room_3()
 	if failed == 0:
-		await _room_2_near_loft()
-	if failed == 0:
-		await _room_2_far_loft()
+		await _room_2_loft_first()
 	begin_counter_checks()  # the rest kills P1 on purpose to test the popup
 	await _loft_counter_checks()
 	if failed == 0:
@@ -126,7 +124,7 @@ func _ring(bell: HitSwitch) -> bool:
 	return false
 
 
-## Room 2, first pass (straight from room 1): near + far bell, the classic way.
+## Room 2, first pass (straight from room 1): near, far, then the loft.
 func _room_2() -> void:
 	var room := level.get_node("Rooms/Room2")
 	var o: float = room.global_position.x
@@ -137,15 +135,17 @@ func _room_2() -> void:
 	await _both_to_walkway(o)
 	check(p1.global_position.y < 10 * TILE and p2.global_position.y < 10 * TILE, "R2: both climb the shelves to the walkway")
 	await _near_bell(room, o)
-	check(door.progress == 1 and not door.is_open, "R2 near+far: one bell is 1/2, door still shut")
+	check(door.progress == 1 and not door.is_open, "R2: one bell is 1/3, door still shut")
 	await _far_bell(room, o)
-	check(door.is_open and door.progress == 2, "R2 near+far: near + far bells open the staff door (2/2)")
-	print("  ROUTE %s: door open %.1f s into the room" % ["near+far", level.level_time - t0])
+	check(door.progress == 2 and not door.is_open, "R2: two bells are 2/3, door still shut")
+	check(await _loft_bell(room, o), "R2: catch, launch while holding, toss from the loft rings the loft bell")
+	check(door.is_open and door.progress == 3, "R2: all three bells open the staff door")
+	print("  ROUTE %s: door open %.1f s into the room" % ["near, far, loft", level.level_time - t0])
 	await _exit_room(room, o)
 
 
-## Fresh room 2: near bell + loft bell (no corridor bot, no walk along the walkway).
-func _room_2_near_loft() -> void:
+## Fresh room 2 the other way round: the loft first, a wasted second toss, then the rest.
+func _room_2_loft_first() -> void:
 	await load_level(LevelScene, 1)
 	var room := level.get_node("Rooms/Room2")
 	var o: float = room.global_position.x
@@ -155,6 +155,15 @@ func _room_2_near_loft() -> void:
 	_p1_max_x = 0.0
 	physics_frame.connect(_track_p1)
 	await _both_to_walkway(o)
+	check(await _loft_bell(room, o), "R2 loft first: the loft bell rings with no other bell rung")
+	check(_p1_max_x < o + 20 * TILE, "R2 loft first: P1 never had to cross the walkway past trench 1 (max x=%.1f tiles)" % ((_p1_max_x - o) / TILE))
+	physics_frame.disconnect(_track_p1)
+	check(door.progress == 1, "R2 loft first: that is 1/3")
+	await walk_to(p2, o + 16.5 * TILE)
+	var climbing := [true]
+	guard_until(p2, func(): return not climbing[0], 1500)
+	await _to_walkway(p1, o)
+	climbing[0] = false
 	await _near_bell(room, o)
 	# Same bell again: a second toss into a rung bell must not count twice.
 	await walk_to(p2, o + 16.5 * TILE)
@@ -162,40 +171,10 @@ func _room_2_near_loft() -> void:
 	await _parry_and_catch()
 	hold(p1, "skill", false)
 	await _ticks(40)
-	check(door.progress == 1 and not door.is_open, "R2 near+loft: a second toss into the rung near bell doesn't count")
-	check(await _loft_bell(room, o), "R2 near+loft: catch, launch while holding, toss from the loft rings the loft bell")
-	physics_frame.disconnect(_track_p1)
-	check(_p1_max_x < o + 20 * TILE, "R2 near+loft: P1 never had to cross the walkway past trench 1 (max x=%.1f tiles)" % ((_p1_max_x - o) / TILE))
-	check(door.is_open and door.progress == 2, "R2 near+loft: near + loft bells open the door")
-	print("  ROUTE %s: door open %.1f s into the room" % ["near+loft", level.level_time - t0])
-	await _exit_room(room, o)
-
-
-## Fresh room 2: far bell + loft bell, then the third (near) bell after the door opened.
-func _room_2_far_loft() -> void:
-	await load_level(LevelScene, 1)
-	var room := level.get_node("Rooms/Room2")
-	var o: float = room.global_position.x
-	var door: Door = room.get_node("StaffDoor")
-	var t0: float = level.level_time
-	await _clear_floor_bot(room, o)
-	await _both_to_walkway(o)
-	await walk_to(p2, o + 16.5 * TILE)
-	walk_to(p1, o + 14 * TILE)
-	await guard_until(p2, func(): return p1.global_position.x > o + 13.5 * TILE and p1.global_position.y < 10 * TILE and p1.is_on_floor(), 900)
+	check(door.progress == 2 and not door.is_open, "R2 loft first: a second toss into the rung near bell doesn't count")
 	await _far_bell(room, o)
-	check(door.progress == 1, "R2 far+loft: far bell alone is 1/2")
-	check(await _loft_bell(room, o), "R2 far+loft: the loft bell from the far side of the room")
-	check(door.is_open and door.progress == 2, "R2 far+loft: far + loft bells open the door")
-	# The third bell after the door is open: still rings, changes nothing, no errors.
-	await walk_to(p2, o + 16.5 * TILE)
-	var climbing := [true]
-	guard_until(p2, func(): return not climbing[0], 1500)
-	await _to_walkway(p1, o)
-	climbing[0] = false
-	await _near_bell(room, o)
-	check((room.get_node("NearBell") as HitSwitch).pressed and door.is_open and door.progress == 2, "R2 far+loft: the third bell rings after the door opened, nothing breaks")
-	print("  ROUTE %s: door open %.1f s into the room" % ["far+loft", level.level_time - t0])
+	check(door.is_open and door.progress == 3, "R2 loft first: the far bell is the third and opens the door")
+	print("  ROUTE %s: door open %.1f s into the room" % ["loft, near, far", level.level_time - t0])
 	await _exit_room(room, o)
 
 
@@ -410,7 +389,7 @@ func _restart_and_pause() -> void:
 	check(is_instance_valid(level.get_node_or_null("Rooms/Room2/CorridorBot")), "restart brings the clipper bot back")
 	check(not level.get_node("Rooms/Room2/NearBell").pressed, "restart un-rings the bells")
 	var fresh_door: Door = level.get_node("Rooms/Room2/StaffDoor")
-	check(fresh_door.locks == 2 and fresh_door.progress == 0 and not fresh_door.is_open, "restart re-locks the door (0/2)")
+	check(fresh_door.locks == 3 and fresh_door.progress == 0 and not fresh_door.is_open, "restart re-locks the door (0/3)")
 	p1.die()
 	check(await choose_on_death("Restart"), "death popup appears")
 	check(level.deaths == 1 and is_instance_valid(level.get_node_or_null("Rooms/Room2/CorridorBot")), "death restart counts the death, room fresh")

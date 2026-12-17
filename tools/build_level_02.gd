@@ -4,8 +4,8 @@ extends LevelBuilder
 ## (it turns blue), twin-tails waits in a trench under the scissor line holding skill, so
 ## her open pigtails catch the blue scissor; letting go tosses it straight up (golden)
 ## into a service bell on the ceiling. Only pompadour ever parries.
-## Room 1 teaches parry, then the catch. Room 2 is the corridor: three bells, any two open
-## the door - a safe near trench, a far trench behind a clipper bot, and a loft only a
+## Room 1 teaches parry, then the catch. Room 2 is the corridor: three bells, and all
+## three open the door - a safe near trench, a far trench behind a clipper bot, and a loft only a
 ## launched friend still holding a caught scissor can toss from (docs/levels/level_02.md).
 ## Rerunning OVERWRITES the scene (see LevelBuilder).
 ## Run: godot --headless --path . --script res://tools/build_level_02.gd
@@ -94,7 +94,7 @@ func _exit_counter(rb: RoomBuilder) -> void:
 	rb.exit(29, 2, DOOR.x, DOOR.y)
 
 
-## Room 2: three bells, ANY TWO open the staff door - three ways to spend the effort.
+## Room 2: three bells, ALL THREE open the staff door - each wants the catch played differently.
 ##   Near bell (over trench x=18): the safe catch lesson again - parry at the yellow stripes,
 ##     catch in the trench, toss.
 ##   Far bell (over trench x=26): the corridor bot patrols between the trenches and eats
@@ -103,7 +103,8 @@ func _exit_counter(rb: RoomBuilder) -> void:
 ##   Loft bell (over the loft, x=3-8): catch a scissor, KEEP holding skill, ride
 ##     pompadour's head and get launched onto the loft, then let go under the bell. No bot,
 ##     no walk along the walkway - but a longer chain where letting go early wastes the scissor.
-## The door counts distinct bells (each latches), so a second hit or a third bell is ignored.
+##     Its own note by the loft spells that chain out; nothing has asked for it before.
+## The door counts distinct bells (each latches), so a second hit on one is ignored.
 ## Exit pocket under the walkway's left end: the friends come back down to the start side.
 func _room_2() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room2", "2 - Scissor Corridor", Color("dfe7f2"), "res://assets/art/l2/bg_l2_02_corridor.png"), W, H)
@@ -116,7 +117,7 @@ func _room_2() -> RoomBuilder:
 	rb.clipper("ClipperBot", 8, 16, 3.0)
 	rb.clipper("CorridorBot", 22, 10, 1.5)
 	rb.turret("Dispenser", 32, 9, Vector2.LEFT)
-	var door := rb.door("StaffDoor", 13, 12, 1, 4, 2)
+	var door := rb.door("StaffDoor", 13, 12, 1, 4, 3)
 	for spec in [["NearBell", 18], ["FarBell", 26], ["LoftBell", 5]]:
 		var bell := rb.hit_switch(spec[0], spec[1], 1, 16.0)
 		rb.link(bell, "activated", door, "open")
@@ -125,8 +126,10 @@ func _room_2() -> RoomBuilder:
 	rb.stripes("ParryStripes", 13, 17, 10)
 	rb.exit(15, 12, 3, 4)
 	rb.tonic("Tonic", 8, 13)    # on the lower shelf, for whoever paid for the first bell
-	rb.hint("Ring any 2 of the 3 bells\nto open the staff door.", Vector2(330, 150), Vector2(330, 52))
-	rb.gate("Any two of three ceiling bells", ["catch_toss"])
+	# The first is read at the start, the second from the walkway's left end, where she is launched.
+	rb.hint("Ring all three bells\nto open the staff door.", Vector2(30, 215), Vector2(330, 52))
+	rb.hint("Left bell: catch a scissor, keep holding\n{tt.skill} and launch {tt} onto the shelf.", Vector2(300, 100), Vector2(330, 52))
+	rb.gate("All three ceiling bells", ["catch_toss"])
 	rb.gate("Loft bell: launch while holding a caught scissor", ["catch_toss"])
 	rb.gate("Clipper bots", ["whip", "parry", "jump"])
 	rb.decor("poster", Vector2(90, 260), DecorPiece.Anchor.WALL)

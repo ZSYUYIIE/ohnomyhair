@@ -1,7 +1,9 @@
-"""The main page. Starts from the original painting (assets/art/reference/main_menu_painting.webp)
-and repaints the middle: furniture in the one dusty red of all background things, the robot as
-he looks in the boss room, gold scissors, and both friends clear of the blades.
-Writes assets/art/ui/title/main_menu.webp. Run: python tools/art/make_title.py"""
+"""The main page, laid out like the cover of a picture book: title and words down the left,
+the chase across the right. Everything is lifted off the original painting
+(assets/art/reference/main_menu_painting.webp) and laid down again on the bare paper; what
+the painting got wrong (robot, scissors, limbs the old blade ran through) is redrawn.
+Writes assets/art/ui/title/main_menu.webp and its two patches. The words' places are also in
+scenes/ui/main_menu.gd and crayon_cover.gd. Run: python tools/art/make_title.py"""
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -26,49 +28,26 @@ def box(a, b, c, e): return [(a, b), (c, b), (c, e), (a, e)]
 def soft(m, grow, blur): return np.clip(nd.gaussian_filter((nd.binary_dilation(m, iterations=grow) if grow else m).astype(float), blur) * 1.6, 0, 1)
 
 
-# --- 1. what comes off the page ------------------------------------------------------
-middle = mask([(395, 292), (602, 288), (640, 286), (700, 289), (712, 274), (832, 276), (888, 258), (930, 274), (1020, 272), (1100, 325), (1192, 372),
-               (1192, 400), (1215, 440), (1262, 442), (1262, 402), (1330, 396), (1372, 396), (1380, 560), (1336, 600), (1330, 640), (1300, 684),
-               (1180, 676), (700, 670), (470, 684), (395, 600)])
-scribbles = mask([(466, 640), (552, 630), (556, 672), (470, 672)], [(626, 622), (706, 616), (706, 634), (626, 660)], box(1030, 630, 1118, 666), box(1130, 308, 1184, 342))
-off = soft((middle | scribbles) & (wax > 12), 4, 1.2)
+# --- 1. the painting, cleaned of what is redrawn -------------------------------------
+old_blade = mask(box(632, 268, 716, 292)) & ~yellow
 handles = yellow & (A[..., 2] < 120) & mask(box(1186, 308, 1272, 446))
-off *= 1 - soft(handles, 3, 1)
-letters = (yellow | (bright < 110)) & (ROW < 268) & mask(box(360, 0, 1260, 290))
-letters &= ~mask(box(868, 261, 912, 275))  # a crumb of the old blade, not a letter
-off *= 1 - soft(letters, 1, .7)
-ground = (ROW > 671) & (ROW < 712) & (COL > 330) & (COL < 1325) & (bright < 160)
-off *= 1 - soft(ground, 1, .7)
-off = np.maximum(off, soft(mask(box(632, 268, 716, 292)) & ~yellow, 0, 1))  # the old blade under MY
-furniture = mask(box(44, 312, 276, 698), [(232, 530), (449, 530), (449, 625), (318, 630), (312, 712), (228, 704)])
-chair = mask([(1336, 566), (1400, 548), (1432, 540), (1432, 430), (1625, 430), (1625, 700), (1336, 700)])
-off[mask(box(372, 532, 449, 622))] = 0
-off = np.maximum(off, soft((furniture | chair) & (wax > 12), 4, 1.2))
-floor = (ROW > 655) & (ROW < 720) & ((COL < 330) | (COL > 1325))
-off = np.maximum(off, soft(floor & (wax > 12), 3, 1.2))
-page = A * (1 - off[..., None]) + P * off[..., None]
-im = Image.fromarray(page.clip(0, 255).astype("uint8")).convert("RGBA")
+mirror = mask([(44, 312), (276, 312), (276, 528), (225, 590), (222, 688), (90, 688), (90, 600), (44, 560)]) & (ROW < 689)
+power = mask(box(1554, 14, 1654, 112))
+letters = mask(box(355, 0, 1262, 290)) & ~old_blade & (yellow & (A[..., 1] > A[..., 2] + 20) | (bright < 150) & (ROW < 290))
+letters &= ~mask([(700, 290), (700, 271), (868, 271), (868, 255), (935, 255), (1020, 268), (1262, 290)]) | yellow & (ROW < 273)
+words, n = nd.label(nd.binary_dilation((ROW > 703) & (COL > 590) & (COL < 1100) & (wax > 45), iterations=3))
+heart, area = nd.center_of_mass(words > 0, words, range(1, n + 1)), nd.sum(words > 0, words, range(1, n + 1))
+which = np.zeros(n + 1, int)
+for i, (y, _) in enumerate(heart): which[i + 1] = 0 if area[i] < 120 else 1 if y < 788 else 2 if y < 858 else 3
+words = which[words]
+im = Image.new("RGBA", (W, H))
 
 
-# --- 2. what goes back, in the painting's own strokes --------------------------------
+# --- 2. the chase, on a sheet of its own ------------------------------------------------
 def lift(m, colour=None, dx=0, dy=0):
     al = np.clip((wax - 12) / (85 if colour is not None else 60), 0, 1) * m
     rgb = np.broadcast_to(colour, A.shape) if colour is not None else A
     s = Image.new("RGBA", (W, H)); s.paste(Image.fromarray(np.dstack([rgb, al * 255]).clip(0, 255).astype("uint8"), "RGBA"), (dx, dy)); im.alpha_composite(s)
-
-# The ground line, patched from its own clean middle where furniture stood on it.
-mid = np.array([np.average(np.arange(664, 712), weights=np.clip(150 - bright[664:712, x], 0, None) + 1e-3) for x in range(W)])
-mid = nd.gaussian_filter1d(mid, 9)
-def floor_line(x0, x1, y0, y1, src):
-    ys = np.linspace(y0, y1, x1 - x0) + 2 * np.sin(np.arange(x1 - x0) / 37)
-    out = np.zeros((H, W, 4))
-    for i, x in enumerate(range(x0, x1)):
-        s = src + i % 320; s = src + (i % 640 if i % 640 < 320 else 639 - i % 640) if x1 - x0 > 320 else s
-        rows = np.arange(-11, 12); a = A[(mid[s] + rows).astype(int), s]; w_ = np.clip((wax[(mid[s] + rows).astype(int), s] - 25) / 60, 0, 1) * (a.max(1) < 190)
-        out[(ys[i] + rows).astype(int), x] = np.column_stack([a, w_ * 255])
-    im.alpha_composite(Image.fromarray(out.clip(0, 255).astype("uint8"), "RGBA"))
-lift(furniture & ~((ROW > 688) & (COL > 216)), DUSTY); lift(chair & (ROW < 690), DUSTY, 44, 4)
-floor_line(18, 332, 694, 703, 790); floor_line(1323, 1652, 688, 692, 790)
 
 # The gold handles wear one dark line round the outside, like the letters of the title.
 q = M.Pic(W, H)
@@ -139,5 +118,49 @@ p.paper(grin, 1).paper(grin, 1); p.curve(grin + [grin[0]], INK, .75); p.curve([(
 for x in (1290, 1306, 1322, 1338, 1352): p.line([(x, 509), (x, 529 if x < 1350 else 524)], INK, .05, .45, 2, .3)
 im.alpha_composite(p.image())
 
+chase = im
+
+
+# --- 3. the page ------------------------------------------------------------------------
+def sheet(m, colour=None):
+    al = np.clip((wax - 12) / (85 if colour is not None else 60), 0, 1) * m
+    return Image.fromarray(np.dstack([np.broadcast_to(colour, A.shape) if colour is not None else A, al * 255]).clip(0, 255).astype("uint8"), "RGBA")
+def title():
+    """The painting's letters with a darker, broader outline that is still broken wax."""
+    dark = nd.gaussian_filter(nd.binary_dilation((bright < 140) & letters, iterations=1).astype(float), .8)
+    grain = nd.gaussian_filter(np.random.default_rng(2).standard_normal((H, W)), 1.1); grain = np.clip(.76 + grain / grain.std() * .32, 0, 1)
+    al = np.clip(dark * 1.5, 0, 1) * grain; base = np.clip((wax - 10) / 60, 0, 1) * letters; out = al + base * (1 - al)
+    rgb = (np.array([44, 12, 8]) * al[..., None] + A * (base * (1 - al))[..., None]) / np.maximum(out, 1e-3)[..., None]
+    return Image.fromarray(np.dstack([rgb, out * 255]).clip(0, 255).astype("uint8"), "RGBA")
+def lay(sheet_, k, frm, to, turn=0):
+    """The sheet at k times its size, its point `frm` on `to`, turned about there."""
+    z = Image.new("RGBA", (W * 2, H * 2)); z.paste(sheet_.resize((int(W * k), int(H * k)), Image.LANCZOS), (int(W / 2 + to[0] - frm[0] * k), int(H / 2 + to[1] - frm[1] * k)))
+    if turn: z = z.rotate(turn, Image.BICUBIC, center=(W / 2 + to[0], H / 2 + to[1]))
+    return z.crop((W // 2, H // 2, W // 2 + W, H // 2 + H))
+def ground(x):
+    t = np.clip((x - 260) / 520, 0, 1); return 846 - 34 * t * t * (3 - 2 * t) + 3 * np.sin(x / 90)
+# word: size, its middle in the painting, its middle on the page
+WORDS = ((1.0, (862, 738), (292, 452)), (.92, (825, 832), (292, 576)), (1.0, (828, 893), (292, 696)))
+
+def build():
+    page = Image.fromarray(P.clip(0, 255).astype("uint8")).convert("RGBA")
+    page.alpha_composite(lay(sheet(mirror, DUSTY), .56, (160, 688), (548, ground(548) + 3)))
+    q = M.Pic(W, H); M.rng = np.random.default_rng(5)
+    q.curve([(x, ground(x)) for x in range(14, 1660, 21)], INK, .8, .55); q.curve([(x, ground(x) + 2.5) for x in range(14, 1660, 27)], (104, 50, 38), .55, .6)
+    page.alpha_composite(q.image()); page.alpha_composite(lay(chase, .99, (884, 688), (1118, ground(1118) + 2)))
+    q = M.Pic(W, H); M.rng = np.random.default_rng(4)  # snipped hair, between him and the blades
+    for x, y, a, c in ((1296, 590, .5, 0), (1322, 566, 2.2, 1), (1254, 706, 2.6, 1), (1266, 650, .4, 0), (1340, 600, 1.2, 0), (1226, 734, 1.9, 1)):
+        u = np.array([np.cos(a), np.sin(a)]) * 13; v = np.array([-u[1], u[0]]) * .35; at = np.array([x, y])
+        q.curve([tuple(at - u), tuple(at + v), tuple(at + u)], ((236, 40, 150), (40, 84, 214))[c], .7, .3)
+    page.alpha_composite(q.image()); page.alpha_composite(lay(title(), .98, (808, 150), (492, 160), 2.2)); page.alpha_composite(sheet(power))
+    lettered = [lay(sheet(words == i + 1), k, f, t, 1) for i, (k, f, t) in enumerate(WORDS)]
+    return page, lettered
+
 if __name__ == "__main__":
-    im.convert("RGB").save(ART / "ui/title/main_menu.webp", quality=95, method=6)
+    page, lettered = build(); bare = page.copy()
+    for l in lettered: page.alpha_composite(l)
+    out = ART / "ui/title"; page.convert("RGB").save(out / "main_menu.webp", quality=95, method=6)
+    # CONTINUE while there is no save: the same word, pale. And the corner without its power sign.
+    pale = lettered[1].copy(); pale.putalpha(pale.split()[3].point(lambda v: int(v * .3))); dim = bare.copy(); dim.alpha_composite(pale)
+    dim.convert("RGB").crop((62, 526, 522, 626)).save(out / "main_menu_continue_off.png")
+    Image.fromarray(P.clip(0, 255).astype("uint8")).crop((1550, 12, 1660, 114)).save(out / "main_menu_no_quit.png")

@@ -46,8 +46,8 @@ func _run() -> void:
 		total += shot.seconds
 		if i < Ending.SHOTS.size() - 1:
 			ending._process(shot.seconds)
-	check(total == timeline.total_seconds and total == 25.0, "the full ending lasts exactly 25 seconds")
-	ending._process(3.99)
+	check(total == timeline.total_seconds and total == 35.0, "the full ending lasts exactly 35 seconds")
+	ending._process(6.49)
 	check(not ending._finished and ending._image.modulate.a < 0.03, "the final panel fades inside its authored duration")
 	ending._process(0.02)
 	ending._finish()
