@@ -8,7 +8,8 @@ signal rooms_requested
 const DESIGN := Vector2(1672, 941)
 const HIT_RECTS := [Rect2(55,350,300,355), Rect2(465,210,310,350), Rect2(840,295,430,445), Rect2(1370,235,250,370)]
 const SHEET := preload("res://assets/art/reference/map.webp")
-const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(870,385,350,232), Rect2(1380,310,230,285)]
+const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(850,378,380,242), Rect2(1380,310,230,285)]
+var dryer: Node2D
 var friends: Node2D
 var canvas: Control
 var buttons: Array[Button] = []
@@ -46,6 +47,13 @@ func _ready() -> void:
 	friends.destination = Rect2(-150,622,300,120)
 	friends.reject_yellow = true
 	canvas.add_child(friends)
+	dryer = Node2D.new()
+	dryer.set_script(preload("res://scenes/ui/reference_cutout.gd"))
+	dryer.texture = SHEET
+	dryer.source = ICONS[2]
+	dryer.reject_yellow = true
+	dryer.yellow_keep = Rect2(845,410,145,115)
+	canvas.add_child(dryer)
 	for i in 4:
 		var area := _button("", HIT_RECTS[i], 32)
 		area.name = "Stage%dHitArea" % (i + 1)
@@ -151,8 +159,8 @@ func _paint() -> void:
 			# Exclude the old printed number/check above the scissors.
 			_piece(i,destination,PackedVector2Array([Vector2(470,300),Vector2(670,300),Vector2(670,268),Vector2(765,268),Vector2(765,523),Vector2(470,523)]))
 		elif i == 2:
-			# Keep the yellow warm-air strokes, but not the baked selection oval.
-			_piece(i,destination,PackedVector2Array([Vector2(870,415),Vector2(980,415),Vector2(980,389),Vector2(1195,389),Vector2(1212,425),Vector2(1212,617),Vector2(870,617)]))
+			dryer.destination = destination
+			dryer.queue_redraw()
 		else:
 			canvas.draw_texture_rect_region(SHEET,destination,ICONS[i])
 		Crayon.letters(canvas,str(i+1),rect.position+Vector2(75,48),76,Color("854719"))

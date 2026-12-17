@@ -260,13 +260,13 @@ func _clear_goes_straight_on() -> void:
 	await _frames(3)
 
 
-## Playtest 5: L2's 4x2 exit squashed the door picture. The door keeps its 2:3 shape.
+## Playtest 5: L2's 4x2 exit squashed the door picture. The door keeps its 153:190 shape.
 func _exit_door_keeps_its_shape() -> void:
 	var exit: RoomExit = load("res://scenes/props/room_exit.tscn").instantiate()
 	for size in [Vector2(128, 64), Vector2(64, 96), Vector2(64, 160)]:
 		exit.size = size
 		var door := exit.door_rect()
-		check(absf(door.size.x / door.size.y - 2.0 / 3.0) < 0.01 and Rect2(Vector2.ZERO, size).encloses(door) and is_equal_approx(door.end.y, size.y), "exit %s: door stays 2:3, inside the exit, on the floor" % size)
+		check(absf(door.size.x / door.size.y - 153.0 / 190.0) < 0.01 and Rect2(Vector2.ZERO, size).encloses(door) and is_equal_approx(door.end.y, size.y), "exit %s: door stays 153:190, inside the exit, on the floor" % size)
 	exit.free()
 
 
