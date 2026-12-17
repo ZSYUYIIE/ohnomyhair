@@ -22,6 +22,8 @@ const PullFrames := preload("res://scenes/player/pull_frames.gd")
 @export var whip_cooldown := 0.35
 @export var whip_stun := 1.0
 @export var catch_reach := Vector2(52, 84)  # half-width; height above the head
+## How far below a lever's middle her feet may be: its floor (16 px) and half a step.
+const LEVER_STEP := 32.0
 
 var _spin := 0.0
 var _gliding := false
@@ -145,15 +147,22 @@ func reset() -> void:
 	_pose_left = 0.0
 
 
-func _pull_lever() -> bool:
+## The lever skill would pull right now, or null. Levers also use it to show their key.
+func lever_in_reach() -> Lever:
 	var nearest: Lever = null
 	var distance := INF
 	for area in player.interact_area.get_overlapping_areas():
-		if area is Lever and area.can_interact():
+		# Beside it, not from underneath: a lever on a shelf needs a way up to the shelf.
+		if area is Lever and area.can_interact() and player.global_position.y + Player.HALF_SIZE.y <= area.global_position.y + LEVER_STEP:
 			var next_distance: float = player.global_position.distance_squared_to(area.global_position)
 			if next_distance < distance:
 				nearest = area
 				distance = next_distance
+	return nearest
+
+
+func _pull_lever() -> bool:
+	var nearest := lever_in_reach()
 	if nearest == null or not nearest.interact(player): return false
 	var direction := signf(nearest.global_position.x - player.global_position.x)
 	if direction != 0.0:

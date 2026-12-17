@@ -137,7 +137,7 @@ func _room_3() -> RoomBuilder:
 	rb.gate("Service shelf 8 up", ["launch"], {"rise": 8})
 	rb.gate("Cart lever", ["lever"])
 	rb.gate("From the cart over the basin, both friends", ["hair_copter"])
-	rb.hint("Ride the warm air up - or pull the service\nlever to raise a drying cart from the basin.", Vector2(400, 36), Vector2(420, 52))
+	rb.hint("Ride the warm air up - or launch {tt}\nto the lever: it raises a drying cart.", Vector2(400, 36), Vector2(420, 52))
 	rb.hint("Showers soak tails:\ncross when it stops.", Vector2(720, 130), Vector2(240, 52))
 	rb.decor("towels", Vector2(325, 13 * TILE))
 	rb.decor("clock", Vector2(820, 180), DecorPiece.Anchor.WALL)

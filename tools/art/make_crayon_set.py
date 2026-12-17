@@ -308,6 +308,45 @@ def tool_rack(p):
     p.line([(178, 44), (179, 136)], DECOR, .4, 1.4); p.shape([(158, 28), (200, 27), (200, 48), (158, 49)], gap=9, amp=.2, **D)
 PICS["decor/ch4_tool_rack"] = (208, 152, tool_rack, ())
 
+# --- header: the same door as the exits, the same stroke, drawn at 2x its size on screen -------
+def hud_door(p, ink, fill, knob, x0, y0, x1, y1, number=False):
+    j = lambda: rng.uniform(-2, 2)
+    door = [(x0 + j(), y0 + 5 + j()), (x1 + j(), y0 - 2 + j()), (x1 - 2 + j(), y1 + j()), (x0 - 2 + j(), y1 + 1 + j())]
+    p.paper(door, .9)
+    if fill: p.hatch(door, fill, 7.5)
+    if number:    # a bare patch to write the room number on
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; patch = ell(cx, cy, 25, 32); p.paper(patch, 1.0); p.paper(patch, 1.0)
+    p.line(door + [door[0]], ink, .5, 1.0)
+    if not number: p.blob(ell(x1 - 13, y0 + (y1 - y0) * .62, 6, 6), INK if fill else ink, knob, 3, .6, .9, .6)
+PICS["ui/hud/room_current"] = (112, 160, hud_door, (GREEN_INK, GREEN, GOLD, 24, 26, 90, 136, True))
+def hud_done(p):
+    hud_door(p, GREEN_INK, GREEN, GOLD, 14, 18, 70, 112); p.line([(84, 74), (97, 92)], GREEN_INK, .2, 1.25); p.line([(97, 92), (124, 48)], GREEN_INK, .3, 1.25)
+PICS["ui/hud/room_done"] = (136, 126, hud_done, ())
+PICS["ui/hud/room_todo"] = (120, 126, hud_door, (DECOR, None, None, 32, 18, 88, 112))
+def heart(p, full):
+    t = np.linspace(0, 2 * np.pi, 27); k = rng.uniform(.96, 1.04, 27); k[-1] = k[0]
+    q = [(42 + 2.15 * a * 16 * np.sin(u) ** 3, 40 - 2.2 * a * (13 * np.cos(u) - 5 * np.cos(2 * u) - 2 * np.cos(3 * u) - np.cos(4 * u))) for u, a in zip(t, k)]
+    if full: p.paper(q, .9); p.hatch(q, RED, 6.5, drop=0); p.curve(q, RED_INK, 1.0)
+    else: p.curve(q, DECOR, 1.0)
+PICS["ui/hud/heart_full"] = (84, 86, heart, (True,)); PICS["ui/hud/heart_empty"] = (84, 86, heart, (False,))
+def pause(p, hover):
+    p.paper(ell(64, 64, 46, 46), .8)
+    p.curve(ell(64, 64, 45, 44, -60, 330, 30), INK, 1.15, .3)
+    for x in (50, 78):
+        for d in (-4, 0, 4): p.line([(x + d, 44), (x + d + rng.uniform(-1, 1), 84)], INK, .15, 1.0)
+    if hover: p.curve(ell(64, 64, 57, 56, 20, 400, 34), GOLD, 1.15, .3)
+PICS["ui/hud/pause"] = (128, 128, pause, (False,)); PICS["ui/hud/pause_hover"] = (128, 128, pause, (True,))
+def boss_bar(p):
+    q = [(30, 18), (380, 14), (730, 19), (747, 34), (748, 66), (729, 83), (380, 86), (31, 82), (13, 67), (12, 35)]
+    p.paper(q, .9); p.line(q + [q[0]], INK, .55, 1.15)
+PICS["ui/hud/boss_bar"] = (760, 100, boss_bar, ())
+def boss_seg(p, full):
+    q = [(5, 5), (59, 4), (60, 27), (4, 28)]
+    if full: p.hatch(q, RED, 5, th=1.0, drop=0); p.hatch(q, RED_INK, 13, -46, .8)
+    else: p.hatch(q, DECOR, 14, th=.8)
+PICS["ui/hud/boss_seg_full"] = (64, 32, boss_seg, (True,)); PICS["ui/hud/boss_seg_empty"] = (64, 32, boss_seg, (False,))
+
+
 if __name__ == "__main__":
     for path, (w, h, fn, args) in PICS.items():
         if ONLY not in path: continue

@@ -24,21 +24,33 @@ var _skip: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
-	var black := ColorRect.new()
-	black.color = Color.WHITE
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var paper := TextureRect.new()
+	paper.texture = GroundArt.PAPER
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Let clicks fall through to this Control's _gui_input; only the Skip button catches its own.
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(black)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(paper)
 	_image = TextureRect.new()
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The drawings are on white: multiplied, only their wax lands on the paper.
+	var wax := ShaderMaterial.new()
+	wax.shader = Shader.new()
+	wax.shader.code = """shader_type canvas_item;
+render_mode blend_mul, unshaded;
+uniform float ink = 1.0;
+void fragment() {
+	vec3 page = clamp((texture(TEXTURE, UV).rgb - 0.02) / 0.93, 0.0, 1.0);
+	COLOR = vec4(mix(vec3(1.0), page, ink), 1.0);
+}"""
+	_image.material = wax
 	add_child(_image)
 	_strip = ColorRect.new()
-	_strip.color = Color(1,1,1,0.95)
+	_strip.color = Color.TRANSPARENT
 	_strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_strip.offset_top = -140
 	_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,7 +63,12 @@ func _ready() -> void:
 	_subtitle.offset_bottom = -24
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_subtitle.add_theme_font_override("font", UiTheme.heading_font())
+	_subtitle.add_theme_font_size_override("font_size", 36)
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Without this the first page's label keeps the height it needed before it had a width
+	# (one letter a line), and the centred text ends up far below the screen.
+	_subtitle.clip_text = true
 	add_child(_subtitle)
 	_skip = Button.new()
 	_skip.text = "skip  →"
@@ -88,6 +105,7 @@ func _process(delta: float) -> void:
 	var fade_out: float = shots[_shot_index].get("fade_out", 0.0)
 	if fade_out > 0.0:
 		_image.modulate.a = minf(_image.modulate.a, (shots[_shot_index].seconds - _shot_elapsed) / fade_out)
+	_image.material.set_shader_parameter("ink", _image.modulate.a)
 
 func _show_shot() -> void:
 	var source: Texture2D = shots[_shot_index].texture
@@ -107,6 +125,7 @@ func _show_shot() -> void:
 		_ink_cache[source] = atlas
 	_image.texture = _ink_cache[source]
 	_image.modulate.a = minf(1.0, _shot_elapsed / FADE_IN)
+	_image.material.set_shader_parameter("ink", _image.modulate.a)
 	_subtitle.text = shots[_shot_index].subtitle
 	_strip.visible = not _subtitle.text.is_empty()
 	_layout_panel()

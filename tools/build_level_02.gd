@@ -179,7 +179,7 @@ func _room_3() -> RoomBuilder:
 	rb.gate("Clipper bot between the trenches", ["whip", "parry", "jump"])
 	rb.gate("Lever shelf 6 up", ["launch"], {"rise": 6})
 	rb.gate("Lever that uncovers bell B", ["lever"])
-	rb.hint("BOTH bells this time.\nA plate covers the second: find its lever.", Vector2(30, 190))
+	rb.hint("BOTH bells this time. A plate\ncovers the second: launch {tt}\nup to the lever to move it.", Vector2(30, 190))
 	rb.decor("poster", Vector2(80, 340), DecorPiece.Anchor.WALL)
 	rb.decor("ch2_coat_hooks", Vector2(400, 120), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(760, 14 * TILE))

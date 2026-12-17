@@ -1,5 +1,6 @@
 extends Control
-## One fitted sheet: generated props, a quiet dashed route, and one yellow selection ring.
+## The chapter map on the same crumpled paper as everything else: four pictures, a dashed
+## route, the two friends as they look in the game, and one yellow ring round the choice.
 signal chapter_selected(index: int)
 signal play_requested
 signal back_requested
@@ -7,9 +8,17 @@ signal opening_requested
 signal rooms_requested
 const DESIGN := Vector2(1672, 941)
 const HIT_RECTS := [Rect2(55,350,300,355), Rect2(465,210,310,350), Rect2(840,295,430,445), Rect2(1370,235,250,370)]
-const SHEET := preload("res://assets/art/reference/map.webp")
-const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(850,378,380,242), Rect2(1380,310,230,285)]
-var dryer: Node2D
+const PICTURES := [preload("res://assets/art/ui/map/chapter1.png"), preload("res://assets/art/ui/map/chapter2.png"),
+	preload("res://assets/art/ui/map/chapter3.png"), preload("res://assets/art/ui/map/chapter4.png")]
+const LOCKED := preload("res://assets/art/ui/map/chapter4_locked.png")
+const BACK := preload("res://assets/art/ui/map/back.png")
+const LOOP := preload("res://assets/art/ui/title/main_menu_loop.png")
+## Where each picture goes while its chapter isn't the chosen one.
+const ICONS := [Rect2(65,415,280,275), Rect2(470,268,295,255), Rect2(850,378,330,290), Rect2(1316,292,356,324)]
+## The friends mid-jump: frame 3 of their jump strips, feet on y 332 of a 448x352 frame.
+const PINK := preload("res://assets/art/characters/twin_tails/jump.png")
+const BLUE := preload("res://assets/art/characters/pompadour/jump.png")
+const FRAME := Rect2(896, 0, 448, 352)
 var friends: Node2D
 var canvas: Control
 var buttons: Array[Button] = []
@@ -29,8 +38,9 @@ var _toast_timer: Timer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
-	var paper := ColorRect.new()
-	paper.color = Color.WHITE
+	var paper := TextureRect.new()
+	paper.texture = GroundArt.PAPER
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(paper)
@@ -41,19 +51,11 @@ func _ready() -> void:
 	add_child(canvas)
 	canvas.draw.connect(_paint)
 	friends = Node2D.new()
-	friends.set_script(preload("res://scenes/ui/reference_cutout.gd"))
-	friends.texture = SHEET
-	friends.source = Rect2(880,622,300,120)
-	friends.destination = Rect2(-150,622,300,120)
-	friends.reject_yellow = true
+	friends.draw.connect(func():
+		for who in [[PINK, -66.0], [BLUE, 84.0]]:
+			var k := 0.5
+			friends.draw_texture_rect_region(who[0], Rect2(who[1] - 224.0 * k, 738.0 - 332.0 * k, 448.0 * k, 352.0 * k), FRAME))
 	canvas.add_child(friends)
-	dryer = Node2D.new()
-	dryer.set_script(preload("res://scenes/ui/reference_cutout.gd"))
-	dryer.texture = SHEET
-	dryer.source = ICONS[2]
-	dryer.reject_yellow = true
-	dryer.yellow_keep = Rect2(845,410,145,115)
-	canvas.add_child(dryer)
 	for i in 4:
 		var area := _button("", HIT_RECTS[i], 32)
 		area.name = "Stage%dHitArea" % (i + 1)
@@ -79,13 +81,14 @@ func _ready() -> void:
 	_empty(rooms_button)
 	rooms_button.visible = Progress.campaign_completed()
 	rooms_button.pressed.connect(func(): rooms_requested.emit())
+	for word in [opening_button, rooms_button]: _loop_when_pointed(word, Rect2(-22, -10, 194, 88))
 	footer = VBoxContainer.new()
 	footer.name = "MapFooter"
 	footer.position = Vector2(0,748)
 	footer.size = Vector2(390,174)
 	footer.add_theme_constant_override("separation",12)
 	canvas.add_child(footer)
-	stage_name = UiTheme.heading("",36)
+	stage_name = UiTheme.heading("",42)
 	stage_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_child(stage_name)
 	stage_detail = UiTheme.label("",24)
@@ -95,14 +98,9 @@ func _ready() -> void:
 	play_button.text = "GO"
 	play_button.custom_minimum_size = Vector2(132,78)
 	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play_button.add_theme_font_size_override("font_size",46)
+	play_button.add_theme_font_size_override("font_size",72)
 	_empty(play_button)
-	play_button.draw.connect(func():
-		var w := play_button.size.x
-		Crayon.line(play_button,Vector2(w*0.5,3),Vector2(w-5,74),Crayon.GOLD,6.0)
-		Crayon.line(play_button,Vector2(w-5,74),Vector2(5,74),Crayon.GOLD,6.0)
-		Crayon.line(play_button,Vector2(5,74),Vector2(w*0.5,3),Crayon.GOLD,6.0))
-	play_button.resized.connect(play_button.queue_redraw)
+	_loop_when_pointed(play_button, Rect2(-46, -8, 224, 102))
 	play_button.pressed.connect(func(): play_requested.emit())
 	UiTheme.wire_button(play_button)
 	footer.add_child(play_button)
@@ -131,10 +129,11 @@ func _fit() -> void:
 	canvas.position = (size - DESIGN * factor) * 0.5
 
 func _paint() -> void:
-	# Reuse the approved pencil marks as individual atlas regions. Selection and
-	# progression remain live: no baked checkmarks, chapter numbers or selected stop.
-	canvas.draw_texture_rect_region(SHEET,Rect2(450,0,800,130),Rect2(450,0,800,130))
-	canvas.draw_texture_rect_region(SHEET,Rect2(20,20,140,90),Rect2(20,20,140,90))
+	var title := "Where next?"
+	var wide := 0.0
+	for letter in title: wide += UiTheme.heading_font().get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,118).x
+	Crayon.letters(canvas,title,Vector2((DESIGN.x-wide)*0.5,118),118)
+	canvas.draw_texture_rect(BACK,Rect2(20,20,140,93),false)
 	for i in 3:
 		var a: Vector2 = HIT_RECTS[i].get_center()
 		var b: Vector2 = HIT_RECTS[i+1].get_center()
@@ -143,7 +142,7 @@ func _paint() -> void:
 			var mid := a.lerp(b,t+0.0225)
 			var selected_center := Vector2(clampf(HIT_RECTS[selected].get_center().x,235,1437),549)
 			if ((mid-selected_center)/Vector2(230,210)).length() < 1.0: continue
-			Crayon.line(canvas,a.lerp(b,t),a.lerp(b,t+0.045),Color("aaa193"),5.0)
+			Crayon.line(canvas,a.lerp(b,t),a.lerp(b,t+0.045),Color("be928f"),9.0)
 	for i in 4:
 		var rect: Rect2 = HIT_RECTS[i]
 		var destination: Rect2 = ICONS[i]
@@ -151,26 +150,17 @@ func _paint() -> void:
 			var f := minf(330.0/destination.size.x,240.0/destination.size.y)
 			var fit: Vector2 = destination.size*f
 			destination = Rect2(Vector2(clampf(rect.get_center().x,235,1437)-fit.x*0.5,370),fit)
-		if i == 3 and Progress.is_unlocked(i):
-			canvas.draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),destination,Rect2(1480,507,153,190))
-		elif i == 1:
-			# Exclude the old printed number/check above the scissors.
-			_piece(i,destination,PackedVector2Array([Vector2(470,300),Vector2(670,300),Vector2(670,268),Vector2(765,268),Vector2(765,523),Vector2(470,523)]))
-		elif i == 2:
-			dryer.destination = destination
-			dryer.queue_redraw()
-		else:
-			canvas.draw_texture_rect_region(SHEET,destination,ICONS[i])
+		Crayon.picture(canvas, LOCKED if i == 3 and not Progress.is_unlocked(i) else PICTURES[i], destination)
 		var number_at := rect.position+Vector2(75,48)
 		if i == selected: number_at = Vector2(clampf(rect.get_center().x,235,1437)-40,325)
-		Crayon.letters(canvas,str(i+1),number_at,76,Color("854719"))
-		if buttons[i].has_focus(): Crayon.line(canvas,number_at+Vector2(-3,12),number_at+Vector2(45,10),Color("9a32bd"),2.5)
+		Crayon.letters(canvas,str(i+1),number_at,88)
+		if buttons[i].has_focus(): Crayon.line(canvas,number_at+Vector2(-3,12),number_at+Vector2(45,10),Crayon.GOLD,7.0)
 		if Progress.is_cleared(i): Crayon.check(canvas,number_at+Vector2(71,-26))
 		if Progress.is_unlocked(i) and Progress.clips_total(i) > 0: _clip_count(i, number_at+Vector2(120,-30))
 		elif not Progress.is_unlocked(i) and i != 3:
-			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
+			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),60,Color("be928f"))
 	var center: float = clampf(HIT_RECTS[selected].get_center().x,235,1437)
-	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,5.0)
+	Crayon.loop(canvas,Rect2(center-220,350,440,398),Crayon.GOLD,10.0)
 	friends.position.x = center
 	friends.queue_redraw()
 
@@ -185,15 +175,7 @@ func _clip_count(chapter: int, at: Vector2) -> void:
 		bar.append(at + Vector2(16, 0) + Vector2(cos(a) * 16.0, sin(a) * 7.0))
 	canvas.draw_colored_polygon(bar, gold)
 	for k in 16: Crayon.line(canvas, bar[k], bar[k + 1], Color("a8740f"), 1.8)
-	Crayon.letters(canvas, "%d/%d" % [found, total], at + Vector2(40, 14), 38, Color("854719") if found == total else Crayon.INK)
-
-func _piece(index: int, destination: Rect2, source_points: PackedVector2Array) -> void:
-	var positions := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	for point in source_points:
-		positions.append(destination.position+(point-ICONS[index].position)*destination.size/ICONS[index].size)
-		uvs.append(point/SHEET.get_size())
-	canvas.draw_polygon(positions,PackedColorArray([Color.WHITE]),uvs,SHEET)
+	Crayon.letters(canvas, "%d/%d" % [found, total], at + Vector2(40, 14), 38, Crayon.INK if found == total else Crayon.INK)
 
 func refresh(index: int, names: Array[String]) -> void:
 	selected = index
@@ -237,3 +219,10 @@ func _button(text: String, rect: Rect2, font_size: int) -> Button:
 func _empty(button: Button) -> void:
 	for state in ["normal","hover","pressed","focus","disabled"]:
 		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+
+## The same loop NEW GAME wears on the title, drawn while the word is pointed at.
+func _loop_when_pointed(button: Button, loop: Rect2) -> void:
+	for changed: Signal in [button.mouse_entered, button.mouse_exited, button.focus_entered, button.focus_exited]:
+		changed.connect(button.queue_redraw)
+	button.draw.connect(func():
+		if UiTheme.pointed_at(button): button.draw_texture_rect(LOOP, loop, false))

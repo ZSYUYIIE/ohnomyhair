@@ -12,7 +12,7 @@ func _ready() -> void:
 	theme = UiTheme.get_theme()
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.16, 0.10, 0.22, 0.68)
+	dim.color = UiTheme.DIM
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -146,7 +146,7 @@ func _player_keys(id: int) -> PanelContainer:
 func _text(title: String, body: String, font_size: int) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
-	col.add_child(UiTheme.label(title, 19, UiTheme.MUTED))
+	col.add_child(UiTheme.heading(title, 24, UiTheme.MUTED))
 	var text := UiTheme.label(body, font_size)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(text)

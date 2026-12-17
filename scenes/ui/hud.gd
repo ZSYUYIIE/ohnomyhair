@@ -46,6 +46,7 @@ func _bind() -> void:
 func _make_pause_button() -> Button:
 	var b := Button.new()
 	b.name = "PauseButton"
+	b.theme = UiTheme.get_theme()  # for its tooltip
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = "Pause (Esc)"
@@ -103,6 +104,9 @@ func _paint() -> void:
 		var x := start+i*step
 		var here := i == level.room_index
 		var art: Texture2D = ROOM_HERE if here else ROOM_DONE if i < level.room_index else ROOM_TODO
-		var icon := Vector2(56, 80.5) if here else Vector2(44, 63.25)
+		var icon := art.get_size() * 0.5  # painted at 2x
 		_view.draw_texture_rect(art,Rect2(Vector2(x+step*0.5,48)-icon*0.5,icon),false)
-		if here: _view.draw_string(UiTheme.heading_font(),Vector2(x+step*0.5-11,57),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,18,24,Crayon.INK)
+		if here:
+			# The one yellow ring up here: this is the room you're in.
+			Crayon.loop(_view,Rect2(x+step*0.5-35,4,70,90),Crayon.GOLD,5.0)
+			_view.draw_string(UiTheme.heading_font(),Vector2(x+step*0.5-14,58),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,28,30,Crayon.INK)

@@ -4,6 +4,8 @@ extends StyleBox
 ## Buttons, PanelContainers and tabs keep the hand-drawn look of the crayon art.
 ## The wobble is seeded by the rectangle's size, so a box never shimmers between frames.
 
+const PAPER := preload("res://assets/art/ui/paper.webp")
+
 var fill := Color.WHITE
 var ink := Crayon.INK
 var width := 3.0
@@ -34,16 +36,17 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 			shadow.append(p + Vector2(1.5, lift))
 		RenderingServer.canvas_item_add_polygon(to_canvas_item, shadow, PackedColorArray([Color(0.25, 0.18, 0.12, 0.16)]))
 	if fill.a > 0.0:
-		RenderingServer.canvas_item_add_polygon(to_canvas_item, outline, PackedColorArray([fill]))
+		# A calm part of the same sheet everything else lies on, tinted by the fill.
+		var uvs := PackedVector2Array()
+		for p in outline:
+			uvs.append((Vector2(0.14, 0.16) + (p - r.position) / Vector2(1800, 1010)).clamp(Vector2.ZERO, Vector2.ONE))
+		RenderingServer.canvas_item_add_polygon(to_canvas_item, outline, PackedColorArray([fill]), uvs, PAPER.get_rid())
 	if width <= 0.0 or ink.a <= 0.0:
 		return
-	# A few offset strands read as one waxy stroke, like Crayon.line.
-	for strand in 4:
-		var points := PackedVector2Array()
-		for k in outline.size() + 1:
-			var p := outline[k % outline.size()]
-			points.append(p + Vector2(sin(k * 1.7 + strand * 2.1), cos(k * 2.3 + strand * 1.3)) * width * 0.32)
-		RenderingServer.canvas_item_add_polyline(to_canvas_item, points, PackedColorArray([Color(ink, ink.a * 0.72)]), maxf(1.0, width * 0.42), true)
+	var edge := outline.duplicate()
+	edge.append(outline[0])
+	edge.append(outline[1])
+	Crayon.stroke(to_canvas_item, edge, ink, width * 1.25, r.size.x + r.size.y)
 
 
 ## A slightly hand-wobbled rounded rectangle, sampled every few pixels.
@@ -65,5 +68,5 @@ func _outline(r: Rect2) -> PackedVector2Array:
 		var normal := (b - a).normalized().orthogonal()
 		for i in range(1, steps):
 			var t := float(i) / steps
-			points.append(a.lerp(b, t) + normal * sin(t * 9.0 + seed + c) * 1.1)
+			points.append(a.lerp(b, t) + normal * (sin(t * 5.0 + seed + c) * 1.8 + sin(t * 17.0 + seed) * 0.8))
 	return points

@@ -3,10 +3,12 @@ extends RefCounted
 ## Shared look for menus and the HUD: cream salon cards with walnut borders,
 ## gold keyboard focus and ink button borders.
 
-const INK := Color("40372e")
+const INK := Color("3c140f")
 const CREAM := Color.WHITE
-const WALNUT := Color("40372e")
-const MUTED := Color("807a70")
+const WALNUT := Color("3c140f")
+const MUTED := Color("8a625c")
+## Laid over whatever waits behind a menu.
+const DIM := Color(0.28, 0.13, 0.10, 0.55)
 const PINK := Color("f94b9c")
 const BLUE := Color("168ee1")
 const GOLD := Color("ffda47")
@@ -28,8 +30,14 @@ static func body_font() -> Font:
 	return _body_font
 
 
+## The main page's lettering as a font: titles, buttons, tabs, signs and story lines.
 static func heading_font() -> Font:
-	return body_font()
+	if not _heading_font:
+		_heading_font = FontVariation.new()
+		_heading_font.base_font = preload("res://assets/fonts/SalonCrayon.ttf")
+		_heading_font.variation_embolden = 0.2
+		_heading_font.fallbacks = [body_font()]
+	return _heading_font
 
 
 static func get_theme() -> Theme:
@@ -46,23 +54,32 @@ static func get_theme() -> Theme:
 	t.set_stylebox("normal", "Button", paper(CREAM, INK, 3.0, 10.0, 4.0))
 	t.set_stylebox("hover", "Button", paper(Color("fff6cf"), INK, 3.0, 10.0, 5.0))
 	t.set_stylebox("pressed", "Button", paper(Color("ffe48a"), INK, 3.0, 10.0, 1.0))
-	t.set_stylebox("disabled", "Button", paper(Color("f4f2ed"), Color("b9b2a8"), 2.0, 10.0))
+	t.set_stylebox("disabled", "Button", paper(Color("f1e6e2"), Color("cfb1ad"), 2.5, 10.0))
 	var focus := CrayonBox.new(Color.TRANSPARENT, Color("f2c62b"), 5.0, 0.0, 0.0, 5.0)
 	t.set_stylebox("focus", "Button", focus)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", INK)
-	t.set_color("font_disabled_color", "Button", Color("8a8178"))
-	t.set_font_size("font_size", "Button", 26)
+	t.set_color("font_disabled_color", "Button", Color("a98e89"))
+	t.set_font_size("font_size", "Button", 28)
 	t.set_font("font", "Button", heading_font())
-	t.set_stylebox("panel", "TabContainer", paper(CREAM, Color("b9b2a8"), 2.0, 6.0))
-	t.set_stylebox("tab_selected", "TabBar", paper(Color("fff0a8"), WALNUT, 2.5, 10.0))
-	t.set_stylebox("tab_unselected", "TabBar", paper(Color.WHITE, Color("c9c2b8"), 1.5, 10.0))
-	t.set_stylebox("tab_hovered", "TabBar", paper(Color("fff6cf"), WALNUT, 2.0, 10.0))
+	t.set_stylebox("panel", "TabContainer", paper(CREAM, Color("be928f"), 2.5, 6.0))
+	# A TabContainer styles its own bar, so both types need the same look.
+	for kind in ["TabBar", "TabContainer"]:
+		t.set_stylebox("tab_selected", kind, paper(Color("ffe98f"), WALNUT, 3.0, 8.0))
+		t.set_stylebox("tab_unselected", kind, paper(Color.WHITE, Color("be928f"), 2.5, 8.0))
+		t.set_stylebox("tab_hovered", kind, paper(Color("fff6cf"), WALNUT, 3.0, 8.0))
+		t.set_font("font", kind, heading_font())
+		t.set_font_size("font_size", kind, 24)
+		t.set_color("font_selected_color", kind, INK)
+		t.set_color("font_unselected_color", kind, MUTED)
+		t.set_color("font_hovered_color", kind, INK)
 	t.set_stylebox("focus", "TabBar", focus)
-	t.set_font_size("font_size", "TabBar", 22)
-	t.set_color("font_selected_color", "TabBar", INK)
-	t.set_color("font_unselected_color", "TabBar", MUTED)
-	t.set_color("font_hovered_color", "TabBar", INK)
+	t.set_stylebox("tab_focus", "TabContainer", focus)
+	t.set_stylebox("panel", "TooltipPanel", paper(CREAM, WALNUT, 2.5, 5.0))
+	t.set_color("font_color", "TooltipLabel", INK)
+	t.set_color("font_shadow_color", "TooltipLabel", Color.TRANSPARENT)
+	t.set_font("font", "TooltipLabel", body_font())
+	t.set_font_size("font_size", "TooltipLabel", 20)
 	_theme = t
 	return t
 
@@ -151,6 +168,24 @@ static func focus_loop(buttons: Array[Button]) -> void:
 		b.focus_neighbor_bottom = next
 		b.focus_neighbor_left = previous
 		b.focus_neighbor_right = next
+
+
+## Painted words show their yellow loop on hover - or on focus, while keys are in use.
+static var using_keys := false
+
+
+## Returns true when the player just switched between the mouse and the keys.
+static func note_input(event: InputEvent) -> bool:
+	var keys := using_keys
+	if event is InputEventKey or event is InputEventJoypadButton: keys = true
+	elif event is InputEventMouse: keys = false
+	var changed := keys != using_keys
+	using_keys = keys
+	return changed
+
+
+static func pointed_at(button: Button) -> bool:
+	return not button.disabled and (button.has_focus() if using_keys else button.is_hovered())
 
 
 static func focus_if_visible(button: Button) -> void:

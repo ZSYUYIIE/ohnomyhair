@@ -26,8 +26,6 @@ var _start_button: Button
 var _continue_button: Button
 var _cover: Control
 var _page: Cover
-## The loop follows the mouse; keyboard focus only shows it once keys are being used.
-var _using_keys := false
 ## Screen stack for title overlays: {"node", "close", "return"} - top is the last one.
 var _stack: Array[Dictionary] = []
 var _slot_buttons: Array[Button] = []
@@ -121,7 +119,7 @@ func _cover_button(rect: Rect2, id: String, action: Callable, loop: Rect2) -> Bu
 	return b
 
 func _paint_loop(b: Button, loop: Rect2) -> void:
-	if b.disabled or not (b.has_focus() if _using_keys else b.is_hovered()): return
+	if not UiTheme.pointed_at(b): return
 	var rect: Rect2 = b.get_meta("cover_rect")
 	var k := b.size.x / rect.size.x  # cover pixels -> screen pixels
 	var at := Rect2((loop.position - rect.position) * k, loop.size * k)
@@ -130,13 +128,11 @@ func _paint_loop(b: Button, loop: Rect2) -> void:
 	else:
 		b.draw_texture_rect(LOOP, at, false)
 
+## The loop follows the mouse; keyboard focus only shows it once keys are being used.
 func _input(event: InputEvent) -> void:
-	var keys := _using_keys
-	if event is InputEventKey or event is InputEventJoypadButton: keys = true
-	elif event is InputEventMouse: keys = false
-	if keys != _using_keys:
-		_using_keys = keys
+	if UiTheme.note_input(event):
 		for b in _menu_buttons: b.queue_redraw()
+		_map_view.play_button.queue_redraw()
 
 ## Keep the hit areas glued to the painted words however the page is fitted.
 func _place_cover_buttons() -> void:
@@ -149,14 +145,14 @@ func _place_cover_buttons() -> void:
 
 func _build_quit_confirm() -> void:
 	_quit_confirm = ColorRect.new()
-	_quit_confirm.color = Color(0.12, 0.07, 0.21, 0.62)
+	_quit_confirm.color = UiTheme.DIM
 	_quit_confirm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_quit_confirm)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_quit_confirm.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 3, 22, 28))
+	panel.add_theme_stylebox_override("panel", UiTheme.paper(UiTheme.CREAM, UiTheme.INK, 4.0, 26.0))
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 22)
@@ -329,6 +325,7 @@ func _open_slots() -> void:
 		b.custom_minimum_size = Vector2(640, 104)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_override("font", UiTheme.body_font())  # dates and counts: small and plain
 		b.add_theme_font_size_override("font_size", 26)
 		if info.is_empty():
 			b.text = "Slot %d   ·   empty" % (i + 1)
@@ -437,7 +434,7 @@ func _push_screen(title: String, subtitle: String, close: Callable) -> VBoxConta
 		_chapters.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	var screen := ColorRect.new()
 	screen.name = "Screen%d" % _stack.size()
-	screen.color = Color(0.12, 0.07, 0.21, 0.6)
+	screen.color = UiTheme.DIM
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 	var center := CenterContainer.new()
@@ -491,7 +488,7 @@ func _open_collection(title: String, subtitle: String, kind: String) -> VBoxCont
 		b.focus_mode = Control.FOCUS_NONE
 	_collection_buttons.clear()
 	_collection = ColorRect.new()
-	_collection.color = Color(0.12, 0.07, 0.21, 0.72)
+	_collection.color = UiTheme.DIM
 	_collection.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_collection)
 	var center := CenterContainer.new()
@@ -499,7 +496,7 @@ func _open_collection(title: String, subtitle: String, kind: String) -> VBoxCont
 	_collection.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 580
-	panel.add_theme_stylebox_override("panel", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 4, 26, 24))
+	panel.add_theme_stylebox_override("panel", UiTheme.paper(UiTheme.CREAM, UiTheme.INK, 4.0, 26.0))
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)

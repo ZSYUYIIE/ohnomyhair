@@ -106,9 +106,7 @@ ui/map/chapter2.png,440,400,1,
 ui/map/chapter3.png,440,400,1,
 ui/map/chapter4.png,440,400,1,
 ui/map/chapter4_locked.png,440,400,1,
-ui/map/friends.png,460,180,1,
 ui/map/back.png,210,140,1,
-ui/map/go.png,200,120,1,
 ui/panel/panel.png,192,192,1,四周 48 px 固定，中间会拉伸
 ui/panel/note.png,192,192,1,四周 48 px 固定，中间会拉伸
 ui/panel/button_normal.png,192,96,1,四周 32 px 固定，中间会拉伸

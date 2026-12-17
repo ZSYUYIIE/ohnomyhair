@@ -114,6 +114,8 @@ func _room_3() -> RoomBuilder:
 	rb.gate("Lever shelf 5 up", ["launch"], {"rise": 5})
 	rb.gate("Gate lever", ["lever"])
 	rb.hint("Carry Pompadour, then {pomp.skill} for a sling dash.\nThe gel grows back: cross together.", Vector2(40, 130), Vector2(420, 76))
+	var launch := rb.hint("That lever is too high to jump to!\n{tt}: ride on Pompadour's head;\n{pomp.skill} launches you up to it.", Vector2(724, 330))
+	launch.name = "HintLaunch"
 	rb.decor("mirror", Vector2(100, 290), DecorPiece.Anchor.WALL)
 	rb.decor("bottle_tall", Vector2(336, 7 * TILE))
 	rb.decor("lamp", Vector2(530, TILE), DecorPiece.Anchor.CEILING)

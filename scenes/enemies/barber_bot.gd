@@ -356,7 +356,7 @@ class BossBar extends CanvasLayer:
 		_panel.queue_redraw()
 
 	func _draw_bar() -> void:
-		var ink := Color("2b2140")
+		var ink := Crayon.INK
 		# Name and phase sit above the painted frame, one block per hit left inside it.
 		_panel.draw_texture_rect(FRAME, Rect2(Vector2.ZERO, _panel.size), false)
 		var font := UiTheme.heading_font()

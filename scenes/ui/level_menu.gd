@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(root)
 	_dim = ColorRect.new()
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_dim.color = Color(0.16, 0.10, 0.22, 0.62)
+	_dim.color = UiTheme.DIM
 	root.add_child(_dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -6,25 +6,59 @@ const GOLD := Color("f2c62b")
 const PINK := Color("ee62aa")
 const BLUE := Color("347de6")
 
+## The bare wax stroke (tools/art/make_crayon_font.py), laid along every line drawn in code.
+const WAX := preload("res://assets/art/ui/wax.png")
+## The stroke fills about this much of the picture's height.
+const WAX_BODY := 0.62
+
 static func line(c: CanvasItem, a: Vector2, b: Vector2, color := INK, width := 2.0) -> void:
-	var normal := (b-a).normalized().orthogonal()
-	var steps := maxi(2,int(a.distance_to(b)/3.0))
-	for strand in 6:
-		var points := PackedVector2Array()
-		for i in steps+1:
-			var t := float(i)/steps
-			var jitter := (fposmod(sin(i*127.1+strand*311.7+a.x*0.1+a.y)*43758.5453,1.0)-0.5)*0.85
-			points.append(a.lerp(b,t)+normal*(jitter+float(strand)/6.0-0.5)*width)
-		c.draw_polyline(points,Color(color,color.a*0.64),maxf(0.65,width*0.22),true)
+	var length := a.distance_to(b)
+	if length < 0.5: return
+	var normal := (b - a).normalized().orthogonal()
+	var steps := maxi(1, int(length / 14.0))
+	var points := PackedVector2Array()
+	for i in steps + 1:
+		# A slight waver, the same every time for the same place.
+		var off := sin(i * 1.9 + a.x * 0.13 + a.y * 0.21) * minf(width * 0.18, length * 0.03) if i > 0 and i < steps else 0.0
+		points.append(a.lerp(b, float(i) / steps) + normal * off)
+	stroke(c.get_canvas_item(), points, color, width, a.x * 0.37 + a.y * 0.61)
 
 static func loop(c: CanvasItem, rect: Rect2, color := GOLD, width := 3.0) -> void:
-	for strand in 5:
-		var points := PackedVector2Array()
-		for i in 181:
-			var t := float(i)/180.0*TAU
-			var wobble := 1.0+sin(t*5.0+0.7)*0.025+sin(i*2.3+strand)*0.007
-			points.append(rect.get_center()+Vector2(cos(t),sin(t))*rect.size*0.5*wobble+Vector2(sin(i+strand),cos(i*1.7+strand))*width*0.5)
-		c.draw_polyline(points,Color(color,0.65),maxf(0.7,width*0.28),true)
+	# Round once and a bit, so the ends overlap like a hand-drawn ring.
+	var points := PackedVector2Array()
+	for i in 53:
+		var t := float(i) / 49.0 * TAU
+		var wobble := 1.0 + sin(t * 2.0 + 0.7) * 0.02 + sin(t * 5.0) * 0.012 + float(i) / 53.0 * 0.02
+		points.append(rect.get_center() + Vector2(cos(t), sin(t)) * rect.size * 0.5 * wobble)
+	stroke(c.get_canvas_item(), points, color, width, rect.size.x)
+
+## Wax along a path: a strip of quads, each with its own piece of the painted stroke.
+static func stroke(item: RID, points: PackedVector2Array, color: Color, width: float, seed := 0.0) -> void:
+	if points.size() < 2 or color.a <= 0.0: return
+	var half := width * 0.5 / WAX_BODY
+	var per_px := 32.0 / (half * 2.0) / WAX.get_width()
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	var at := fposmod(seed * 0.137, 1.0)
+	for i in points.size() - 1:
+		var a := points[i]
+		var b := points[i + 1]
+		var na := _side(points, i) * half
+		var nb := _side(points, i + 1) * half
+		var span := minf(a.distance_to(b) * per_px, 1.0)
+		if at + span > 1.0: at = 0.0
+		var n := verts.size()
+		verts.append_array([a - na, a + na, b + nb, b - nb])
+		uvs.append_array([Vector2(at, 0), Vector2(at, 1), Vector2(at + span, 1), Vector2(at + span, 0)])
+		indices.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+		at += span
+	RenderingServer.canvas_item_add_triangle_array(item, indices, verts, PackedColorArray([color]), uvs, PackedInt32Array(), PackedFloat32Array(), WAX.get_rid())
+
+static func _side(points: PackedVector2Array, i: int) -> Vector2:
+	var before := points[maxi(i - 1, 0)]
+	var after := points[mini(i + 1, points.size() - 1)]
+	return (after - before).normalized().orthogonal()
 
 static func check(c: CanvasItem, at: Vector2) -> void:
 	line(c, at, at + Vector2(12, 14), Color("60bf46"), 5.0)

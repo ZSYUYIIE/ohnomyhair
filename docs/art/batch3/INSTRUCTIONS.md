@@ -119,7 +119,8 @@
 ## F. 界面 `hud/` 和 `ui/`
 
 - 内容照 `refs/07_ui_what_they_are.png`，改成主页的画风。
-- `ui/map/friends`：两个角色并排跳起来，头一样大。`chapter4_locked`：关着的门加问号和锁，绿色和 `chapter4` 一致。
+- `ui/map/`：4 个章节图标、上锁的第 4 章、返回箭头。`chapter4_locked` 是关着的门加问号和锁，绿色和 `chapter4` 一致。
+- **不用画**：地图的 GO 按钮、地图上的两个小人、主页、故事插画、纸张背景、字体、鼠标指针。
 - `ui/panel/`：会被拉伸，四周固定（`panel` `note` 48 px，按钮和 `focus_ring` 32 px，`tab_*` 24 px），中间填不透明的白色，不要画东西。`focus_ring` 中间透明。`tab_*` 是普通的歪方框，不要凸角。
 - 按钮四个状态的轮廓一样，只改颜色。
 

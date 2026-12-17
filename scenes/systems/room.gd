@@ -31,7 +31,7 @@ var _tutorial_age := {}
 ## 22 px on screen at 720p), fitted to their text and kept inside the room.
 const HINT_FONT_SIZE := 26
 ## Seconds a note stays up near the players before it steps aside for good.
-const HINT_SECONDS := 20.0
+const HINT_SECONDS := 60.0
 ## How close (room px) a friend must be for a note to show.
 const HINT_REACH := 300.0
 const HINT_MARGIN := 12.0
