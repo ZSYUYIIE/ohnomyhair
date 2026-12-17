@@ -21,6 +21,7 @@ extends Area2D
 const ART := preload("res://assets/art/props/prop_dryer.png")
 
 var _t := 0.0
+var _drawing: Node2D
 
 
 ## Lever hook (Lever.toggled): switching on lifts whoever is already in the column.
@@ -34,6 +35,13 @@ func set_active(on: bool) -> void:
 
 
 func _ready() -> void:
+	_drawing = Node2D.new()
+	_drawing.set_script(preload("res://scenes/ui/reference_cutout.gd"))
+	_drawing.texture = preload("res://assets/art/reference/level.webp")
+	_drawing.source = Rect2(194,522,275,305)
+	_drawing.reject_yellow = true
+	_drawing.reject_blue = true
+	add_child(_drawing)
 	collision_layer = 0
 	collision_mask = Layers.PLAYERS
 	monitorable = false
@@ -84,4 +92,7 @@ func _draw() -> void:
 
 func _draw_dryer(tint: Color) -> void:
 	# Keep the hood, stand and foot in their painted proportions.
-	draw_texture_rect_region(preload("res://assets/art/reference/level.webp"),Rect2(size.x*0.5-74,size.y-164,148,164),Rect2(194,522,275,305),tint)
+	if not is_instance_valid(_drawing): return
+	_drawing.destination = Rect2(size.x*0.5-74,size.y-164,148,164)
+	_drawing.modulate = tint
+	_drawing.queue_redraw()

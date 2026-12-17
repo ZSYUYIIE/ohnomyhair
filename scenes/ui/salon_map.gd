@@ -67,11 +67,6 @@ func _ready() -> void:
 		button.pressed.connect(_choose.bind(i))
 		button.focus_entered.connect(canvas.queue_redraw)
 		button.focus_exited.connect(canvas.queue_redraw)
-		button.draw.connect(func():
-			if button.has_focus():
-				Crayon.line(button, Vector2(30,button.size.y-6),Vector2(button.size.x-30,button.size.y-9),Crayon.GOLD,3.0))
-		button.focus_entered.connect(button.queue_redraw)
-		button.focus_exited.connect(button.queue_redraw)
 		buttons.append(button)
 	back = _button("", Rect2(20,20,140,90), 38)
 	back.tooltip_text = "Back"
@@ -163,8 +158,11 @@ func _paint() -> void:
 			dryer.queue_redraw()
 		else:
 			canvas.draw_texture_rect_region(SHEET,destination,ICONS[i])
-		Crayon.letters(canvas,str(i+1),rect.position+Vector2(75,48),76,Color("854719"))
-		if Progress.is_cleared(i): Crayon.check(canvas,rect.position+Vector2(146,22))
+		var number_at := rect.position+Vector2(75,48)
+		if i == selected: number_at = Vector2(clampf(rect.get_center().x,235,1437)-40,325)
+		Crayon.letters(canvas,str(i+1),number_at,76,Color("854719"))
+		if buttons[i].has_focus(): Crayon.line(canvas,number_at+Vector2(-3,12),number_at+Vector2(45,10),Color("9a32bd"),2.5)
+		if Progress.is_cleared(i): Crayon.check(canvas,number_at+Vector2(71,-26))
 		elif not Progress.is_unlocked(i) and i != 3:
 			Crayon.letters(canvas,"?",rect.position+Vector2(155,48),48,Color("999188"))
 	var center: float = clampf(HIT_RECTS[selected].get_center().x,235,1437)
@@ -185,6 +183,12 @@ func refresh(index: int, names: Array[String]) -> void:
 	footer.position.x = clampf(HIT_RECTS[index].get_center().x,235,1437)-195
 	stage_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for i in buttons.size():
+		var area: Rect2 = HIT_RECTS[i]
+		if i == selected: area = Rect2(clampf(area.get_center().x,235,1437)-210,350,420,392)
+		buttons[i].position = area.position
+		buttons[i].size = area.size
+		hit_areas[i].position = area.position
+		hit_areas[i].size = area.size
 		var unlocked := Progress.is_unlocked(i)
 		buttons[i].disabled = not unlocked
 		buttons[i].mouse_filter = Control.MOUSE_FILTER_STOP if unlocked else Control.MOUSE_FILTER_IGNORE
