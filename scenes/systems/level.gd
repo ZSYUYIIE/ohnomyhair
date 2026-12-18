@@ -355,6 +355,35 @@ static func banner_for(node: Node, text: String, seconds := 2.0) -> void:
 		(n as Level).show_banner(text, seconds)
 
 
+## A big red "!" pops up at the top of the screen: robots are coming (no words needed).
+static func alert_for(node: Node) -> void:
+	var n := node
+	while n and not (n is Level):
+		n = n.get_parent()
+	if n:
+		(n as Level).show_alert()
+
+
+const ALERT := preload("res://assets/art/ui/alert.png")
+
+
+func show_alert() -> void:
+	var pop := Sprite2D.new()
+	pop.texture = ALERT
+	pop.position = Vector2(640, Hud.HEADER_HEIGHT + 160)
+	pop.scale = Vector2.ONE * 0.2
+	pop.name = "Alert"
+	$UI.add_child(pop)
+	var tw := pop.create_tween()
+	tw.tween_property(pop, "scale", Vector2.ONE * 0.95, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pop, "rotation", 0.12, 0.08)
+	tw.tween_property(pop, "rotation", -0.12, 0.12)
+	tw.tween_property(pop, "rotation", 0.0, 0.08)
+	tw.tween_interval(0.7)
+	tw.tween_property(pop, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(pop.queue_free)
+
+
 func flash_screen(alpha: float, color := Color.WHITE) -> void:
 	flash.color = Color(color, alpha)
 	# Keeps fading while the death popup has the game paused.

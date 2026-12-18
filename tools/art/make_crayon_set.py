@@ -460,6 +460,38 @@ for kind, ink, fill in (("pink", PINK_INK, PAPER_PINK), ("blue", KEY_BLUE, PAPER
     PICS[f"ui/help/cap_{kind}"] = (70, 70, key, (54, 54, ink, fill, 8)); PICS[f"ui/help/cap_{kind}_hold"] = (146, 70, key, (130, 54, ink, fill, 8))
 
 
+# --- Rush Hour: boards nailed over the way out (one falls per wave), a red "!" when robots
+# come, and the plug of an iron that waits to be switched on ------------------------------
+def door_board(p):
+    w, h = p.w, p.h; j = lambda: rng.uniform(-2, 2)
+    q = [(12 + j(), 13 + j()), (w - 12 + j(), 11 + j()), (w - 13 + j(), h - 12 + j()), (13 + j(), h - 13 + j())]
+    p.paper(q, .95); p.hatch(q, (206, 146, 92), 9, -80 + rng.uniform(-10, 10))
+    p.line(q + [q[0]], (122, 68, 34), .6, 1.0)
+    for x in (30, w - 30): p.dot(x + j(), h / 2 + j(), 4.5, INK)
+PICS["props/door_board"] = (168, 60, door_board, ())
+def wall_socket(p):
+    w, h = p.w, p.h; j = lambda: rng.uniform(-2, 2)
+    q = [(10 + j(), 10 + j()), (w - 10 + j(), 9 + j()), (w - 9 + j(), h - 10 + j()), (9 + j(), h - 9 + j())]
+    p.paper(q, .95).line(q + [q[0]], INK, .3, .95)
+    p.dot(w / 2 - 9, h / 2 - 2, 3.4, INK); p.dot(w / 2 + 9, h / 2 - 2, 3.4, INK)
+PICS["props/socket"] = (60, 72, wall_socket, ())
+def plug(p):
+    """Points right: its prongs go into the socket."""
+    w, h = p.w, p.h
+    q = [(8, 8), (w - 22, 7), (w - 21, h - 8), (9, h - 7)]
+    p.shape(q, INK, (90, 90, 96), 5, .8, .3, .95)
+    for y in (h / 2 - 7, h / 2 + 6): p.line([(w - 22, y), (w - 6, y + rng.uniform(-1, 1))], INK, .2, .7)
+PICS["props/plug"] = (60, 40, plug, ())
+def alert(p):
+    cx, cy = p.w / 2, p.h / 2
+    # a yellow scribble behind it, nearly two crooked laps like the hover loops
+    p.curve(ell(cx, cy, 62, 66, -30, 330, 30) + ell(cx + 5, cy - 3, 70, 60, 330, 660, 30), GOLD, 1.25, .5)
+    stem = [(cx - 11, cy - 52), (cx + 12, cy - 54), (cx + 6, cy + 14), (cx - 6, cy + 15)]
+    p.shape(stem, RED_INK, RED, 6.5, 1.1, .4, .95)
+    p.blob(ell(cx + 1, cy + 38, 11, 11), RED_INK, RED, 5, 1.1, .95)
+PICS["ui/alert"] = (180, 180, alert, ())
+
+
 if __name__ == "__main__":
     for path, (w, h, fn, args) in PICS.items():
         if ONLY not in path: continue

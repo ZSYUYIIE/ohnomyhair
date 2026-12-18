@@ -9,10 +9,13 @@ extends Node2D
 ## Position is the room's top-left corner; it only runs while its room is the current one.
 
 signal wave_started(number: int)
+## Every robot of wave `number` is scrapped (the last one too, just before `cleared`):
+## wire it to a boarded Door's drop_board().
+signal wave_scrapped(number: int)
 signal cleared
 
 ## [{"drops": [tile columns], "wake": [names of the room's sleeping hazards],
-##   "tonic": tile column of a growth tonic for the breather after it,
+##   "tonic": tile column (or a list of them) of growth tonics for the breather after it,
 ##   "aim": robots that drop from the vents nearest the friends (any wave's vent),
 ##   "hunt": robots chase the friends (ClipperBot.hunt), "armored": they wear helmets}, ...]
 @export var waves: Array[Dictionary] = []
@@ -30,12 +33,10 @@ signal cleared
 @export var manual_waves := false
 @export var max_robots := 0
 @export var roam_room := false
-## Room-local spot for a row of robot-head stickers (one per wave), crossed out as each
-## wave is scrapped: put it on the door the arena opens. Negative x = none.
-@export var tally_at := Vector2(-1, -1)
 
 const TILE := 32.0
 const WARN_TIME := 0.9
+const ALERT := preload("res://assets/art/ui/alert.png")
 
 var wave := -1          # index of the running wave, -1 before the first
 var is_cleared := false
@@ -75,6 +76,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if wave >= 0 and _warning.is_empty() and robots_left() == 0:
 		_scrapped_waves = wave + 1
+		wave_scrapped.emit(wave + 1)
 		if wave == waves.size() - 1:
 			_finish()
 		else:
@@ -82,9 +84,10 @@ func _physics_process(delta: float) -> void:
 			# A real breather: woken hazards rest until the next wave starts. A dispenser
 			# that kept firing here picked off whoever was low on hair (difficulty report).
 			_set_wave_hazards(wave, false)
-			Level.banner_for(self, "Wave %d cleared!" % (wave + 1), 1.2)
 			if waves[wave].has("tonic"):
-				_place_tonic(waves[wave].tonic)
+				var cols = waves[wave].tonic
+				for col in (cols if cols is Array or cols is PackedInt32Array else [cols]):
+					_place_tonic(int(col))
 
 
 ## Start the next wave now (a boss's call for backup).
@@ -144,7 +147,7 @@ func _begin_wave(index: int) -> void:
 	# Every hazard woken so far comes back on, plus this wave's new ones.
 	_set_wave_hazards(index, true)
 	if auto_start:
-		Level.banner_for(self, "WAVE %d / %d" % [index + 1, waves.size()], 1.4)
+		Level.alert_for(self)
 	wave_started.emit(index + 1)
 
 
@@ -178,7 +181,6 @@ func _finish() -> void:
 			_set_awake(get_parent().get_node(hazard_name), false)
 	for col in tonic_cols:
 		_place_tonic(col)
-	Level.banner_for(self, "All robots scrapped!", 1.8)
 	cleared.emit()
 
 
@@ -207,8 +209,7 @@ func _set_awake(hazard: Node, awake: bool) -> void:
 
 func _draw() -> void:
 	# Ceiling vents for every column a robot can drop from; a vent about to drop one
-	# flashes red/yellow and sheds dust.
-	_draw_tally()
+	# flashes red/yellow, sheds dust and shows a little red "!".
 	for col in _vent_cols():
 		var c := Vector2(col * TILE + TILE / 2.0, (vent_row + 1) * TILE)
 		var warn: bool = _warning.has(col)
@@ -222,21 +223,5 @@ func _draw() -> void:
 			for i in 5:
 				var y := fmod(_t * 160.0 + i * 23.0, 60.0)
 				draw_circle(Vector2(c.x - 14 + i * 7, c.y + 8 + y), 2.0, Color(0.55, 0.5, 0.5, 0.8))
-
-
-## One little robot head per wave on the door; a red cross over each wave scrapped.
-func _draw_tally() -> void:
-	if tally_at.x < 0.0: return
-	var mint := Color("7fe3c3")
-	for i in waves.size():
-		var c := tally_at + Vector2(i * 30.0 - (waves.size() - 1) * 15.0, 0.0)
-		var head := PackedVector2Array([c + Vector2(-11, -8), c + Vector2(11, -9), c + Vector2(12, 8), c + Vector2(-12, 9)])
-		draw_colored_polygon(head, mint)
-		for k in 4: Crayon.line(self, head[k], head[(k + 1) % 4], Crayon.INK, 2.5)
-		Crayon.line(self, c + Vector2(0, -9), c + Vector2(1, -16), Crayon.INK, 2.0)
-		draw_circle(c + Vector2(1, -18), 3.0, Color("e74c3c"))
-		draw_circle(c + Vector2(-5, -1), 2.0, Crayon.INK)
-		draw_circle(c + Vector2(5, -1), 2.0, Crayon.INK)
-		if i < _scrapped_waves:
-			Crayon.line(self, c + Vector2(-14, -14), c + Vector2(14, 12), Color("e03c31"), 4.0)
-			Crayon.line(self, c + Vector2(13, -15), c + Vector2(-13, 13), Color("e03c31"), 4.0)
+			var k := 30.0 + 4.0 * sin(_t * 14.0)
+			draw_texture_rect(ALERT, Rect2(c + Vector2(-k / 2.0, 14.0), Vector2(k, k)), false)

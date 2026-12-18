@@ -157,8 +157,9 @@ func _room_3() -> RoomBuilder:
 
 
 ## Room 4, the chapter's exam "Spin Cycle": four proven pieces in one chain.
-##  1. Room 2's far side, first: a rinse curtain in front of a gel wall, a drying dryer
-##     behind you. Pompadour has to dash through dry, between sprays.
+##  1. A rinse curtain that never stops, then a drying dryer, then a gel wall: everyone
+##     walks through soaked, and pompadour has to dry off at the nozzle before his dash
+##     breaks the gel (twin-tails dries there too, or her tails won't glide).
 ##  2. Room 1's lever shelf: twin-tails rides the solo dryer up to the lever - which here
 ##     powers the big dryer instead of opening a gate.
 ##  3. Room 1's hair-copter carry to the 10-up exit ledge, now under a shower that
@@ -170,8 +171,8 @@ func _room_4() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room4", "4 - Spin Cycle", Color("f1e8f6"), "res://assets/art/l3/bg_l3_01_blow_dry.png"), W, H)
 	rb.spawn(1, 1, 16)
 	rb.spawn(2, 2, 16)
-	rb.dryer("DryingDryer", 2, 12, 2, 15)
-	rb.shower("RinseCurtain", 4, 1, 3, 15, 2.6, 1.2, 0.9)
+	rb.shower("RinseCurtain", 3, 1, 2, 15, 0.0)   # always on: no slipping through dry
+	rb.dryer("DryingDryer", 5, 12, 2, 15)
 	rb.gel_wall("GelWall", 7, 10, 2, 6)
 	var solo := rb.dryer("SoloDryer", 10, 4, 2, 15)
 	solo.cycle_on = 2.6
@@ -188,13 +189,13 @@ func _room_4() -> RoomBuilder:
 	rb.solid(23, 6, 32, 15)       # exit ledge, 10 up
 	rb.gel_wall("TopGel", 26, 1, 2, 5)
 	rb.exit(29, 1, DOOR.x, DOOR.y)
-	rb.gate("Gel wall behind a rinse curtain", ["dash_gel"])
+	rb.gate("Gel wall behind a rinse curtain and a drying dryer", ["dash_gel"])
 	rb.gate("Lever shelf 10 up", ["glide"])
 	rb.gate("Power lever for the big dryer", ["lever"])
 	rb.gate("Exit ledge 10 up under a shower, both friends", ["hair_copter"], {"rise": 10})
 	rb.gate("Gel wall on the exit ledge, arrive dry", ["dash_gel"])
 	rb.gate("Dispenser sweeping the top", ["parry", "walk"])
-	rb.hint("Dry off, then dash between sprays.", Vector2(30, 180))
+	rb.hint("Soaked! Dry off at the dryer,\nthen dash the gel.", Vector2(30, 240))
 	rb.hint("The lever up there powers the big dryer.\nRide up while the shower is off.", Vector2(290, 290))
 	rb.decor("wall_shelf", Vector2(290, 110), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(470, 16 * TILE))

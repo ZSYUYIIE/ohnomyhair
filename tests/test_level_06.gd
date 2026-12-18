@@ -41,15 +41,34 @@ func _room_1() -> void:
 	check(await wait_for_clear_window(p2, turret, 1200), "R1: P2 keeps parrying until the turret is jammed and the air is clear")
 	# Grab works from beside, never from on top of each other: step next to P2 first
 	# (the hop onto the ledge can land P1 on P2's head).
+	# (A scissor can shove him back to the ledge's left end: he steps to its lip first.)
+	await walk_to(p2, o + 8.3 * TILE, 120, false)
 	await walk_to(p1, p2.global_position.x - 30.0)
+	check(p1.global_position.y < 11 * TILE, "R1: twin-tails is up on the 3-high take-off ledge")
 	check(await grab(p1, p2), "R1: twin-tails grabs pompadour on the ledge")
-	check(await glide_jump(p1, o + 9 * TILE - 4, o + 18.5 * TILE, false), "R1: carry over the 9-tile pool while the turret is jammed")
+	check(await glide_jump(p1, o + 9 * TILE - 4, o + 21.5 * TILE, false), "R1: carry over the 11-tile pool while the turret is jammed")
 	hold(p1, "skill", false)
 	await _ticks(10)
 	check(p1.alive and p2.alive, "R1: both land alive")
 
 	var bot: ClipperBot = room.get_node("ClipperBot")
-	check(await smash_bot(p2, bot), "R1: pompadour's dash takes out the clipper bot")
+	# Her whip stuns it first, so its blades can't shove him into the iron by the door:
+	# she waits just outside its beat and whips as it comes; he dashes from behind her.
+	await walk_to(p2, o + 20.4 * TILE, 120, false)
+	await walk_to(p1, o + 21.6 * TILE, 120, false)
+	for attempt in 8:
+		if not is_instance_valid(bot): break
+		_face(p1, o + 40 * TILE)
+		if not await wait_until(func(): return not is_instance_valid(bot) or (bot.stun <= 0.0 and bot.global_position.x - p1.global_position.x < 56.0), 300): continue
+		if not is_instance_valid(bot): break
+		await tap(p1, "attack")
+		await _ticks(2)
+		if is_instance_valid(bot) and bot.stun > 0.0:
+			_face(p2, bot.global_position.x)
+			await tap(p2, "skill")
+			await _ticks(30)
+			await walk_to(p2, o + 20.4 * TILE, 60, false)
+	check(not is_instance_valid(bot), "R1: twin-tails whips the clipper bot, pompadour's dash takes it out")
 	# One more flat iron in front of the exit.
 	var exit_iron: HotIron = room.get_node("ExitIron")
 	await walk_to(p2, o + 25.5 * TILE)
@@ -66,13 +85,14 @@ func _room_2() -> void:
 	check(not room.has_node("HairSwapChair") and p1.ability is TwinTails and p2.ability is Pompadour, "R2: no barber's chair, both keep their own haircuts")
 	# The gel curtain grows back: P1 follows right behind P2's dash.
 	var curtain: BreakableWall = room.get_node("GelCurtain")
-	await walk_to(p2, o + 15 * TILE - 20)
-	await walk_to(p1, o + 13 * TILE)
+	check(curtain.global_position.x + curtain.size.x <= o + 15 * TILE, "R2: two tiles of floor between the gel curtain and the parry spot")
+	await walk_to(p2, o + 13 * TILE - 20)
+	await walk_to(p1, o + 11 * TILE)
 	await tap(p2, "skill")
 	await _ticks(4)
 	check(curtain._broken, "R2: pompadour's dash opens the gel curtain")
-	await walk_to(p1, o + 17.5 * TILE)
-	check(p1.global_position.x > o + 17 * TILE, "R2: twin-tails gets through before the gel grows back")
+	await walk_to(p1, o + 15.5 * TILE)
+	check(p1.global_position.x > o + 15 * TILE, "R2: twin-tails gets through before the gel grows back")
 	await walk_to(p2, o + 17 * TILE)
 
 	# Hair catch: P2 parries, P1 catches in the trench and tosses.
@@ -112,6 +132,14 @@ func _room_2() -> void:
 	check(p2.global_position.y < 8 * TILE, "R2: P2 climbs the risen step")
 	# A clipper bot guards the exit door: pompadour dashes it apart.
 	var bot: ClipperBot = room.get_node("ClipperBot")
+	# Off his head first: riding him into the exit would leave the room with the bot alive.
+	if p1.global_position.y < p2.global_position.y - 30.0:
+		hold(p1, "jump", true)   # she hops straight up and he steps out from under her
+		await _ticks(6)
+		await walk_to(p2, p2.global_position.x + 60.0, 40, false)
+		hold(p1, "jump", false)
+	await wait_until(func(): return p1.is_on_floor(), 90)
+	await walk_to(p1, o + 25.3 * TILE, 120, false)
 	check(await smash_bot(p2, bot), "R2: pompadour's dash takes out the bot by the exit")
 	await enter_exit(room, 2)
 
@@ -133,6 +161,7 @@ func _room_3() -> void:
 	var door: Door = room.get_node("ArenaDoor")
 	var dispenser: ScissorTurret = room.get_node("Dispenser")
 	var iron: HotIron = room.get_node("IronLeft")
+	check(door.boards_left == 3 and iron.socket != Vector2.ZERO, "R3: three boards over the doorway, the irons' plugs out of their sockets")
 	check(dispenser.process_mode == Node.PROCESS_MODE_DISABLED and not iron.active and not door.is_open,
 			"R3: the dispenser and irons sleep and the door is shut before the waves")
 	for player in [p1, p2]:
@@ -141,6 +170,9 @@ func _room_3() -> void:
 	for wave in 3:
 		check(await wait_until(func(): return arena.wave == wave and arena.robots_left() > 0, 600),
 				"R3: wave %d drops its robots through the vents" % (wave + 1))
+		if wave == 0:
+			check(level.get_node("UI").get_children().any(func(n): return n is Sprite2D and n.texture == Level.ALERT) and not level.banner.text.begins_with("WAVE"),
+					"R3: a wave is announced by a red ! - no words")
 		if wave == 1:
 			check(dispenser.process_mode == Node.PROCESS_MODE_INHERIT, "R3: wave 2 wakes the scissor dispenser")
 		if wave == 2:
@@ -148,8 +180,10 @@ func _room_3() -> void:
 			check(arena.robots.all(func(r): return not is_instance_valid(r) or r.armored), "R3: wave 3 robots wear helmets")
 		check(arena.robots.all(func(r): return not is_instance_valid(r) or r.hunt), "R3: wave %d robots hunt" % (wave + 1))
 		check(await _fight_rush(room, arena, 5400), "R3: wave %d is scrapped" % (wave + 1))
+		if wave < 2:
+			check(await wait_until(func(): return door.boards_left == 2 - wave, 30), "R3: a board falls off the doorway (%d left)" % (2 - wave))
 	check(await wait_until(func(): return door.is_open, 120), "R3: clearing the last wave opens the door")
-	check(arena._scrapped_waves == 3, "R3: all three robot stickers on the door are crossed out")
+	check(arena._scrapped_waves == 3 and door.boards_left == 0, "R3: all three boards have fallen off the doorway")
 	check(not iron.active and dispenser.process_mode == Node.PROCESS_MODE_DISABLED, "R3: then the hazards switch off")
 	check(room.get_children().filter(func(n): return n is GrowthTonic).size() >= 2, "R3: growth tonics appear for the boss")
 	# Both over to the right of the pit, then to the door.
@@ -323,6 +357,34 @@ func _rush_unit_checks() -> void:
 	_face(p2, helmet.global_position.x)
 	await tap(p2, "skill")
 	check(await wait_until(func(): return not is_instance_valid(helmet), 120), "a helmet bot dashed into the dye is scrapped")
+
+	# Twin-tails' own way to scrap one: whip it dazed, whip again, it flies into the dye.
+	for armored in [false, true]:
+		room = await setup.call()
+		p2.global_position = Vector2(o + 2 * TILE, 14 * TILE - Player.HALF_SIZE.y - 2)
+		var bot: ClipperBot = bot_at.call(room, 12.0, armored)
+		bot.hunt = false
+		bot.speed = 0.0
+		p1.global_position = Vector2(bot.global_position.x - 40.0, 14 * TILE - Player.HALF_SIZE.y - 2)
+		await _ticks(10)
+		_face(p1, bot.global_position.x)
+		await tap(p1, "attack")
+		await _ticks(4)
+		check(is_instance_valid(bot) and bot.stun > 0.0 and absf(bot.global_position.x - (o + 12 * TILE)) < 8.0, "the first whip only stuns%s" % (" a helmet bot" if armored else ""))
+		await _ticks(24)
+		_face(p1, bot.global_position.x)
+		await tap(p1, "attack")
+		check(await wait_until(func(): return not is_instance_valid(bot), 120), "a second whip flings the dazed %s into the dye" % ("helmet bot" if armored else "robot"))
+
+	# A robot that cuts a friend reels back dazed: no second cut as they land.
+	room = await setup.call()
+	p2.global_position = Vector2(o + 2 * TILE, 14 * TILE - Player.HALF_SIZE.y - 2)
+	p1.global_position = Vector2(o + 8 * TILE, 14 * TILE - Player.HALF_SIZE.y - 2)
+	hunter = bot_at.call(room, 11.0)
+	check(await wait_until(func(): return p1.hp < 3, 300), "a hunter reaches a friend")
+	check(hunter.stun > 0.5, "and reels back dazed after the cut")
+	await _ticks(40)
+	check(p1.hp == 2, "no second cut while it is dazed")
 
 
 ## The boss fight as ten rounds of its real chain: a parried scissor dazes the bot,

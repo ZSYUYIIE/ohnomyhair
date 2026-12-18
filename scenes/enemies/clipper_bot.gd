@@ -1,6 +1,7 @@
 class_name ClipperBot
 extends CharacterBody2D
-## Melee enemy: PATROL -> STUNNED -> DEAD. Touching it hurts unless it's stunned.
+## Melee enemy: PATROL -> STUNNED -> DEAD. Touching it hurts unless it's stunned; after a
+## cut it reels back dazed for RECOIL_STUN, so it never cuts the same friend twice in a row.
 ## Origin is at the feet.
 ## hunt: instead of patrolling it walks toward the nearest friend, hops up onto a ledge
 ##   a friend stands on (one-way shelves included), and never walks off into hair dye.
@@ -19,6 +20,8 @@ const SIZE := Vector2(28, 24)
 @export var armored := false
 ## A hunter's hop: about three tiles up.
 const HOP := 640.0
+## After cutting a friend it reels back and stands dazed this long.
+const RECOIL_STUN := 0.8
 
 var direction := 1.0
 var stun := 0.0
@@ -117,7 +120,14 @@ func _hurt_touching_players() -> void:
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		var them := Rect2(p.global_position - Player.HALF_SIZE, Player.HALF_SIZE * 2.0)
 		if p.alive and me.intersects(them):
-			p.take_hit(1, 0.0, Vector2(signf(p.global_position.x - global_position.x) * 320.0, -280.0))
+			var away := signf(p.global_position.x - global_position.x)
+			var hearts := p.hp
+			p.take_hit(1, 0.0, Vector2(away * 320.0, -280.0))
+			if p.hp < hearts:
+				# It bumps back and stands dazed a moment: no second cut as you land.
+				stun = maxf(stun, RECOIL_STUN)
+				velocity.x = -away * 180.0
+				return
 
 
 func take_hit(damage: int, stun_time: float = 0.0, knockback := Vector2.ZERO) -> void:
