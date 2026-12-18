@@ -8,6 +8,8 @@ extends StaticBody2D
 
 var _timer := 0.0
 var _jam := 0.0
+## How far below it the floor is, when it isn't sitting on it: it stands on a pole.
+var _pole := 0.0
 
 
 func _ready() -> void:
@@ -16,6 +18,18 @@ func _ready() -> void:
 	collision_mask = 0
 	Player.add_rect_shape(self, Vector2(28, 28), Vector2.ZERO)
 	_timer = first_shot_delay
+	_find_floor.call_deferred()
+
+
+func _find_floor() -> void:
+	# The room's tiles get their collision a frame or two after we do.
+	for i in 2: await get_tree().physics_frame
+	if not is_inside_tree(): return
+	var ray := PhysicsRayQueryParameters2D.create(global_position, global_position + Vector2(0, 600), Layers.WORLD)
+	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+	if hit and hit.position.y - global_position.y > 30.0:
+		_pole = hit.position.y - global_position.y
+		queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -53,6 +67,9 @@ const WARNING := preload("res://assets/art/enemies/dispenser/warning.png")
 
 
 func _draw() -> void:
+	if _pole > 0.0:
+		for x in [-5.0, 5.0]: Crayon.line(self, Vector2(x, 14), Vector2(x * 1.8, _pole - 2.0), Crayon.INK, 4.0)
+		Crayon.line(self, Vector2(-16, _pole - 2.0), Vector2(16, _pole - 3.0), Crayon.INK, 5.0)
 	# The art's nozzle faces right: mirror it for left, turn it for up/down.
 	if absf(direction.x) >= absf(direction.y):
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(signf(direction.x), 1.0))

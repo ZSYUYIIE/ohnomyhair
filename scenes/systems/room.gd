@@ -48,6 +48,10 @@ func _ready() -> void:
 			_tutorials.append(child)
 			style_hint(child, view_size)
 			child.hide()
+		# Notes that only appear later (after the surprise haircut) wear the same paper.
+		elif String(child.name).ends_with("Hints"):
+			for note in child.get_children():
+				if note is Label: style_hint(note, view_size)
 	var timer := Timer.new()
 	timer.wait_time = 0.2
 	timer.timeout.connect(_update_tutorials)

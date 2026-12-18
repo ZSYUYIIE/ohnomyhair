@@ -23,18 +23,18 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="21_nt3wb"]
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="22_6ssb5"]
 
-[node name="Level02" type="Node2D" unique_id=815005126]
+[node name="Level02" type="Node2D" unique_id=1761248784]
 script = ExtResource("1_kxbgd")
 next_level = "res://scenes/levels/level_03.tscn"
 level_title = "LEVEL 2 - Return to Sender"
 
-[node name="Tiles" type="TileMapLayer" parent="." unique_id=589605675]
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=1371179779]
 tile_map_data = PackedByteArray("AAAAAAAAAAADAAMAAAABAAAAAAADAAIAAAACAAAAAAADAAIAAAADAAAAAAADAAIAAAAEAAAAAAADAAIAAAAFAAAAAAADAAIAAAAGAAAAAAADAAIAAAAHAAAAAAADAAIAAAAIAAAAAAADAAIAAAAJAAAAAAADAAIAAAAKAAAAAAADAAIAAAALAAAAAAADAAIAAAAMAAAAAAADAAIAAAANAAAAAAADAAIAAAAOAAAAAAADAAIAAAAPAAAAAAADAAIAAAAQAAAAAAADAAIAAAARAAAAAAADAAIAAAASAAAAAAADAAIAAAATAAAAAAADAAIAAAAUAAAAAAADAAIAAAAVAAAAAAADAAIAAAAWAAAAAAADAAIAAAAXAAAAAAADAAIAAAAYAAAAAAADAAIAAAAZAAAAAAADAAIAAAAaAAAAAAABAAQAAAAbAAAAAAADAAIAAAAcAAAAAAADAAIAAAAdAAAAAAADAAIAAAAeAAAAAAADAAIAAAAfAAAAAAADAAIAAAAgAAAAAAADAAIAAAAhAAAAAAACAAQAAAAAAAEAAAABAAMAAAAaAAEAAAABAAEAAAAhAAEAAAADAAEAAAAAAAIAAAABAAMAAAAaAAIAAAABAAEAAAAhAAIAAAADAAEAAAAAAAMAAAABAAMAAAAaAAMAAAABAAAAAAAhAAMAAAADAAEAAAAAAAQAAAABAAMAAAAhAAQAAAADAAEAAAAAAAUAAAABAAMAAAAhAAUAAAADAAEAAAAAAAYAAAABAAMAAAAhAAYAAAADAAEAAAAAAAcAAAABAAMAAAAaAAcAAAACAAEAAAAbAAcAAAACAAMAAAAcAAcAAAACAAMAAAAdAAcAAAACAAMAAAAeAAcAAAACAAMAAAAfAAcAAAACAAMAAAAgAAcAAAACAAMAAAAhAAcAAAABAAQAAAAAAAgAAAABAAMAAAAaAAgAAAADAAEAAAAbAAgAAAAAAAQAAAAcAAgAAAADAAMAAAAdAAgAAAACAAQAAAAeAAgAAAABAAQAAAAfAAgAAAAAAAQAAAAgAAgAAAADAAMAAAAhAAgAAAACAAQAAAAAAAkAAAABAAMAAAAWAAkAAAADAAQAAAAXAAkAAAADAAQAAAAYAAkAAAADAAQAAAAZAAkAAAADAAQAAAAaAAkAAAADAAAAAAAbAAkAAAADAAIAAAAcAAkAAAADAAIAAAAdAAkAAAADAAIAAAAeAAkAAAADAAIAAAAfAAkAAAADAAIAAAAgAAkAAAADAAIAAAAhAAkAAAADAAMAAAAAAAoAAAABAAMAAAAhAAoAAAADAAEAAAAAAAsAAAABAAMAAAATAAsAAAADAAQAAAAUAAsAAAADAAQAAAAVAAsAAAADAAQAAAAWAAsAAAADAAQAAAAhAAsAAAADAAEAAAAAAAwAAAABAAMAAAAhAAwAAAADAAEAAAAAAA0AAAABAAMAAAAhAA0AAAADAAEAAAAAAA4AAAABAAQAAAABAA4AAAACAAMAAAACAA4AAAACAAMAAAADAA4AAAACAAMAAAAEAA4AAAACAAMAAAAFAA4AAAACAAMAAAAGAA4AAAACAAMAAAAHAA4AAAACAAMAAAAIAA4AAAACAAMAAAAJAA4AAAACAAMAAAAKAA4AAAACAAMAAAALAA4AAAACAAMAAAAMAA4AAAACAAMAAAANAA4AAAACAAMAAAAOAA4AAAACAAMAAAAPAA4AAAAAAAMAAAASAA4AAAACAAEAAAATAA4AAAACAAMAAAAUAA4AAAACAAMAAAAVAA4AAAACAAMAAAAWAA4AAAACAAMAAAAXAA4AAAACAAMAAAAYAA4AAAACAAMAAAAZAA4AAAACAAMAAAAaAA4AAAACAAMAAAAbAA4AAAACAAMAAAAcAA4AAAACAAMAAAAdAA4AAAACAAMAAAAeAA4AAAACAAMAAAAfAA4AAAACAAMAAAAgAA4AAAACAAMAAAAhAA4AAAAAAAQAAAAAAA8AAAACAAQAAAABAA8AAAABAAQAAAACAA8AAAAAAAQAAAADAA8AAAADAAMAAAAEAA8AAAACAAQAAAAFAA8AAAABAAQAAAAGAA8AAAAAAAQAAAAHAA8AAAADAAMAAAAIAA8AAAACAAQAAAAJAA8AAAABAAQAAAAKAA8AAAAAAAQAAAALAA8AAAADAAMAAAAMAA8AAAACAAQAAAANAA8AAAABAAQAAAAOAA8AAAAAAAQAAAAPAA8AAAABAAMAAAASAA8AAAADAAEAAAATAA8AAAADAAMAAAAUAA8AAAACAAQAAAAVAA8AAAABAAQAAAAWAA8AAAAAAAQAAAAXAA8AAAADAAMAAAAYAA8AAAACAAQAAAAZAA8AAAABAAQAAAAaAA8AAAAAAAQAAAAbAA8AAAADAAMAAAAcAA8AAAACAAQAAAAdAA8AAAABAAQAAAAeAA8AAAAAAAQAAAAfAA8AAAADAAMAAAAgAA8AAAACAAQAAAAhAA8AAAABAAQAAAAAABAAAAADAAMAAAABABAAAAACAAQAAAACABAAAAABAAQAAAADABAAAAAAAAQAAAAEABAAAAADAAMAAAAFABAAAAACAAQAAAAGABAAAAABAAQAAAAHABAAAAAAAAQAAAAIABAAAAADAAMAAAAJABAAAAACAAQAAAAKABAAAAABAAQAAAALABAAAAAAAAQAAAAMABAAAAADAAMAAAANABAAAAACAAQAAAAOABAAAAABAAQAAAAPABAAAAAAAAQAAAAQABAAAAACAAMAAAARABAAAAACAAMAAAASABAAAAABAAQAAAATABAAAAAAAAQAAAAUABAAAAADAAMAAAAVABAAAAACAAQAAAAWABAAAAABAAQAAAAXABAAAAAAAAQAAAAYABAAAAADAAMAAAAZABAAAAACAAQAAAAaABAAAAABAAQAAAAbABAAAAAAAAQAAAAcABAAAAADAAMAAAAdABAAAAACAAQAAAAeABAAAAABAAQAAAAfABAAAAAAAAQAAAAgABAAAAADAAMAAAAhABAAAAACAAQAAAAoAAAAAAADAAMAAAApAAAAAAADAAIAAAAqAAAAAAADAAIAAAArAAAAAAADAAIAAAAsAAAAAAADAAIAAAAtAAAAAAADAAIAAAAuAAAAAAADAAIAAAAvAAAAAAADAAIAAAAwAAAAAAADAAIAAAAxAAAAAAADAAIAAAAyAAAAAAADAAIAAAAzAAAAAAADAAIAAAA0AAAAAAADAAIAAAA1AAAAAAADAAIAAAA2AAAAAAADAAIAAAA3AAAAAAADAAIAAAA4AAAAAAADAAIAAAA5AAAAAAADAAIAAAA6AAAAAAADAAIAAAA7AAAAAAADAAIAAAA8AAAAAAADAAIAAAA9AAAAAAADAAIAAAA+AAAAAAADAAIAAAA/AAAAAAADAAIAAABAAAAAAAADAAIAAABBAAAAAAADAAIAAABCAAAAAAADAAIAAABDAAAAAAADAAIAAABEAAAAAAADAAIAAABFAAAAAAADAAIAAABGAAAAAAADAAIAAABHAAAAAAADAAIAAABIAAAAAAADAAIAAABJAAAAAAACAAQAAAAoAAEAAAABAAMAAABJAAEAAAADAAEAAAAoAAIAAAABAAMAAABJAAIAAAADAAEAAAAoAAMAAAABAAMAAABJAAMAAAADAAEAAAAoAAQAAAABAAMAAABJAAQAAAADAAEAAAAoAAUAAAABAAMAAAArAAUAAAACAAAAAAAsAAUAAAACAAIAAAAtAAUAAAACAAIAAAAuAAUAAAACAAIAAAAvAAUAAAACAAIAAAAwAAUAAAAAAAIAAABJAAUAAAADAAEAAAAoAAYAAAABAAMAAABJAAYAAAADAAEAAAAoAAcAAAABAAMAAABJAAcAAAADAAEAAAAoAAgAAAABAAMAAABJAAgAAAADAAEAAAAoAAkAAAABAAMAAABJAAkAAAADAAEAAAAoAAoAAAABAAMAAAA1AAoAAAACAAEAAAA2AAoAAAACAAMAAAA3AAoAAAACAAMAAAA4AAoAAAACAAMAAAA5AAoAAAAAAAMAAAA8AAoAAAACAAEAAAA9AAoAAAACAAMAAAA+AAoAAAACAAMAAAA/AAoAAAACAAMAAABAAAoAAAACAAMAAABBAAoAAAAAAAMAAABEAAoAAAACAAEAAABFAAoAAAACAAMAAABGAAoAAAACAAMAAABHAAoAAAACAAMAAABIAAoAAAACAAMAAABJAAoAAAAAAAQAAAAoAAsAAAABAAMAAAA1AAsAAAADAAAAAAA2AAsAAAADAAIAAAA3AAsAAAADAAIAAAA4AAsAAAADAAIAAAA5AAsAAAABAAIAAAA8AAsAAAADAAEAAAA9AAsAAAABAAQAAAA+AAsAAAAAAAQAAAA/AAsAAAADAAMAAABAAAsAAAACAAQAAABBAAsAAAABAAMAAABEAAsAAAADAAEAAABFAAsAAAABAAQAAABGAAsAAAAAAAQAAABHAAsAAAADAAMAAABIAAsAAAACAAQAAABJAAsAAAABAAQAAAAoAAwAAAABAAMAAAAyAAwAAAADAAQAAAAzAAwAAAADAAQAAAA0AAwAAAADAAQAAAA6AAwAAAACAAEAAAA7AAwAAAACAAMAAAA8AAwAAAADAAMAAAA9AAwAAAACAAQAAAA+AAwAAAABAAQAAAA/AAwAAAAAAAQAAABAAAwAAAADAAMAAABBAAwAAAACAAQAAABCAAwAAAACAAMAAABDAAwAAAACAAMAAABEAAwAAAADAAMAAABFAAwAAAACAAQAAABGAAwAAAABAAQAAABHAAwAAAAAAAQAAABIAAwAAAADAAMAAABJAAwAAAACAAQAAAAoAA0AAAABAAMAAAA6AA0AAAADAAEAAAA7AA0AAAABAAQAAAA8AA0AAAAAAAQAAAA9AA0AAAADAAMAAAA+AA0AAAACAAQAAAA/AA0AAAABAAQAAABAAA0AAAAAAAQAAABBAA0AAAADAAMAAABCAA0AAAACAAQAAABDAA0AAAABAAQAAABEAA0AAAAAAAQAAABFAA0AAAADAAMAAABGAA0AAAACAAQAAABHAA0AAAABAAQAAABIAA0AAAAAAAQAAABJAA0AAAADAAMAAAAoAA4AAAABAAMAAAAvAA4AAAADAAQAAAAwAA4AAAADAAQAAAAxAA4AAAADAAQAAAAyAA4AAAADAAQAAAA6AA4AAAADAAEAAAA7AA4AAAACAAQAAAA8AA4AAAABAAQAAAA9AA4AAAAAAAQAAAA+AA4AAAADAAMAAAA/AA4AAAACAAQAAABAAA4AAAABAAQAAABBAA4AAAAAAAQAAABCAA4AAAADAAMAAABDAA4AAAACAAQAAABEAA4AAAABAAQAAABFAA4AAAAAAAQAAABGAA4AAAADAAMAAABHAA4AAAACAAQAAABIAA4AAAABAAQAAABJAA4AAAAAAAQAAAAoAA8AAAABAAMAAAA6AA8AAAADAAEAAAA7AA8AAAADAAMAAAA8AA8AAAACAAQAAAA9AA8AAAABAAQAAAA+AA8AAAAAAAQAAAA/AA8AAAADAAMAAABAAA8AAAACAAQAAABBAA8AAAABAAQAAABCAA8AAAAAAAQAAABDAA8AAAADAAMAAABEAA8AAAACAAQAAABFAA8AAAABAAQAAABGAA8AAAAAAAQAAABHAA8AAAADAAMAAABIAA8AAAACAAQAAABJAA8AAAABAAQAAAAoABAAAAADAAMAAAApABAAAAACAAMAAAAqABAAAAACAAMAAAArABAAAAACAAMAAAAsABAAAAACAAMAAAAtABAAAAACAAMAAAAuABAAAAACAAMAAAAvABAAAAACAAMAAAAwABAAAAACAAMAAAAxABAAAAACAAMAAAAyABAAAAACAAMAAAAzABAAAAACAAMAAAA0ABAAAAACAAMAAAA1ABAAAAACAAMAAAA2ABAAAAACAAMAAAA3ABAAAAACAAMAAAA4ABAAAAACAAMAAAA5ABAAAAACAAMAAAA6ABAAAAABAAQAAAA7ABAAAAAAAAQAAAA8ABAAAAADAAMAAAA9ABAAAAACAAQAAAA+ABAAAAABAAQAAAA/ABAAAAAAAAQAAABAABAAAAADAAMAAABBABAAAAACAAQAAABCABAAAAABAAQAAABDABAAAAAAAAQAAABEABAAAAADAAMAAABFABAAAAACAAQAAABGABAAAAABAAQAAABHABAAAAAAAAQAAABIABAAAAADAAMAAABJABAAAAACAAQAAABQAAAAAAADAAMAAABRAAAAAAADAAIAAABSAAAAAAADAAIAAABTAAAAAAADAAIAAABUAAAAAAADAAIAAABVAAAAAAADAAIAAABWAAAAAAADAAIAAABXAAAAAAADAAIAAABYAAAAAAADAAIAAABZAAAAAAADAAIAAABaAAAAAAADAAIAAABbAAAAAAADAAIAAABcAAAAAAADAAIAAABdAAAAAAADAAIAAABeAAAAAAADAAIAAABfAAAAAAADAAIAAABgAAAAAAADAAIAAABhAAAAAAADAAIAAABiAAAAAAADAAIAAABjAAAAAAADAAIAAABkAAAAAAADAAIAAABlAAAAAAADAAIAAABmAAAAAAADAAIAAABnAAAAAAADAAIAAABoAAAAAAADAAIAAABpAAAAAAADAAIAAABqAAAAAAABAAQAAABrAAAAAAADAAIAAABsAAAAAAADAAIAAABtAAAAAAADAAIAAABuAAAAAAADAAIAAABvAAAAAAADAAIAAABwAAAAAAADAAIAAABxAAAAAAACAAQAAABQAAEAAAABAAMAAABqAAEAAAABAAEAAABxAAEAAAADAAEAAABQAAIAAAABAAMAAABqAAIAAAABAAEAAABxAAIAAAADAAEAAABQAAMAAAABAAMAAABqAAMAAAABAAAAAABxAAMAAAADAAEAAABQAAQAAAABAAMAAABxAAQAAAADAAEAAABQAAUAAAABAAMAAABxAAUAAAADAAEAAABQAAYAAAABAAMAAABxAAYAAAADAAEAAABQAAcAAAABAAMAAABqAAcAAAACAAEAAABrAAcAAAACAAMAAABsAAcAAAACAAMAAABtAAcAAAACAAMAAABuAAcAAAACAAMAAABvAAcAAAACAAMAAABwAAcAAAACAAMAAABxAAcAAAABAAQAAABQAAgAAAABAAMAAABcAAgAAAADAAQAAABdAAgAAAADAAQAAABeAAgAAAADAAQAAABqAAgAAAADAAEAAABrAAgAAAAAAAQAAABsAAgAAAADAAMAAABtAAgAAAACAAQAAABuAAgAAAABAAQAAABvAAgAAAAAAAQAAABwAAgAAAADAAMAAABxAAgAAAACAAQAAABQAAkAAAABAAMAAABmAAkAAAADAAQAAABnAAkAAAADAAQAAABoAAkAAAADAAQAAABpAAkAAAADAAQAAABqAAkAAAADAAAAAABrAAkAAAADAAIAAABsAAkAAAADAAIAAABtAAkAAAADAAIAAABuAAkAAAADAAIAAABvAAkAAAADAAIAAABwAAkAAAADAAIAAABxAAkAAAADAAMAAABQAAoAAAABAAMAAABxAAoAAAADAAEAAABQAAsAAAABAAMAAABjAAsAAAADAAQAAABkAAsAAAADAAQAAABlAAsAAAADAAQAAABmAAsAAAADAAQAAABxAAsAAAADAAEAAABQAAwAAAABAAMAAABxAAwAAAADAAEAAABQAA0AAAABAAMAAABxAA0AAAADAAEAAABQAA4AAAABAAQAAABRAA4AAAACAAMAAABSAA4AAAACAAMAAABTAA4AAAACAAMAAABUAA4AAAACAAMAAABVAA4AAAACAAMAAABWAA4AAAACAAMAAABXAA4AAAAAAAMAAABaAA4AAAACAAEAAABbAA4AAAACAAMAAABcAA4AAAACAAMAAABdAA4AAAACAAMAAABeAA4AAAACAAMAAABfAA4AAAACAAMAAABgAA4AAAAAAAMAAABjAA4AAAACAAEAAABkAA4AAAACAAMAAABlAA4AAAACAAMAAABmAA4AAAACAAMAAABnAA4AAAACAAMAAABoAA4AAAACAAMAAABpAA4AAAACAAMAAABqAA4AAAACAAMAAABrAA4AAAACAAMAAABsAA4AAAACAAMAAABtAA4AAAACAAMAAABuAA4AAAACAAMAAABvAA4AAAACAAMAAABwAA4AAAACAAMAAABxAA4AAAAAAAQAAABQAA8AAAACAAQAAABRAA8AAAABAAQAAABSAA8AAAAAAAQAAABTAA8AAAADAAMAAABUAA8AAAACAAQAAABVAA8AAAABAAQAAABWAA8AAAAAAAQAAABXAA8AAAABAAMAAABaAA8AAAADAAEAAABbAA8AAAADAAMAAABcAA8AAAACAAQAAABdAA8AAAABAAQAAABeAA8AAAAAAAQAAABfAA8AAAADAAMAAABgAA8AAAABAAMAAABjAA8AAAADAAEAAABkAA8AAAACAAQAAABlAA8AAAABAAQAAABmAA8AAAAAAAQAAABnAA8AAAADAAMAAABoAA8AAAACAAQAAABpAA8AAAABAAQAAABqAA8AAAAAAAQAAABrAA8AAAADAAMAAABsAA8AAAACAAQAAABtAA8AAAABAAQAAABuAA8AAAAAAAQAAABvAA8AAAADAAMAAABwAA8AAAACAAQAAABxAA8AAAABAAQAAABQABAAAAADAAMAAABRABAAAAACAAQAAABSABAAAAABAAQAAABTABAAAAAAAAQAAABUABAAAAADAAMAAABVABAAAAACAAQAAABWABAAAAABAAQAAABXABAAAAAAAAQAAABYABAAAAACAAMAAABZABAAAAACAAMAAABaABAAAAABAAQAAABbABAAAAAAAAQAAABcABAAAAADAAMAAABdABAAAAACAAQAAABeABAAAAABAAQAAABfABAAAAAAAAQAAABgABAAAAADAAMAAABhABAAAAACAAMAAABiABAAAAACAAMAAABjABAAAAAAAAQAAABkABAAAAADAAMAAABlABAAAAACAAQAAABmABAAAAABAAQAAABnABAAAAAAAAQAAABoABAAAAADAAMAAABpABAAAAACAAQAAABqABAAAAABAAQAAABrABAAAAAAAAQAAABsABAAAAADAAMAAABtABAAAAACAAQAAABuABAAAAABAAQAAABvABAAAAAAAAQAAABwABAAAAADAAMAAABxABAAAAACAAQAAAA=")
 tile_set = ExtResource("2_lky54")
 
-[node name="Rooms" type="Node2D" parent="." unique_id=1094136019]
+[node name="Rooms" type="Node2D" parent="." unique_id=772287442]
 
-[node name="Room1" type="Node2D" parent="Rooms" unique_id=968689966]
+[node name="Room1" type="Node2D" parent="Rooms" unique_id=363092763]
 script = ExtResource("3_ies7a")
 title = "1 - Return to Sender"
 view_size = Vector2(1088, 544)
@@ -51,12 +51,12 @@ gates = Array[Dictionary]([{
 "name": "Ceiling bell"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room1" unique_id=787923634]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room1" unique_id=115345073]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("4_kx1rr")
 
-[node name="Exit" type="Area2D" parent="Rooms/Room1" unique_id=802347315 instance=ExtResource("5_gus8w")]
+[node name="Exit" type="Area2D" parent="Rooms/Room1" unique_id=608569851 instance=ExtResource("5_gus8w")]
 texture_filter = 2
 position = Vector2(928, 64)
 collision_layer = 0
@@ -65,37 +65,37 @@ monitorable = false
 script = ExtResource("6_xwa1x")
 size = Vector2(96, 160)
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room1" unique_id=1928993752]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room1" unique_id=937359677]
 position = Vector2(80, 426)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room1" unique_id=1099575259]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room1" unique_id=1950980740]
 position = Vector2(144, 426)
 
-[node name="GelWall" type="StaticBody2D" parent="Rooms/Room1" unique_id=979263520 groups=["breakable"] instance=ExtResource("7_6ms8u")]
+[node name="GelWall" type="StaticBody2D" parent="Rooms/Room1" unique_id=1591026274 groups=["breakable"] instance=ExtResource("7_6ms8u")]
 texture_filter = 2
 position = Vector2(192, 256)
 collision_mask = 0
 script = ExtResource("8_r2xis")
 size = Vector2(64, 192)
 
-[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room1" unique_id=186144180]
+[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room1" unique_id=1365768747]
 position = Vector2(1040, 432)
 script = ExtResource("9_cu4fk")
 interval = 2.2
 first_shot_delay = 2.0
 
-[node name="Bell" type="Area2D" parent="Rooms/Room1" unique_id=702054229]
+[node name="Bell" type="Area2D" parent="Rooms/Room1" unique_id=847582395]
 position = Vector2(544, 48)
 script = ExtResource("10_fsjua")
 
-[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room1" unique_id=947261381]
+[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room1" unique_id=332142842]
 position = Vector2(832, 128)
 script = ExtResource("11_x7wv7")
 size = Vector2(32, 96)
 
-[node name="ParryStripes" type="Node2D" parent="Rooms/Room1" unique_id=923604767]
+[node name="ParryStripes" type="Node2D" parent="Rooms/Room1" unique_id=206236283]
 
-[node name="@ColorRect@2" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1692965832]
+[node name="@ColorRect@2" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=266462763]
 offset_left = 288.0
 offset_top = 448.0
 offset_right = 298.0
@@ -103,7 +103,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@3" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1777064361]
+[node name="@ColorRect@3" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=2090993856]
 offset_left = 308.0
 offset_top = 448.0
 offset_right = 318.0
@@ -111,7 +111,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@4" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1032980129]
+[node name="@ColorRect@4" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1680193014]
 offset_left = 328.0
 offset_top = 448.0
 offset_right = 338.0
@@ -119,7 +119,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@5" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1573892907]
+[node name="@ColorRect@5" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1696105076]
 offset_left = 348.0
 offset_top = 448.0
 offset_right = 358.0
@@ -127,7 +127,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@6" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=965517233]
+[node name="@ColorRect@6" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=731624974]
 offset_left = 368.0
 offset_top = 448.0
 offset_right = 378.0
@@ -135,7 +135,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@7" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1878992637]
+[node name="@ColorRect@7" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1715179841]
 offset_left = 388.0
 offset_top = 448.0
 offset_right = 398.0
@@ -143,7 +143,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@8" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=366499364]
+[node name="@ColorRect@8" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1877251969]
 offset_left = 408.0
 offset_top = 448.0
 offset_right = 418.0
@@ -151,7 +151,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@9" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1625439798]
+[node name="@ColorRect@9" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=820138925]
 offset_left = 428.0
 offset_top = 448.0
 offset_right = 438.0
@@ -159,7 +159,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@10" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=68059286]
+[node name="@ColorRect@10" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1200828926]
 offset_left = 448.0
 offset_top = 448.0
 offset_right = 458.0
@@ -167,7 +167,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@11" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=1722407004]
+[node name="@ColorRect@11" type="ColorRect" parent="Rooms/Room1/ParryStripes" unique_id=156629952]
 offset_left = 468.0
 offset_top = 448.0
 offset_right = 478.0
@@ -175,9 +175,9 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="CatchMark" type="Node2D" parent="Rooms/Room1" unique_id=1738227004]
+[node name="CatchMark" type="Node2D" parent="Rooms/Room1" unique_id=1637492756]
 
-[node name="@ColorRect@12" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=162567987]
+[node name="@ColorRect@12" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=1192554061]
 offset_left = 512.0
 offset_top = 512.0
 offset_right = 522.0
@@ -185,7 +185,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@13" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=593067790]
+[node name="@ColorRect@13" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=899193880]
 offset_left = 532.0
 offset_top = 512.0
 offset_right = 542.0
@@ -193,7 +193,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@14" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=1815819143]
+[node name="@ColorRect@14" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=891129762]
 offset_left = 552.0
 offset_top = 512.0
 offset_right = 562.0
@@ -201,7 +201,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@15" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=828799199]
+[node name="@ColorRect@15" type="ColorRect" parent="Rooms/Room1/CatchMark" unique_id=483857773]
 offset_left = 572.0
 offset_top = 512.0
 offset_right = 582.0
@@ -209,7 +209,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="Hint10" type="Label" parent="Rooms/Room1" unique_id=1458498000]
+[node name="Hint10" type="Label" parent="Rooms/Room1" unique_id=1794577010]
 offset_left = 40.0
 offset_top = 130.0
 offset_right = 350.0
@@ -225,7 +225,7 @@ script = ExtResource("12_7873c")
 template = "{pomp}: {pomp.attack} parries scissors.
 Send the blue scissor to your friend."
 
-[node name="Hint11" type="Label" parent="Rooms/Room1" unique_id=1162597509]
+[node name="Hint11" type="Label" parent="Rooms/Room1" unique_id=133785478]
 offset_left = 330.0
 offset_top = 130.0
 offset_right = 720.0
@@ -241,39 +241,39 @@ script = ExtResource("12_7873c")
 template = "{tt}: hold {tt.skill} to catch blue scissors;
 release to toss them into the bell."
 
-[node name="Decor12" type="Node2D" parent="Rooms/Room1" unique_id=1488265382]
+[node name="Decor12" type="Node2D" parent="Rooms/Room1" unique_id=1301597873]
 z_index = -7
 position = Vector2(96, 320)
 script = ExtResource("13_ymej5")
 anchor = 1
 
-[node name="Decor13" type="Node2D" parent="Rooms/Room1" unique_id=742353135]
+[node name="Decor13" type="Node2D" parent="Rooms/Room1" unique_id=351943567]
 z_index = -7
 position = Vector2(330, 290)
 script = ExtResource("13_ymej5")
 kind = "ch2_coat_hooks"
 anchor = 1
 
-[node name="Decor14" type="Node2D" parent="Rooms/Room1" unique_id=968874562]
+[node name="Decor14" type="Node2D" parent="Rooms/Room1" unique_id=1745054445]
 z_index = -7
 position = Vector2(690, 448)
 script = ExtResource("13_ymej5")
 kind = "bottles_group"
 
-[node name="Decor15" type="Node2D" parent="Rooms/Room1" unique_id=1580661933]
+[node name="Decor15" type="Node2D" parent="Rooms/Room1" unique_id=1463824503]
 z_index = -7
 position = Vector2(560, 240)
 script = ExtResource("13_ymej5")
 kind = "big_shelf"
 anchor = 1
 
-[node name="Decor16" type="Node2D" parent="Rooms/Room1" unique_id=85878872]
+[node name="Decor16" type="Node2D" parent="Rooms/Room1" unique_id=2050303498]
 z_index = -7
 position = Vector2(890, 224)
 script = ExtResource("13_ymej5")
 kind = "plant"
 
-[node name="Room2" type="Node2D" parent="Rooms" unique_id=1934677008]
+[node name="Room2" type="Node2D" parent="Rooms" unique_id=480873629]
 position = Vector2(1280, 0)
 script = ExtResource("3_ies7a")
 title = "2 - Scissor Corridor"
@@ -291,51 +291,51 @@ gates = Array[Dictionary]([{
 "name": "Clipper bots"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room2" unique_id=122191382]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room2" unique_id=2130451892]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("14_8orqj")
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room2" unique_id=928707545]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room2" unique_id=1848607965]
 position = Vector2(48, 490)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room2" unique_id=442065847]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room2" unique_id=1484746106]
 position = Vector2(80, 490)
 
-[node name="ClipperBot" type="CharacterBody2D" parent="Rooms/Room2" unique_id=1270303321]
+[node name="ClipperBot" type="CharacterBody2D" parent="Rooms/Room2" unique_id=238675056]
 position = Vector2(272, 512)
 script = ExtResource("15_lcydj")
 
-[node name="CorridorBot" type="CharacterBody2D" parent="Rooms/Room2" unique_id=2123698125]
+[node name="CorridorBot" type="CharacterBody2D" parent="Rooms/Room2" unique_id=299978910]
 position = Vector2(720, 320)
 script = ExtResource("15_lcydj")
 patrol_range = 48.0
 
-[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room2" unique_id=1604822837]
+[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room2" unique_id=924249465]
 position = Vector2(1040, 304)
 script = ExtResource("9_cu4fk")
 
-[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room2" unique_id=1961762033]
+[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room2" unique_id=1324438866]
 position = Vector2(416, 384)
 script = ExtResource("11_x7wv7")
 size = Vector2(32, 128)
 locks = 3
 
-[node name="NearBell" type="Area2D" parent="Rooms/Room2" unique_id=988609960]
+[node name="NearBell" type="Area2D" parent="Rooms/Room2" unique_id=1585159050]
 position = Vector2(608, 48)
 script = ExtResource("10_fsjua")
 
-[node name="FarBell" type="Area2D" parent="Rooms/Room2" unique_id=1526700305]
+[node name="FarBell" type="Area2D" parent="Rooms/Room2" unique_id=1667262290]
 position = Vector2(864, 48)
 script = ExtResource("10_fsjua")
 
-[node name="LoftBell" type="Area2D" parent="Rooms/Room2" unique_id=454262161]
+[node name="LoftBell" type="Area2D" parent="Rooms/Room2" unique_id=1519230860]
 position = Vector2(192, 48)
 script = ExtResource("10_fsjua")
 
-[node name="CatchMark18" type="Node2D" parent="Rooms/Room2" unique_id=529347054]
+[node name="CatchMark18" type="Node2D" parent="Rooms/Room2" unique_id=888532595]
 
-[node name="@ColorRect@16" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=679798428]
+[node name="@ColorRect@16" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=768692011]
 offset_left = 576.0
 offset_top = 384.0
 offset_right = 586.0
@@ -343,7 +343,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@17" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=1915269589]
+[node name="@ColorRect@17" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=2068464900]
 offset_left = 596.0
 offset_top = 384.0
 offset_right = 606.0
@@ -351,7 +351,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@18" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=1049186311]
+[node name="@ColorRect@18" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=1026139216]
 offset_left = 616.0
 offset_top = 384.0
 offset_right = 626.0
@@ -359,7 +359,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@19" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=808214808]
+[node name="@ColorRect@19" type="ColorRect" parent="Rooms/Room2/CatchMark18" unique_id=944594282]
 offset_left = 636.0
 offset_top = 384.0
 offset_right = 646.0
@@ -367,9 +367,9 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="CatchMark26" type="Node2D" parent="Rooms/Room2" unique_id=29815060]
+[node name="CatchMark26" type="Node2D" parent="Rooms/Room2" unique_id=1458504057]
 
-[node name="@ColorRect@20" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=2049588911]
+[node name="@ColorRect@20" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1790471741]
 offset_left = 832.0
 offset_top = 384.0
 offset_right = 842.0
@@ -377,7 +377,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@21" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1216268488]
+[node name="@ColorRect@21" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1350249815]
 offset_left = 852.0
 offset_top = 384.0
 offset_right = 862.0
@@ -385,7 +385,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@22" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1039406909]
+[node name="@ColorRect@22" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1295885862]
 offset_left = 872.0
 offset_top = 384.0
 offset_right = 882.0
@@ -393,7 +393,7 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@23" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=854936033]
+[node name="@ColorRect@23" type="ColorRect" parent="Rooms/Room2/CatchMark26" unique_id=1797596943]
 offset_left = 892.0
 offset_top = 384.0
 offset_right = 902.0
@@ -401,9 +401,9 @@ offset_bottom = 390.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="ParryStripes" type="Node2D" parent="Rooms/Room2" unique_id=652321204]
+[node name="ParryStripes" type="Node2D" parent="Rooms/Room2" unique_id=1566510839]
 
-[node name="@ColorRect@24" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=833491485]
+[node name="@ColorRect@24" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=181776556]
 offset_left = 416.0
 offset_top = 320.0
 offset_right = 426.0
@@ -411,7 +411,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@25" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=574971092]
+[node name="@ColorRect@25" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1005149818]
 offset_left = 436.0
 offset_top = 320.0
 offset_right = 446.0
@@ -419,7 +419,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@26" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=789512728]
+[node name="@ColorRect@26" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1306093117]
 offset_left = 456.0
 offset_top = 320.0
 offset_right = 466.0
@@ -427,7 +427,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@27" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=155818850]
+[node name="@ColorRect@27" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1387742198]
 offset_left = 476.0
 offset_top = 320.0
 offset_right = 486.0
@@ -435,7 +435,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@28" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=2017266059]
+[node name="@ColorRect@28" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1140545727]
 offset_left = 496.0
 offset_top = 320.0
 offset_right = 506.0
@@ -443,7 +443,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@29" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1140269033]
+[node name="@ColorRect@29" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1043495919]
 offset_left = 516.0
 offset_top = 320.0
 offset_right = 526.0
@@ -451,7 +451,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@30" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1747280429]
+[node name="@ColorRect@30" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=799090144]
 offset_left = 536.0
 offset_top = 320.0
 offset_right = 546.0
@@ -459,7 +459,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@31" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1121156578]
+[node name="@ColorRect@31" type="ColorRect" parent="Rooms/Room2/ParryStripes" unique_id=1095520156]
 offset_left = 556.0
 offset_top = 320.0
 offset_right = 566.0
@@ -467,7 +467,7 @@ offset_bottom = 326.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="Exit" type="Area2D" parent="Rooms/Room2" unique_id=1757489890 instance=ExtResource("5_gus8w")]
+[node name="Exit" type="Area2D" parent="Rooms/Room2" unique_id=1770353917 instance=ExtResource("5_gus8w")]
 texture_filter = 2
 position = Vector2(480, 384)
 collision_layer = 0
@@ -476,15 +476,15 @@ monitorable = false
 script = ExtResource("6_xwa1x")
 size = Vector2(96, 128)
 
-[node name="Tonic" type="Area2D" parent="Rooms/Room2" unique_id=1105214315]
+[node name="Tonic" type="Area2D" parent="Rooms/Room2" unique_id=355918525]
 position = Vector2(272, 432)
 script = ExtResource("16_qfl0r")
 
-[node name="Hint15" type="Label" parent="Rooms/Room2" unique_id=149467830]
+[node name="Hint15" type="Label" parent="Rooms/Room2" unique_id=552808817]
 offset_left = 30.0
-offset_top = 215.0
+offset_top = 330.0
 offset_right = 360.0
-offset_bottom = 267.0
+offset_bottom = 382.0
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.23, 0.19, 0.25, 1)
 theme_override_colors/font_outline_color = Color(1, 0.98, 0.94, 0.9)
@@ -493,7 +493,7 @@ text = "Ring all three bells
 to open the staff door."
 autowrap_mode = 3
 
-[node name="Hint16" type="Label" parent="Rooms/Room2" unique_id=1268736633]
+[node name="Hint16" type="Label" parent="Rooms/Room2" unique_id=784827433]
 offset_left = 300.0
 offset_top = 100.0
 offset_right = 630.0
@@ -509,47 +509,47 @@ script = ExtResource("12_7873c")
 template = "Left bell: catch a scissor, keep holding
 {tt.skill} and launch {tt} onto the shelf."
 
-[node name="Decor17" type="Node2D" parent="Rooms/Room2" unique_id=298198587]
+[node name="Decor17" type="Node2D" parent="Rooms/Room2" unique_id=1882822524]
 z_index = -7
 position = Vector2(90, 260)
 script = ExtResource("13_ymej5")
 kind = "poster"
 anchor = 1
 
-[node name="Decor18" type="Node2D" parent="Rooms/Room2" unique_id=629179890]
+[node name="Decor18" type="Node2D" parent="Rooms/Room2" unique_id=1345068157]
 z_index = -7
 position = Vector2(180, 250)
 script = ExtResource("13_ymej5")
 kind = "clock"
 anchor = 1
 
-[node name="Decor19" type="Node2D" parent="Rooms/Room2" unique_id=809125656]
+[node name="Decor19" type="Node2D" parent="Rooms/Room2" unique_id=878035636]
 z_index = -7
 position = Vector2(150, 160)
 script = ExtResource("13_ymej5")
 kind = "towels"
 
-[node name="Decor20" type="Node2D" parent="Rooms/Room2" unique_id=19078455]
+[node name="Decor20" type="Node2D" parent="Rooms/Room2" unique_id=208040383]
 z_index = -7
 position = Vector2(740, 32)
 script = ExtResource("13_ymej5")
 kind = "lamp"
 anchor = 2
 
-[node name="Decor21" type="Node2D" parent="Rooms/Room2" unique_id=2059223661]
+[node name="Decor21" type="Node2D" parent="Rooms/Room2" unique_id=1542692370]
 z_index = -7
 position = Vector2(420, 170)
 script = ExtResource("13_ymej5")
 anchor = 1
 
-[node name="Decor22" type="Node2D" parent="Rooms/Room2" unique_id=798706201]
+[node name="Decor22" type="Node2D" parent="Rooms/Room2" unique_id=1935997975]
 z_index = -7
 position = Vector2(900, 210)
 script = ExtResource("13_ymej5")
 kind = "wall_shelf"
 anchor = 1
 
-[node name="Room3" type="Node2D" parent="Rooms" unique_id=521847990]
+[node name="Room3" type="Node2D" parent="Rooms" unique_id=2008328300]
 position = Vector2(2560, 0)
 script = ExtResource("3_ies7a")
 title = "3 - Double Ding"
@@ -576,12 +576,12 @@ gates = Array[Dictionary]([{
 "name": "Lever that uncovers bell B"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room3" unique_id=1079436052]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room3" unique_id=272778999]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("4_kx1rr")
 
-[node name="Exit" type="Area2D" parent="Rooms/Room3" unique_id=2049863948 instance=ExtResource("5_gus8w")]
+[node name="Exit" type="Area2D" parent="Rooms/Room3" unique_id=168135392 instance=ExtResource("5_gus8w")]
 texture_filter = 2
 position = Vector2(928, 64)
 collision_layer = 0
@@ -590,43 +590,43 @@ monitorable = false
 script = ExtResource("6_xwa1x")
 size = Vector2(96, 160)
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room3" unique_id=487633902]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room3" unique_id=2131745038]
 position = Vector2(48, 426)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room3" unique_id=314149277]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room3" unique_id=1616543451]
 position = Vector2(112, 426)
 
-[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room3" unique_id=365760412]
+[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room3" unique_id=7841827]
 position = Vector2(1040, 432)
 script = ExtResource("9_cu4fk")
 interval = 2.2
 first_shot_delay = 2.0
 
-[node name="Tonic" type="Area2D" parent="Rooms/Room3" unique_id=1287913008]
+[node name="Tonic" type="Area2D" parent="Rooms/Room3" unique_id=648805478]
 position = Vector2(624, 432)
 script = ExtResource("16_qfl0r")
 
-[node name="ClipperBot" type="CharacterBody2D" parent="Rooms/Room3" unique_id=568327567]
+[node name="ClipperBot" type="CharacterBody2D" parent="Rooms/Room3" unique_id=1722284127]
 position = Vector2(432, 448)
 script = ExtResource("15_lcydj")
 patrol_range = 64.0
 hp = 1
 
-[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room3" unique_id=767328091]
+[node name="StaffDoor" type="StaticBody2D" parent="Rooms/Room3" unique_id=1865007597]
 position = Vector2(832, 128)
 script = ExtResource("11_x7wv7")
 size = Vector2(32, 96)
 locks = 2
 
-[node name="BellA" type="Area2D" parent="Rooms/Room3" unique_id=1547435371]
+[node name="BellA" type="Area2D" parent="Rooms/Room3" unique_id=2001459139]
 position = Vector2(288, 48)
 script = ExtResource("10_fsjua")
 
-[node name="BellB" type="Area2D" parent="Rooms/Room3" unique_id=494170982]
+[node name="BellB" type="Area2D" parent="Rooms/Room3" unique_id=710325535]
 position = Vector2(576, 48)
 script = ExtResource("10_fsjua")
 
-[node name="PlateLever" type="Area2D" parent="Rooms/Room3" unique_id=976636583 instance=ExtResource("17_r1j2e")]
+[node name="PlateLever" type="Area2D" parent="Rooms/Room3" unique_id=1452221611 instance=ExtResource("17_r1j2e")]
 texture_filter = 2
 position = Vector2(432, 240)
 collision_layer = 32
@@ -635,7 +635,7 @@ monitoring = false
 script = ExtResource("18_a00rx")
 one_shot = true
 
-[node name="BellPlate" type="AnimatableBody2D" parent="Rooms/Room3" unique_id=1992016766 node_paths=PackedStringArray("trigger") instance=ExtResource("19_d0smi")]
+[node name="BellPlate" type="AnimatableBody2D" parent="Rooms/Room3" unique_id=1195536700 node_paths=PackedStringArray("trigger") instance=ExtResource("19_d0smi")]
 texture_filter = 2
 position = Vector2(544, 96)
 collision_mask = 0
@@ -643,9 +643,9 @@ script = ExtResource("20_enw54")
 move_offset = Vector2(96, 0)
 trigger = NodePath("../PlateLever")
 
-[node name="ParryStripesA" type="Node2D" parent="Rooms/Room3" unique_id=1043349949]
+[node name="ParryStripesA" type="Node2D" parent="Rooms/Room3" unique_id=2105074124]
 
-[node name="@ColorRect@32" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=133340981]
+[node name="@ColorRect@32" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=578801392]
 offset_left = 64.0
 offset_top = 448.0
 offset_right = 74.0
@@ -653,7 +653,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@33" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=938486068]
+[node name="@ColorRect@33" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=426562372]
 offset_left = 84.0
 offset_top = 448.0
 offset_right = 94.0
@@ -661,7 +661,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@34" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=987927849]
+[node name="@ColorRect@34" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=324129446]
 offset_left = 104.0
 offset_top = 448.0
 offset_right = 114.0
@@ -669,7 +669,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@35" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=992145066]
+[node name="@ColorRect@35" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=825540698]
 offset_left = 124.0
 offset_top = 448.0
 offset_right = 134.0
@@ -677,7 +677,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@36" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=1744043700]
+[node name="@ColorRect@36" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=155415197]
 offset_left = 144.0
 offset_top = 448.0
 offset_right = 154.0
@@ -685,7 +685,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@37" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=957217054]
+[node name="@ColorRect@37" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=1624256113]
 offset_left = 164.0
 offset_top = 448.0
 offset_right = 174.0
@@ -693,7 +693,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@38" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=529341202]
+[node name="@ColorRect@38" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=1374924724]
 offset_left = 184.0
 offset_top = 448.0
 offset_right = 194.0
@@ -701,7 +701,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@39" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=978261100]
+[node name="@ColorRect@39" type="ColorRect" parent="Rooms/Room3/ParryStripesA" unique_id=1869706606]
 offset_left = 204.0
 offset_top = 448.0
 offset_right = 214.0
@@ -709,9 +709,9 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="ParryStripesB" type="Node2D" parent="Rooms/Room3" unique_id=1792289074]
+[node name="ParryStripesB" type="Node2D" parent="Rooms/Room3" unique_id=259634604]
 
-[node name="@ColorRect@40" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=128189817]
+[node name="@ColorRect@40" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=658328267]
 offset_left = 352.0
 offset_top = 448.0
 offset_right = 362.0
@@ -719,7 +719,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@41" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=719247605]
+[node name="@ColorRect@41" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1643156752]
 offset_left = 372.0
 offset_top = 448.0
 offset_right = 382.0
@@ -727,7 +727,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@42" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1062373253]
+[node name="@ColorRect@42" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=233352908]
 offset_left = 392.0
 offset_top = 448.0
 offset_right = 402.0
@@ -735,7 +735,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@43" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=103171377]
+[node name="@ColorRect@43" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1698608870]
 offset_left = 412.0
 offset_top = 448.0
 offset_right = 422.0
@@ -743,7 +743,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@44" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=2038352145]
+[node name="@ColorRect@44" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=657646915]
 offset_left = 432.0
 offset_top = 448.0
 offset_right = 442.0
@@ -751,7 +751,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@45" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=179056998]
+[node name="@ColorRect@45" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=2031878134]
 offset_left = 452.0
 offset_top = 448.0
 offset_right = 462.0
@@ -759,7 +759,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@46" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1499938896]
+[node name="@ColorRect@46" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1535512997]
 offset_left = 472.0
 offset_top = 448.0
 offset_right = 482.0
@@ -767,7 +767,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@47" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1608657307]
+[node name="@ColorRect@47" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1125641562]
 offset_left = 492.0
 offset_top = 448.0
 offset_right = 502.0
@@ -775,7 +775,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@48" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1018701572]
+[node name="@ColorRect@48" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1780478500]
 offset_left = 512.0
 offset_top = 448.0
 offset_right = 522.0
@@ -783,7 +783,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="@ColorRect@49" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=2052033676]
+[node name="@ColorRect@49" type="ColorRect" parent="Rooms/Room3/ParryStripesB" unique_id=1911989107]
 offset_left = 532.0
 offset_top = 448.0
 offset_right = 542.0
@@ -791,9 +791,9 @@ offset_bottom = 454.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 
-[node name="CatchMarkA" type="Node2D" parent="Rooms/Room3" unique_id=869877920]
+[node name="CatchMarkA" type="Node2D" parent="Rooms/Room3" unique_id=1876290052]
 
-[node name="@ColorRect@50" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=1606112755]
+[node name="@ColorRect@50" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=1918913068]
 offset_left = 256.0
 offset_top = 512.0
 offset_right = 266.0
@@ -801,7 +801,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@51" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=835766227]
+[node name="@ColorRect@51" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=1282504094]
 offset_left = 276.0
 offset_top = 512.0
 offset_right = 286.0
@@ -809,7 +809,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@52" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=781579010]
+[node name="@ColorRect@52" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=156030029]
 offset_left = 296.0
 offset_top = 512.0
 offset_right = 306.0
@@ -817,7 +817,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@53" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=503272437]
+[node name="@ColorRect@53" type="ColorRect" parent="Rooms/Room3/CatchMarkA" unique_id=2120930552]
 offset_left = 316.0
 offset_top = 512.0
 offset_right = 326.0
@@ -825,9 +825,9 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="CatchMarkB" type="Node2D" parent="Rooms/Room3" unique_id=240213637]
+[node name="CatchMarkB" type="Node2D" parent="Rooms/Room3" unique_id=525364142]
 
-[node name="@ColorRect@54" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=2113615704]
+[node name="@ColorRect@54" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=149751539]
 offset_left = 544.0
 offset_top = 512.0
 offset_right = 554.0
@@ -835,7 +835,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@55" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=48691443]
+[node name="@ColorRect@55" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=1502723103]
 offset_left = 564.0
 offset_top = 512.0
 offset_right = 574.0
@@ -843,7 +843,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@56" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=299594059]
+[node name="@ColorRect@56" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=1624186022]
 offset_left = 584.0
 offset_top = 512.0
 offset_right = 594.0
@@ -851,7 +851,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="@ColorRect@57" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=349279324]
+[node name="@ColorRect@57" type="ColorRect" parent="Rooms/Room3/CatchMarkB" unique_id=120671029]
 offset_left = 604.0
 offset_top = 512.0
 offset_right = 614.0
@@ -859,7 +859,7 @@ offset_bottom = 518.0
 mouse_filter = 2
 color = Color(1, 0.37254903, 0.63529414, 1)
 
-[node name="Hint16" type="Label" parent="Rooms/Room3" unique_id=1418853699]
+[node name="Hint16" type="Label" parent="Rooms/Room3" unique_id=300034562]
 offset_left = 30.0
 offset_top = 190.0
 offset_right = 30.0
@@ -876,66 +876,66 @@ template = "BOTH bells this time. A plate
 covers the second: launch {tt}
 up to the lever to move it."
 
-[node name="Decor17" type="Node2D" parent="Rooms/Room3" unique_id=1797387858]
+[node name="Decor17" type="Node2D" parent="Rooms/Room3" unique_id=509770024]
 z_index = -7
 position = Vector2(80, 340)
 script = ExtResource("13_ymej5")
 kind = "poster"
 anchor = 1
 
-[node name="Decor18" type="Node2D" parent="Rooms/Room3" unique_id=394266235]
+[node name="Decor18" type="Node2D" parent="Rooms/Room3" unique_id=72181163]
 z_index = -7
 position = Vector2(400, 120)
 script = ExtResource("13_ymej5")
 kind = "ch2_coat_hooks"
 anchor = 1
 
-[node name="Decor19" type="Node2D" parent="Rooms/Room3" unique_id=1910623522]
+[node name="Decor19" type="Node2D" parent="Rooms/Room3" unique_id=551695054]
 z_index = -7
 position = Vector2(760, 448)
 script = ExtResource("13_ymej5")
 kind = "bottles_group"
 
-[node name="Decor20" type="Node2D" parent="Rooms/Room3" unique_id=419995516]
+[node name="Decor20" type="Node2D" parent="Rooms/Room3" unique_id=2061107996]
 z_index = -7
 position = Vector2(588, 240)
 script = ExtResource("13_ymej5")
 kind = "big_shelf"
 anchor = 1
 
-[node name="Decor21" type="Node2D" parent="Rooms/Room3" unique_id=142272480]
+[node name="Decor21" type="Node2D" parent="Rooms/Room3" unique_id=1789789288]
 z_index = -7
 position = Vector2(890, 224)
 script = ExtResource("13_ymej5")
 kind = "plant"
 
-[node name="Players" type="Node2D" parent="." unique_id=1373187291]
+[node name="Players" type="Node2D" parent="." unique_id=31788748]
 
-[node name="P1" type="CharacterBody2D" parent="Players" unique_id=1592939227 instance=ExtResource("21_nt3wb")]
+[node name="P1" type="CharacterBody2D" parent="Players" unique_id=938121163 instance=ExtResource("21_nt3wb")]
 collision_layer = 2
 collision_mask = 193
 script = ExtResource("22_6ssb5")
 
-[node name="P2" type="CharacterBody2D" parent="Players" unique_id=361687150 instance=ExtResource("21_nt3wb")]
+[node name="P2" type="CharacterBody2D" parent="Players" unique_id=189194682 instance=ExtResource("21_nt3wb")]
 collision_layer = 2
 collision_mask = 193
 script = ExtResource("22_6ssb5")
 player_id = 2
 hair = 1
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=113011139]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=825744172]
 anchor_mode = 0
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=2057274259]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1492349984]
 
-[node name="Flash" type="ColorRect" parent="UI" unique_id=468811281]
+[node name="Flash" type="ColorRect" parent="UI" unique_id=1038739878]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
-[node name="Banner" type="Label" parent="UI" unique_id=1901582298]
+[node name="Banner" type="Label" parent="UI" unique_id=1570811425]
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 40.0

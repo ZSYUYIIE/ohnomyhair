@@ -127,7 +127,7 @@ func _room_2() -> RoomBuilder:
 	rb.exit(15, 12, 3, 4)
 	rb.tonic("Tonic", 8, 13)    # on the lower shelf, for whoever paid for the first bell
 	# The first is read at the start, the second from the walkway's left end, where she is launched.
-	rb.hint("Ring all three bells\nto open the staff door.", Vector2(30, 215), Vector2(330, 52))
+	rb.hint("Ring all three bells\nto open the staff door.", Vector2(30, 330), Vector2(330, 52))
 	rb.hint("Left bell: catch a scissor, keep holding\n{tt.skill} and launch {tt} onto the shelf.", Vector2(300, 100), Vector2(330, 52))
 	rb.gate("All three ceiling bells", ["catch_toss"])
 	rb.gate("Loft bell: launch while holding a caught scissor", ["catch_toss"])

@@ -404,12 +404,6 @@ script = ExtResource("32_decor")
 kind = "lamp"
 anchor = 2
 
-[node name="Decor5" type="Node2D" parent="Rooms/Room2"]
-z_index = -7
-position = Vector2(1010, 256)
-script = ExtResource("32_decor")
-kind = "plant"
-
 [node name="Decor6" type="Node2D" parent="Rooms/Room2"]
 z_index = -7
 position = Vector2(700, 230)

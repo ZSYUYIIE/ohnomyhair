@@ -140,7 +140,6 @@ func _room_3() -> RoomBuilder:
 	rb.hint("Ride the warm air up - or launch {tt}\nto the lever: it raises a drying cart.", Vector2(400, 36), Vector2(420, 52))
 	rb.hint("Showers soak tails:\ncross when it stops.", Vector2(720, 130), Vector2(240, 52))
 	rb.decor("towels", Vector2(325, 13 * TILE))
-	rb.decor("clock", Vector2(820, 180), DecorPiece.Anchor.WALL)
 	rb.decor("bottle_tall", Vector2(608, 9 * TILE))
 	rb.decor("big_shelf", Vector2(800, 330), DecorPiece.Anchor.WALL)
 	rb.decor("mirror", Vector2(470, 320), DecorPiece.Anchor.WALL)
@@ -182,7 +181,7 @@ func _room_4() -> RoomBuilder:
 	rb.hint("The lever up there powers the big dryer.\nMind the shower at the top!", Vector2(290, 290))
 	rb.decor("wall_shelf", Vector2(290, 110), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(470, 16 * TILE))
-	rb.decor("hair_blue", Vector2(690, 16 * TILE))
-	rb.decor("mirror", Vector2(610, 330), DecorPiece.Anchor.WALL)
-	rb.decor("poster", Vector2(600, 130), DecorPiece.Anchor.WALL)
+	rb.decor("hair_blue", Vector2(764, 16 * TILE))
+	rb.decor("mirror", Vector2(790, 380), DecorPiece.Anchor.WALL)
+	rb.decor("poster", Vector2(522, 330), DecorPiece.Anchor.WALL)
 	return rb
