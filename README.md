@@ -1,146 +1,161 @@
 # Oh No My Hair
 
-2-player local co-op puzzle platformer for the World Cup of Game Development jam
-(theme: **Better Together**, bonus **Something's Off**). Godot 4.7, GDScript, 1280x720.
+A two-player, one-keyboard co-op puzzle platformer drawn in crayon.
+Made for the World Cup of Game Development jam (theme **Better Together**).
+Godot 4.7, GDScript, 1280x720.
 
-## Open the project
-1. Install **Godot 4.7.x standard** (not .NET).
-2. Godot Project Manager → **Import** → pick this folder's `project.godot` → **Import & Edit**.
-3. F5 opens the main menu (map stops unlock as you clear levels; best time and fewest deaths
-   are saved in `user://progress.cfg`). To play one level directly: open `scenes/levels/level_0N.tscn` and press F6.
+Play in the browser: itch.io _(link added after upload)_.
 
-Launch opens the painted title. **Start Game → Opening (first visit only) → Salon Map → Play**;
-the intro starts only on the first Start Game per save, including Enter on its focused button.
-Finish or skip the 39-second opening to reach the map without changing saved records.
-Select an unlocked stop; the final stop stays a mystery until cleared. In the opening,
-left click, any key or any pad button turns the page; Esc, pad B / Start or Skip ends it.
-**About** opens team credits, controls and story help.
-**Story** in chapter selection (or **I** on the title) offers opening and ending replays.
-The ending unlocks after all four chapters are cleared. Replays preserve chapter records
-and return to Story with the same map destination selected.
-After clearing all four chapters, **Rooms** on the map lists the selected chapter's rooms.
-Each room starts with its authored hair pair, ends on a room-results menu, and can be
-retried or followed by another room. Room practice never replaces full-chapter records.
-On desktop, the round button in the corner or **Esc** on the title asks before quitting; web builds have no Quit.
-Menus support arrows / Tab, Shift+Tab and Enter / Space. In chapter selection,
-**1–4** selects an unlocked chapter and **P** plays it; **Esc** goes back.
-**F1 / H** opens the shortcut guide from the title, chapters, gameplay or pause.
-In gameplay, **Esc** pauses and **R** restarts the current room. The guide lists
-both players' movement, abilities, chair interactions and help scrolling controls.
-UI art sources, licenses and integration details: [poster_ui.md](docs/art/poster_ui.md).
+## The story
 
-From a terminal (`--room=N` starts in room N of that level):
-```
-godot --path . res://scenes/levels/level_01.tscn -- --room=3
-```
+Two best friends go to the barber for new haircuts, together. The barber pops out for a
+minute and leaves his robot assistant in charge, but on the way out he spills super-grow
+tonic all over it. Snip, snap, snip: the robot won't stop, the door clicks shut, and the
+friends' hair turns into something new. His is as hard as a helmet. Hers spins round and
+round and lifts her off the floor. Holding hands, they run for the back door.
 
-## Controls (shared keyboard)
+That is how **Twin-Tails** and **Pompadour** got their names.
+
+The game opens with a 10-page picture-book story (about a minute) and ends with a 7-page one
+(35 seconds). Any key, click or pad button turns the page; Esc or Skip ends it.
+
+## Controls
+
 | | Move | Jump | Skill | Attack |
 |---|---|---|---|---|
-| P1 Twin Tails | A / D | W | G: hold to glide; grab P2 to carry them; pull levers | F: hair whip (stun) |
-| P2 Pompadour | ← / → | ↑ | K: dash (smash gel walls), or launch P1 standing on your head | L: parry scissors |
+| **Twin-Tails** (pink, left hand) | A / D | W | **G**: hold to glide, grab your friend to carry them, pull levers | **F**: hair whip (stuns) |
+| **Pompadour** (blue, right hand) | ← / → | ↑ | **K**: dash (smashes gel walls), launches a friend standing on your head | **L**: parry scissors |
 
-### Hair combos (both friends act at once)
-| Combo | Twin Tails | Pompadour | Effect |
+Down drops through a thin shelf, or lets go while being carried.
+**Esc** pauses (Resume / Restart / How to play / Map), **R** restarts the room, **F1** or **H** opens the help.
+Pompadour gets one dash per jump in the air; landing gives it back.
+
+### Doing it together
+
+| Combo | Twin-Tails | Pompadour | What happens |
 |---|---|---|---|
-| Carry | hold skill next to P2 (beside you, not on your head), glide | (hangs; can still parry) | fly over pits together |
-| Launch | stand on P2's head | skill | rider rises ~9 tiles |
-| **Sling Dash** | carry P2 through the air | skill while hanging | flung 7 tiles flat, through gel walls |
-| **Hair Catch** | hold skill: open pigtails catch a blue scissor; let go to toss it | parry first (scissor turns blue) | scissor shoots straight up, golden, rings bells |
-| **Hair-copter** | glide in a hair dryer's warm air | stand on her head | both rise at full speed (a carry rises too, at about half) |
+| Carry | hold G next to him, then glide | hangs on (can still parry) | fly over a pit together |
+| Launch | stand on his head | K | she shoots up about 9 tiles |
+| Sling Dash | carry him through the air | K while hanging | he is flung 7 tiles flat, through gel walls |
+| Hair Catch | hold G: open pigtails catch a parried (blue) scissor; let go to toss it | L first | the scissor flies straight up and rings bells |
+| Hair-copter | glide in a dryer's warm air | stand on her head | both rise fast (a carry rises too, at half speed) |
 
-Salon hazards: **hair dryers** lift a gliding twin-tails (and a friend she carries, slower) and dry
-you; **shampoo showers** soak you for 4 s (wet twin-tails can't glide, wet pompadour can't smash
-gel; a drop-and-ring meter shows the hair drying); a **growth tonic** grows 1 HP of hair back.
-Pompadour gets one dash per jump in the air; landing recharges it.
-Hot flat irons cycle cold -> warning ("!") -> red-hot; touching a hot one costs a heart and throws
-you clear. The last level ends with **Rush Hour** (three waves of robots dropping from ceiling
-vents, each adding a threat) and a 10-HP, three-phase assistant boss. At 6 HP,
-alternating showers and roaming shelf-to-floor minions join the fight; at 3 HP,
-the showers and reinforcements speed up. The central dryer restores wet hair.
-Up to four growth tonics appear for a wounded team at phase breaks, after three
-minion kills, or at critical health, with a 16-second cooldown and one bottle at a time.
-Hair is the health bar: every hit snips a puff of hair off (hearts in the HUD); a soaked friend
-turns a washed-out blue and drips.
+## The salon
 
-Design notes: `docs/design/refinement.md`.
+- **Hair is your health.** Each friend has 3 hearts; every hit snips a puff off. Lose them all
+  and it's a *Bad haircut!*: restart the room or go back to the map.
+- **Hair dye** pools cost a heart and send that friend back to where they came into the room.
+- **Hair gel** walls need a dash to smash, and some grow back.
+- **Levers**, **bells** and **staff doors** open the way. Some levers only hold for a few seconds.
+- **Showers** soak you all the way to the floor. Wet hair is heavy: Twin-Tails can't glide,
+  Pompadour bounces off gel, and you both jump lower. Hair dries on its own in 7 seconds.
+- **Hair dryers** lift a glider in their warm air and dry you if you stand at the nozzle.
+  A pouring shower stops the warm air.
+- **Water valves**: one dash and the showers piped to it stop for a few seconds
+  (the drops by the wheel count down).
+- **Rolling dryers**: one dash and the dryer rolls along the floor until a wall or a
+  wooden wedge stops it. Its air rises to whatever is above it.
+- **Hot flat irons** go cold → "!" → red-hot. Touching a hot one costs a heart.
+- **Growth tonic** grows one heart of hair back.
 
-While carried, press down to let go. Hold down to drop through a one-way platform.
-**Esc** pauses (Resume / Restart room / Main menu). **R** restarts the current room - also from the
-death popup and the pause menu. Clearing a level shows its time and deaths in a banner and goes
-straight on to the next level. The first final clear plays the supplied 25-second
-ending CG, then opens the results screen with **Play again** and **Main menu**.
-Later clears go straight to results. In either CG, any key / click / controller button
-advances a panel; Esc, controller B / Start, or Skip goes straight to the destination.
-Seen flags persist even when skipped; reset progress resets both flags.
-If either friend dies, a popup offers **Restart room** or **Main menu**. Restarting rebuilds the
-whole room - enemies, bells, doors, gel and levers reset - while the level's time and death count
-carry on. The bottom bar shows each friend's haircut, hearts and keys, plus level, room, time and deaths.
-Skill/attack follow the **haircut**, not the player: if hair gets swapped, so do the powers.
+## Four chapters, fifteen rooms
 
-Edit in Project Settings → Input Map. In code: `player.pressed("skill")` / `Input.is_action_pressed("p1_left")`.
+| Chapter | Rooms | What it's about |
+|---|---|---|
+| 1 Fresh Cut | Mirror, Mirror · The Washing Basin · The Gel Curtain · Split Ends | gliding, carrying, launching, smashing gel |
+| 2 Return to Sender | Return to Sender · Scissor Corridor · Double Ding | parrying scissors, Hair Catch, ringing bells |
+| 3 Wash & Blow-Dry | Blow-Dry Bar · Shampoo Station · Rinse & Repeat · Spin Cycle | showers, dryers, water valves, the rolling dryer |
+| 4 The Assistant | Closing Time · The Chair · Rush Hour · The Runaway Assistant | everything at once |
 
-## Run the tests
+**Rush Hour** (4-3) is three waves of robots dropping from the ceiling vents. Three boards are
+nailed across the exit and one falls off with each wave cleared. A red "!" warns of every wave.
+Robots that bump you stop to think for a moment instead of chasing you into the dye. A whipped,
+dazed robot can be knocked flying into the dye.
 
-### The escape story
+**The Runaway Assistant** (4-4) is the final exam. The robot can only be hurt while it's dazed:
+stomping its head takes 2, a dash takes 1, and a whip keeps it dazed a second longer.
+Each phase adds a new way to daze it, one from each chapter: parry its scissors back, lure it
+into a gel wall, open a valve so the shower shorts it out, and toss a scissor up to ring the bell.
 
-Two friends arrive at closing time for a haircut. The barber leaves them with his robot
-assistant. One snip too many reveals their hair powers; the robot locks the front door.
-Pompadour protects Twin-Tails, she spots the service route, and they choose to escape together.
+Clearing a chapter plays a short scene with "Clear!" and your time. Clearing the last one
+plays the ending.
 
-The campaign follows the same two friends through **Fresh Cut → Return to Sender →
-Wash & Blow-Dry → The Assistant**. The finale keeps its internal `level_06.tscn` path and
-stable save ID, but is chapter 4 in the game. Chairs and damaging boss scissors can swap
-their two familiar haircuts; both players must reach each exit.
+## Menus
 
-**Perm Day, Extensions and Style Lab are retired.** Their source art, abilities, scenes and
-tests are preserved under [`archive/four_haircut_prototype`](archive/four_haircut_prototype/README.md),
-excluded from Godot by `.gdignore`. The playable roster and portraits use only the original
-Twin-Tails and Pompadour artwork. Story and visual direction:
-[`docs/design/story_escape.md`](docs/design/story_escape.md).
+- **New Game / Continue / About** are drawn on the cover. There are three save slots;
+  Continue shows each save's picture, place and time.
+- A new save plays the opening story once, then opens the **map**. Click the friends' next stop to start.
+- **Story** on the map replays the opening, and the ending once all four chapters are cleared.
+- **Rooms** on the map (after all four chapters) lets you replay any single room. It never
+  changes your chapter records.
+- **About** has three pages: Controls, Combos and Credits.
+- Menus work with the mouse, arrows / Tab and Enter. On the map, **1–4** picks a chapter and **P** plays it.
+- The desktop build has a Quit button; the web build doesn't.
 
-Room checkpoints are automatic. Restarting restores the authored spawn positions and
-starting haircuts. Only the normal-sized surprise chair in The Assistant remains; it swaps roles.
+## Running it from source
 
-### Automated checks
-Each test plays through a level with simulated input; exit code 0 = pass.
-`test_combos.gd` checks each hair combo (and that the solo shortcut fails) in a bare arena.
+1. Install **Godot 4.7.x standard** (not .NET).
+2. Import `project.godot` in the Project Manager, or once from a terminal:
+   `godot --headless --editor --import --path .`
+3. F5 opens the title. To jump into one room:
+
 ```
-godot --headless --path . --script res://tests/test_menu.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_opening.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_ending.gd
-godot --headless --path . --script res://tests/test_postgame.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_navigation.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_levers.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_combos.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_level_01.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_level_02.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_level_03.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_level_06.gd
-godot --headless --path . --script res://tests/test_gates.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_checkpoints.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_boss_pairs.gd
-godot --headless --fixed-fps 60 --path . --script res://tests/test_story_roster.gd
+godot --path . res://scenes/levels/level_06.tscn -- --room=3
 ```
-On a fresh checkout run `godot --headless --path . --import` once first.
+
+`--room=N` counts from 1. Chapter 4 lives in `level_06.tscn` (its save ID is older than the
+chapter order).
+
+## Tests
+
+Each test plays the game with simulated input and exits with 0 when it passes.
+Headless (18):
+
+```
+godot --headless --fixed-fps 60 --audio-driver Dummy --path . --script res://tests/test_<name>.gd
+```
+
+`<name>` is one of: menu, navigation, opening, ending, postgame, levers, combos, level_01,
+level_02, level_03, level_06, gates, checkpoints, boss_pairs, story_roster, clips,
+boss_attacks, boss_encounter.
+
+Three tests need a window (drop `--headless`): `test_ui_layout`, `test_map_selection`, `test_room_text`.
+
+The level tests can also play like a clumsy human: set `SLOPPY=1` and `SEED=1` (2, 3…)
+before running `test_level_01/02/03/06`.
+
+CI (`.github/workflows/crayon-validation.yml`) runs most of them on Godot 4.8 for Linux.
+
+## Web export
+
+`export_presets.cfg` has one **Web** preset: single-threaded, no SharedArrayBuffer needed,
+output `build/web/index.html`. `tests/`, `tools/`, `docs/`, `art_src/` and `archive/` are
+left out of the export.
+
+```
+godot --headless --path . --export-release "Web" build/web/index.html
+```
+
+Zip the *contents* of `build/web/` so that `index.html` sits at the root of the ZIP.
+On itch.io, choose the HTML project kind and mark the upload "This file will be played in the browser".
+Notes from the earlier submission: [`docs/releases/2026-10-19.md`](docs/releases/2026-10-19.md).
 
 ## Repo layout
-- `scenes/player/` — the shared Player and the two story haircuts (`abilities/`)
-- `scenes/props/`, `scenes/enemies/` — barber-shop props and enemies: chair-pump levers, salon
-  counters, regrowing hair-gel, dye basins, hot flat irons, service bells, staff doors, scissor
-  dispensers, clipper bots, the barber bot
-- `scenes/systems/salon_decor.gd` — background mirrors, lamps and barber poles for each room
-- `scenes/systems/progress.gd` — level list, unlocks and best times
-- `scenes/ui/` — main menu, bottom-bar HUD, death / pause / results menu, shared UI theme
-- `scenes/systems/` — `Level` (rooms, respawn, room-to-room camera) and `Room`; `WaveArena` (robot waves through ceiling vents)
-- `scenes/levels/` — generated level scenes
-- `tools/` — `build_level_0N.gd` generate the level scenes (rerunning overwrites them),
-  `make_greybox_tiles.gd` paints the salon tile atlas,
-  `measure_metrics.gd` prints jump/glide/carry/launch reach for sizing gaps
-- `assets/art/` — hand-drawn art: character animation strips + SpriteFrames, L1 tiles, room walls
-  and prop textures. Style, asset list and how to rebuild them: `docs/art/l1_art_direction.md`
-- `art_src/` — source character sheets (ignored by Godot); `tools/art/*.py` turn them and the L1
-  world art into `assets/art/` (Python 3 + Pillow), `tools/build_character_frames.gd` makes the SpriteFrames
-- `docs/levels/`, `docs/design/`, `docs/art/` — level design docs, the mechanics refinement notes and the art direction
-- `tests/` — headless playthrough tests
-- `.claude/skills`, `.agents/skills`, `skills-lock.json` — AI agent skills (Godot, platformer, combat, camera, web export)
+
+- `scenes/player/`: the shared Player and the two haircuts (`abilities/`)
+- `scenes/props/`: levers, gel walls, doors, dye, hot irons, showers, dryers, water valves, rolling dryer, tonic
+- `scenes/enemies/`: clipper bots, scissor launchers, scissors and the barber bot (the boss)
+- `scenes/systems/`: `Level` and `Room` (rooms, respawn, camera), `WaveArena` (Rush Hour),
+  `BossEncounter` (the finale), `Progress` (chapters, saves, records)
+- `scenes/ui/`: cover, map, HUD, menus, help, story pages and clear scenes
+- `scenes/levels/`: the four chapters
+- `assets/`: all art, fonts and sound
+- `tools/`: level builders and art/audio scripts. `build_level_01/02/03.gd` regenerate
+  chapters 1–3. **Chapter 4 (`level_06.tscn`) is hand-tuned: don't run `build_level_06.gd`.**
+- `tools/art/`: the crayon art scripts (`make_title.py`, `make_story.py`, `make_crayon_set.py`,
+  `fit_friends.py` and more; Python 3 with numpy, scipy and Pillow). Several older scripts
+  there would overwrite the current art: check `docs/art/` before running anything.
+- `art_src/`: source drawings, ignored by Godot
+- `docs/design/`: design notes, room by room in `compact_rooms_2026-12-17.md`
+- `tests/`: the tests above
+- `archive/`: retired prototypes, ignored by Godot
