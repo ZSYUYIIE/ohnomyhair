@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5h516hw4xuyo"
-path="res://.godot/imported/cutscene_01_closing_time.png-6122e287dd0782b48dbaea4611c02aa7.ctex"
+uid="uid://m6ddy5m5dwt7"
+path="res://.godot/imported/cutscene_03_tonic_splash.png-98fa86f9fc05abc2358b03e70d8d6ba5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_01_closing_time.png"
-dest_files=["res://.godot/imported/cutscene_01_closing_time.png-6122e287dd0782b48dbaea4611c02aa7.ctex"]
+source_file="res://assets/art/opening/cutscene_03_tonic_splash.png"
+dest_files=["res://.godot/imported/cutscene_03_tonic_splash.png-98fa86f9fc05abc2358b03e70d8d6ba5.ctex"]
 
 [params]
 

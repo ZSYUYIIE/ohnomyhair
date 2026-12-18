@@ -10,15 +10,15 @@
     140
   ],
   "skip": "any_key",
-  "total_seconds": 57.0,
+  "total_seconds": 52.0,
   "shots": [
     {
       "id": "01",
       "duration_seconds": 5.0,
-      "image": "cutscene/panels/cutscene_01_closing_time.png",
-      "subtitle": "One evening, just before closing time, Twin-Tails and Pompadour hurried in for a brand-new haircut.",
+      "image": "cutscene/panels/cutscene_01_the_plan.png",
+      "subtitle": "Two best friends had a plan: today they would get new haircuts, together.",
       "framing": "wide",
-      "emotion": "joy_and_surprise",
+      "emotion": "joy",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
@@ -32,105 +32,105 @@
       "id": "02",
       "duration_seconds": 6.0,
       "image": "cutscene/panels/cutscene_02_robot_assistant.png",
-      "subtitle": "\"I'll only be a minute,\" said the barber. \"My little robot will take good care of you.\"",
-      "framing": "medium_wide",
-      "emotion": "curiosity_and_doubt",
+      "subtitle": "\"I must pop out for a minute,\" said the barber. \"My robot will look after you.\"",
+      "framing": "wide",
+      "emotion": "calm",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "03",
       "duration_seconds": 5.5,
-      "image": "cutscene/panels/cutscene_03_good_hair_day.png",
-      "subtitle": "So they climbed into the big red chairs, sat very still, and waited to look wonderful.",
-      "framing": "two_person_closeup",
-      "emotion": "happy_anticipation",
+      "image": "cutscene/panels/cutscene_03_tonic_splash.png",
+      "subtitle": "But on his way out, he bumped a bottle of super-grow tonic. Splash! Right onto the robot. Fizz! Pop!",
+      "framing": "medium",
+      "emotion": "surprise",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "04",
-      "duration_seconds": 5.5,
-      "image": "cutscene/panels/cutscene_04_robot_malfunction.png",
-      "subtitle": "But something inside the robot went fizz, and then pop, and it grinned a great big grin.",
-      "framing": "robot_eye_extreme_closeup",
-      "emotion": "mechanical_glitch",
+      "duration_seconds": 5.0,
+      "image": "cutscene/panels/cutscene_04_snip_snap.png",
+      "subtitle": "Snip, snap, snip! Too much here, too little there, and it would not stop.",
+      "framing": "wide",
+      "emotion": "chaos",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "05",
       "duration_seconds": 4.5,
-      "image": "cutscene/panels/cutscene_05_hair_burst.png",
-      "subtitle": "Snip, snap, snip! It cut and it cut, and it would not stop.",
-      "framing": "graphic_detail",
-      "emotion": "comic_impact",
+      "image": "cutscene/panels/cutscene_05_oh_no.png",
+      "subtitle": "They looked in the mirror. \"Oh no, my hair!\"",
+      "framing": "medium",
+      "emotion": "shock",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "06",
-      "duration_seconds": 5.0,
-      "image": "cutscene/panels/cutscene_06_power_hair_reveal.png",
-      "subtitle": "Then a very strange thing happened: their hair began to dance, all by itself!",
-      "framing": "reaction_closeup",
-      "emotion": "crying_and_fear",
+      "duration_seconds": 5.5,
+      "image": "cutscene/panels/cutscene_06_door_lock.png",
+      "subtitle": "They ran for the door. Click! \"Not finished yet,\" said the robot.",
+      "framing": "wide",
+      "emotion": "fear",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "07",
-      "duration_seconds": 5.0,
-      "image": "cutscene/panels/cutscene_07_door_lock.png",
-      "subtitle": "Click went the lock on the front door. The robot did not want them to leave.",
-      "framing": "door_lock_closeup",
-      "emotion": "trapped",
+      "duration_seconds": 5.5,
+      "image": "cutscene/panels/cutscene_07_boing.png",
+      "subtitle": "Snip! went the scissors - and boing! they bounced right off. His new hair was as hard as a helmet!",
+      "framing": "medium",
+      "emotion": "courage",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
       "id": "08",
-      "duration_seconds": 6.0,
-      "image": "cutscene/panels/cutscene_08_protect_friend.png",
-      "subtitle": "\"You leave my friend alone!\" said Pompadour, and stood up as tall as tall could be.",
-      "framing": "medium_wide",
-      "emotion": "anger_and_fear",
+      "duration_seconds": 5.0,
+      "image": "cutscene/panels/cutscene_08_whoosh.png",
+      "subtitle": "Whoosh! Her new hair spun round and round, and up she floated.",
+      "framing": "wide",
+      "emotion": "wonder",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
@@ -142,43 +142,27 @@
     },
     {
       "id": "09",
-      "duration_seconds": 5.5,
-      "image": "cutscene/panels/cutscene_09_another_way.png",
-      "subtitle": "\"Look!\" whispered Twin-Tails. \"There's another door, right at the back.\"",
-      "framing": "discovery_closeup",
-      "emotion": "recognition",
-      "suggested_camera": {
-        "zoom_start": 1.0,
-        "zoom_end": 1.1,
-        "anchor_normalized": [
-          0.5,
-          0.5
-        ]
-      }
-    },
-    {
-      "id": "10",
       "duration_seconds": 4.0,
-      "image": "cutscene/panels/cutscene_10_trust_me.png",
-      "subtitle": "\"Hold my hand, and don't let go.\"",
-      "framing": "decision_two_shot",
+      "image": "cutscene/panels/cutscene_09_trust_me.png",
+      "subtitle": "\"Hold my hand, and don't let go!\"",
+      "framing": "close",
       "emotion": "trust",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,
         "anchor_normalized": [
           0.5,
-          0.5
+          0.8
         ]
       }
     },
     {
-      "id": "11",
-      "duration_seconds": 5.0,
-      "image": "cutscene/panels/cutscene_11_escape_together.png",
-      "subtitle": "And off they ran, as fast as their silly new hair could carry them.",
-      "framing": "running_medium_wide",
-      "emotion": "shared_action",
+      "id": "10",
+      "duration_seconds": 6.0,
+      "image": "cutscene/panels/cutscene_10_escape.png",
+      "subtitle": "And off they flew to the back door. That is how Twin-Tails and Pompadour got their names!",
+      "framing": "wide",
+      "emotion": "joy",
       "suggested_camera": {
         "zoom_start": 1.0,
         "zoom_end": 1.1,

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3q3qwmgxb1gd"
-path="res://.godot/imported/cutscene_03_good_hair_day.png-60a3d072917dc9cb83d86134095a9a2c.ctex"
+uid="uid://b2752ndvd7wak"
+path="res://.godot/imported/cutscene_07_boing.png-faebbd980acbb46a01f00c84192eb27d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_03_good_hair_day.png"
-dest_files=["res://.godot/imported/cutscene_03_good_hair_day.png-60a3d072917dc9cb83d86134095a9a2c.ctex"]
+source_file="res://assets/art/opening/cutscene_07_boing.png"
+dest_files=["res://.godot/imported/cutscene_07_boing.png-faebbd980acbb46a01f00c84192eb27d.ctex"]
 
 [params]
 

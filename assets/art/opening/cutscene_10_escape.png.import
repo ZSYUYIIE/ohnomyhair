@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://davnemomwfx6n"
-path="res://.godot/imported/cutscene_07_door_lock.png-08e82c15d93e915a5b9c67bb350c2f89.ctex"
+uid="uid://c60lox52dqfir"
+path="res://.godot/imported/cutscene_10_escape.png-c8188f20166709c4d837aeb88c89b115.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_07_door_lock.png"
-dest_files=["res://.godot/imported/cutscene_07_door_lock.png-08e82c15d93e915a5b9c67bb350c2f89.ctex"]
+source_file="res://assets/art/opening/cutscene_10_escape.png"
+dest_files=["res://.godot/imported/cutscene_10_escape.png-c8188f20166709c4d837aeb88c89b115.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2w086uqkgbyh"
-path="res://.godot/imported/cutscene_09_another_way.png-05c6af8869b537fa955881b775f5ed04.ctex"
+uid="uid://dskc2ssa6foxl"
+path="res://.godot/imported/cutscene_01_the_plan.png-d8f0b03c949917829d6807f3b7155197.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_09_another_way.png"
-dest_files=["res://.godot/imported/cutscene_09_another_way.png-05c6af8869b537fa955881b775f5ed04.ctex"]
+source_file="res://assets/art/opening/cutscene_01_the_plan.png"
+dest_files=["res://.godot/imported/cutscene_01_the_plan.png-d8f0b03c949917829d6807f3b7155197.ctex"]
 
 [params]
 

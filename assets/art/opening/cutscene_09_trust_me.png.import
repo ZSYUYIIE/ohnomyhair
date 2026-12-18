@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://51vq5rgs3hit"
-path="res://.godot/imported/cutscene_05_hair_burst.png-0aa930fbc99ebb87549a23f36a4a7d19.ctex"
+uid="uid://cqxnrdlgj6pjs"
+path="res://.godot/imported/cutscene_09_trust_me.png-d1e6feb6d9586a237d9987c15a05baa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_05_hair_burst.png"
-dest_files=["res://.godot/imported/cutscene_05_hair_burst.png-0aa930fbc99ebb87549a23f36a4a7d19.ctex"]
+source_file="res://assets/art/opening/cutscene_09_trust_me.png"
+dest_files=["res://.godot/imported/cutscene_09_trust_me.png-d1e6feb6d9586a237d9987c15a05baa4.ctex"]
 
 [params]
 

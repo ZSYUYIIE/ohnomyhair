@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpi8jf7innrbm"
-path="res://.godot/imported/cutscene_06_power_hair_reveal.png-a8542af4bcd88bef275505b931467620.ctex"
+uid="uid://dy0stjw0hcrxq"
+path="res://.godot/imported/cutscene_04_snip_snap.png-1011247b6d12e23607c113867f0a2750.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/opening/cutscene_06_power_hair_reveal.png"
-dest_files=["res://.godot/imported/cutscene_06_power_hair_reveal.png-a8542af4bcd88bef275505b931467620.ctex"]
+source_file="res://assets/art/opening/cutscene_04_snip_snap.png"
+dest_files=["res://.godot/imported/cutscene_04_snip_snap.png-1011247b6d12e23607c113867f0a2750.ctex"]
 
 [params]
 
