@@ -82,10 +82,15 @@ func _hunt() -> void:
 	if _drop_left > 0.0:
 		_drop_left -= get_physics_process_delta_time()
 		if _drop_left <= 0.0: set_collision_mask_value(8, true)
-	if not is_on_floor(): return
+	if not is_on_floor():
+		# In the air it never steers out over the dye (a friend up on a shelf above the pit
+		# used to lure hunters off the rim).
+		if _over_dye(global_position.x + direction * (SIZE.x * 0.5 + 6.0)):
+			velocity.x = 0.0
+		return
 	var above := feet < global_position.y - 40.0
 	var below := feet > global_position.y + 40.0
-	if above and (absf(dx) < 3.0 * 32.0 or is_on_wall()):
+	if above and (absf(dx) < 3.0 * 32.0 or is_on_wall()) and not _hop_meets_dye():
 		velocity.y = -HOP
 	elif below and absf(dx) < 2.0 * 32.0 and _drop_left <= 0.0:
 		# Down through a one-way shelf (Layers.PLATFORMS is bit 8).
@@ -93,6 +98,27 @@ func _hunt() -> void:
 		_drop_left = 0.3
 	elif _dye_ahead():
 		velocity.x = 0.0
+
+
+## A hop carries it about two tiles forward: true if any of that lands over dye.
+func _hop_meets_dye() -> bool:
+	for step in [SIZE.x * 0.5 + 6.0, 40.0, 64.0, 88.0]:
+		if _over_dye(global_position.x + direction * step):
+			return true
+	return false
+
+
+## True when, straight down from x (at its feet's height), dye comes before any floor.
+func _over_dye(x: float) -> bool:
+	var from := Vector2(x, global_position.y - 6.0)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 640), collision_mask)
+	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+	var floor_y: float = hit.position.y if not hit.is_empty() else INF
+	for pool in get_tree().get_nodes_in_group("dye_pools"):
+		var r := Rect2(pool.global_position, pool.size)
+		if x >= r.position.x - 4.0 and x <= r.end.x + 4.0 and r.position.y > from.y and r.position.y <= floor_y + 2.0:
+			return true
+	return false
 
 
 ## True when the next step forward has no floor under it and hair dye somewhere below.

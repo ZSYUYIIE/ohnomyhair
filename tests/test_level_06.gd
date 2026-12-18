@@ -173,8 +173,10 @@ func _room_3() -> void:
 		if wave == 0:
 			check(level.get_node("UI").get_children().any(func(n): return n is Sprite2D and n.texture == Level.ALERT) and not level.banner.text.begins_with("WAVE"),
 					"R3: a wave is announced by a red ! - no words")
+		if wave == 0:
+			check(dispenser.process_mode == Node.PROCESS_MODE_INHERIT and is_equal_approx(dispenser.interval, 4.0), "R3: wave 1 wakes the dispenser, slowly")
 		if wave == 1:
-			check(dispenser.process_mode == Node.PROCESS_MODE_INHERIT, "R3: wave 2 wakes the scissor dispenser")
+			check(dispenser.process_mode == Node.PROCESS_MODE_INHERIT and is_equal_approx(dispenser.interval, 2.6), "R3: wave 2 speeds the dispenser up")
 		if wave == 2:
 			check(iron.active, "R3: wave 3 heats the flat irons")
 			check(arena.robots.all(func(r): return not is_instance_valid(r) or r.armored), "R3: wave 3 robots wear helmets")
@@ -319,6 +321,32 @@ func _rush_unit_checks() -> void:
 	hunter = bot_at.call(room, 9.0)
 	await _ticks(300)
 	check(is_instance_valid(hunter) and hunter.global_position.x < o + 14 * TILE, "a hunter stops at the dye pit's edge")
+
+	# Friends up on the top tier over the pit never lure hunters off the rim into the dye.
+	room = await setup.call()
+	for p in [p1, p2]: p.make_invincible(600.0)
+	p1.global_position = Vector2(o + 15 * TILE, 8 * TILE - Player.HALF_SIZE.y - 2)
+	p2.global_position = Vector2(o + 17 * TILE, 8 * TILE - Player.HALF_SIZE.y - 2)
+	var lured: Array[ClipperBot] = []
+	for col in [11.0, 12.5, 19.0, 20.5]:
+		lured.append(bot_at.call(room, col))
+	await _ticks(420)
+	check(lured.all(func(b): return is_instance_valid(b)), "hunters under friends on the top tier stay out of the dye")
+
+	# Camping out of reach: after a few seconds a robot drops from the vent above them.
+	room = await setup.call()
+	var arena: WaveArena = room.get_node("Waves")
+	arena.is_cleared = false
+	arena._started = true
+	arena.wave = 0
+	arena._wait = 0.0
+	for p in [p1, p2]: p.make_invincible(600.0)
+	p1.global_position = Vector2(o + 15 * TILE, 8 * TILE - Player.HALF_SIZE.y - 2)
+	p2.global_position = Vector2(o + 17 * TILE, 8 * TILE - Player.HALF_SIZE.y - 2)
+	var below: ClipperBot = bot_at.call(room, 3.0)
+	arena.robots.append(below)
+	check(await wait_until(func(): return arena.robots_left() >= 2, 360), "camping on the top tier brings a robot down from the vent above")
+	check(arena.robots.any(func(r): return is_instance_valid(r) and absf(r.global_position.x - (o + 16 * TILE)) < 4 * TILE), "the extra robot drops right by the campers")
 
 	# Helmets: a dash only shoves (here into the wall); whipped first, the dash scraps it.
 	room = await setup.call()

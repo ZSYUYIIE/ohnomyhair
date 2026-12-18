@@ -405,7 +405,7 @@ gates = Array[Dictionary]([{
 "name": "Three waves of clipper bots that hunt you down"
 }, {
 "any": PackedStringArray("parry"),
-"name": "Dispenser on the upper tier (wave 2)"
+"name": "Dispenser sweeping the upper tier (from wave 1)"
 }, {
 "any": PackedStringArray("whip"),
 "name": "Helmet bots: whip, then dash (wave 3)"
@@ -473,13 +473,19 @@ waves = Array[Dictionary]([{
 "aim": 1,
 "drops": [6, 26],
 "hunt": true,
-"tonic": [14, 18]
+"intervals": {
+"Dispenser": 4.0
+},
+"tonic": [14, 18],
+"wake": ["Dispenser"]
 }, {
 "aim": 1,
 "drops": [4, 16, 28],
 "hunt": true,
-"tonic": [14, 18],
-"wake": ["Dispenser"]
+"intervals": {
+"Dispenser": 2.6
+},
+"tonic": [14, 18]
 }, {
 "aim": 1,
 "armored": true,
