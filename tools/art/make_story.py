@@ -57,7 +57,7 @@ def kid(pg, who, x, y, arms=(), legs=(), hips=(0, 46), k=1.0, flip=False, anim="
     pg.pen(body); pg.put(head(who, anim, f, flip, k), x - 224 * k, y - CHIN[who] * k)
 
 # --- the robot: the one from the boss room, kind until something goes pop ------------------
-def robot(p, x, feet=G, kind=False, left=((-48, -176), (-58, -150)), right=((46, -176), (58, -150)), k=1.0, lean=0, scissors=()):
+def robot(p, x, feet=G, mood="cross", left=((-48, -176), (-58, -150)), right=((46, -176), (58, -150)), k=1.0, lean=0, scissors=()):
     q = lambda pts: [(x + (u + lean * -v / 260) * k, feet + v * k) for u, v in pts]; one = lambda u, v: q([(u, v)])[0]
     line(p, q([(-18, -78), (-24, -14)])); line(p, q([(18, -78), (24, -14)]))
     for u in (-32, 32): p.blob(q(M.ell(u, -7, 24, 10)), INK, MINT, 5, T, .97)
@@ -72,12 +72,32 @@ def robot(p, x, feet=G, kind=False, left=((-48, -176), (-58, -150)), right=((46,
     line(p, q([(-38, -138), (38, -138)]), INK, .6, .1); line(p, q([(-41, -106), (41, -106)]), INK, .6, .1)
     line(p, q([(0, -258), (1, -288)]), INK, .65, .1); p.blob(q(M.ell(1, -302, 15, 14)), INK, RED, 4, T, .97)
     face = M.soft([(-64, -240), (0, -258), (64, -244), (74, -212), (62, -176), (0, -167), (-62, -175), (-74, -212)]); p.blob(q(face), INK, MINT, 7.5, T, .97)
-    for u in (-25, 27): p.blob(q(M.ell(u, -216, 6, 6.5)), INK, INK, 3, T)
-    if kind: p.curve(q([(-17, -194), (-7, -187), (6, -186), (19, -194)]), INK, .65, .15); return
-    line(p, q([(-44, -240), (-15, -225)]), INK, .9, .1); line(p, q([(46, -241), (17, -225)]), INK, .9, .1)
-    grin = q([(-46, -204), (-20, -196), (4, -194), (28, -197), (50, -206), (40, -185), (20, -177), (0, -175), (-20, -177), (-37, -186)]); p.paper(grin, 1).paper(grin, 1)
-    p.curve(grin + [grin[0]], INK, .6); p.curve(q([(-41, -194), (-20, -186), (3, -184), (24, -187), (44, -196)]), INK, .35)
-    for u in (-26, -11, 4, 19, 33): line(p, q([(u, -198), (u, -178 if abs(u) < 25 else -182)]), INK, .35, .05)
+    dot = lambda u, v, r=6: p.blob(q(M.ell(u, v, r, r + .5)), INK, INK, 3, T)
+    def grin(top=-204, bot=-175, w=46):
+        g = q([(-w, top), (-20, top + 8), (4, top + 10), (28, top + 7), (w + 4, top - 2), (40, bot - 10), (20, bot - 2), (0, bot), (-20, bot - 2), (-37, bot - 11)]); p.paper(g, 1).paper(g, 1); p.curve(g + [g[0]], INK, .6)
+        mid = (top + bot) / 2; p.curve(q([(-w + 5, mid + 4), (-20, mid + 11), (3, mid + 12), (24, mid + 10), (w, mid + 2)]), INK, .35)
+        for u in (-26, -11, 4, 19, 33): line(p, q([(u, top + 6), (u, bot - 3)]), INK, .35, .05)
+    brows = lambda: (line(p, q([(-44, -240), (-15, -225)]), INK, .9, .1), line(p, q([(46, -241), (17, -225)]), INK, .9, .1))
+    if mood == "kind":
+        dot(-25, -216); dot(27, -216); p.curve(q([(-17, -194), (-7, -187), (6, -186), (19, -194)]), INK, .65, .15)
+    elif mood == "fizz":  # something went pop: spinning eyes, a wobbly mouth, sparks
+        for u in (-25, 27): p.curve(q([(u + 7 * np.cos(a) * (1 - a / 14), -216 + 7 * np.sin(a) * (1 - a / 14)) for a in np.linspace(0, 12, 22)]), INK, .55, .05)
+        p.curve(q([(-30, -188), (-16, -195), (-2, -186), (12, -195), (26, -186)]), INK, .65, .1)
+        for a, b in (((-78, -250), (-96, -266)), ((80, -250), (98, -268)), ((86, -205), (108, -206))): line(p, q([a, b]), INK, .8, .1)
+    elif mood == "giggle":  # snip, snap: eyes shut with glee
+        for u in (-25, 27): p.curve(q([(u - 11, -212), (u, -222), (u + 11, -212)]), INK, .7, .1)
+        grin(-202, -172, 44)
+    elif mood == "smug":  # one brow up, a crooked little grin
+        line(p, q([(-44, -236), (-12, -228)]), INK, .9, .1); line(p, q([(46, -246), (17, -232)]), INK, .9, .1); dot(-22, -214, 5); dot(30, -214, 5)
+        g = q([(-30, -196), (0, -194), (36, -202), (28, -184), (0, -180), (-22, -185)]); p.paper(g, 1); p.curve(g + [g[0]], INK, .55)
+        for u in (-12, 4, 20): line(p, q([(u, -196), (u, -182)]), INK, .3, .05)
+    elif mood == "oops":  # they got away
+        line(p, q([(-42, -232), (-14, -242)]), INK, .9, .1); line(p, q([(44, -232), (16, -242)]), INK, .9, .1)
+        for u in (-25, 27): p.curve(q(M.ell(u, -216, 10, 11, 0, 372, 14)), INK, .6, .1); dot(u, -214, 4)
+        o = q(M.ell(2, -188, 12, 10, 0, 372, 14)); p.paper(o, 1); p.hatch(o, (110, 40, 34), 3, -50, .8, 0); p.curve(o, INK, .6, .1)
+        for u, v in ((-86, -226), (84, -230)): p.blob(q(M.soft([(u, v - 13), (u + 7, v + 2), (u, v + 9), (u - 7, v + 2)], 3)), (50, 130, 214), (150, 205, 246), 3.5, .6, .97)
+    else:  # cross
+        brows(); dot(-25, -216); dot(27, -216); grin()
 def shears(p, x, y, deg, k=.6):
     """Steel blades, gold handles; (x, y) is the screw."""
     at = lambda pts, d: M.turn([(u * k, v * k) for u, v in pts], d, x, y)
@@ -149,7 +169,7 @@ def _(g):
 @page("opening/cutscene_02_robot_assistant")
 def _(g):
     g.pen(floor, 130, 1150).pen(chair, 1040).pen(barber, 250, arms=(((-30, -150), (-44, -190)), ((30, -96), (44, -74))), legs=((-34, 0), (28, 0)), flip=False)
-    g.pen(robot, 490, kind=True, right=((52, -160), (74, -188))); stand(g, "twin_tails", "idle", 0, 710); stand(g, "pompadour", "idle", 0, 880)
+    g.pen(robot, 490, mood="kind", right=((52, -160), (74, -188))); stand(g, "twin_tails", "idle", 0, 710); stand(g, "pompadour", "idle", 0, 880)
 @page("opening/cutscene_03_good_hair_day")
 def _(g):
     g.pen(floor, 250, 1040).pen(mirror, 930, k=1.15).pen(chair, 440, 1.65).pen(chair, 690, 1.65)
@@ -158,19 +178,19 @@ def _(g):
 def _(g):
     def bolts(p):
         for z in ([(330, 230), (410, 200), (385, 268), (480, 244), (440, 320)], [(850, 150), (926, 190), (880, 232), (968, 262), (912, 316)], [(820, 424), (890, 408), (868, 466), (940, 450)]): line(p, z, GOLD, 1.1, .3)
-    g.pen(floor, 420, 860).pen(robot, 640, left=((-76, -176), (-108, -228)), right=((76, -176), (108, -228)), k=1.15, scissors=(((-112, -262), -104), ((112, -262), -76))).pen(bolts)
+    g.pen(floor, 420, 860).pen(robot, 640, mood="fizz", left=((-76, -176), (-108, -228)), right=((76, -176), (108, -228)), k=1.15, scissors=(((-112, -262), -104), ((112, -262), -76))).pen(bolts)
 @page("opening/cutscene_05_hair_burst")
 def _(g):
     g.pen(floor, 220, 1080).pen(chair, 360, 1.65).pen(chair, 590, 1.65)
     kid(g, "twin_tails", 360, 344, hips=(2, 50), **SIT); kid(g, "pompadour", 590, 344, hips=(2, 50), **SIT)
-    g.pen(robot, 880, left=((-72, -196), (-112, -224)), right=((64, -176), (92, -230)), lean=-14, scissors=(((-146, -240), 196), ((98, -264), -80))).pen(snips, (220, 80, 760, 330), 34)
+    g.pen(robot, 880, mood="giggle", left=((-72, -196), (-112, -224)), right=((64, -176), (92, -230)), lean=-14, scissors=(((-146, -240), 196), ((98, -264), -80))).pen(snips, (220, 80, 760, 330), 34)
 @page("opening/cutscene_06_power_hair_reveal")
 def _(g):
     g.pen(floor, 300, 980); stand(g, "twin_tails", "glide", 1, 470, G - 34, k=1.25); stand(g, "pompadour", "jump", 2, 800, G - 30, k=1.25)
     g.pen(rays, 470, 170, 5, 60, 100).pen(rays, 820, 180, 5, 70, 108)
 @page("opening/cutscene_07_door_lock")
 def _(g):
-    g.pen(floor, 210, 1080).pen(salon, 610, lock=True).pen(robot, 470, right=((70, -156), (112, -140)), lean=8)
+    g.pen(floor, 210, 1080).pen(salon, 610, lock=True).pen(robot, 470, mood="smug", right=((70, -156), (112, -140)), lean=8)
 @page("opening/cutscene_08_protect_friend")
 def _(g):
     g.pen(floor, 210, 1080); stand(g, "twin_tails", "idle", 0, 330, k=1.1); stand(g, "pompadour", "parry", 2, 570, k=1.1)
@@ -186,7 +206,7 @@ def _(g):
     kid(g, "pompadour", 780, G - 138, arms=(((36, 34), (86, 40)), ((-26, 24), (-42, 44))), legs=(((-14, 64), (-24, 80)), ((16, 62), (14, 80))), k=1.6, flip=True)
 @page("opening/cutscene_11_escape_together")
 def _(g):
-    g.pen(floor, 120, 1160); door(g, 930, True); g.pen(robot, 230, right=((70, -186), (104, -206)), left=((-40, -186), (-66, -216)), lean=12, scissors=(((140, -216), -10),))
+    g.pen(floor, 120, 1160); door(g, 930, True); g.pen(robot, 230, mood="oops", right=((70, -186), (104, -206)), left=((-40, -186), (-66, -216)), lean=12, scissors=(((140, -216), -10),))
     stand(g, "twin_tails", "run", 1, 600); stand(g, "pompadour", "run", 0, 800)
     g.pen(lambda p: [line(p, [(x, y), (x + 52, y - 3)], INK, .5, .2) for x, y in ((430, 400), (410, 440), (440, 474))])
 

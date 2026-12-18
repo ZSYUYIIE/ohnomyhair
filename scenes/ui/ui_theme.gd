@@ -207,6 +207,7 @@ static func pointed_at(button: Button) -> bool:
 	return not button.disabled and (button.has_focus() if using_keys else button.is_hovered())
 
 
-static func focus_if_visible(button: Button) -> void:
-	if is_instance_valid(button) and button.is_inside_tree() and button.is_visible_in_tree() and not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+## Called deferred, so the button may be gone by then: that is fine.
+static func focus_if_visible(button: Variant) -> void:
+	if is_instance_valid(button) and button is Button and button.is_inside_tree() and button.is_visible_in_tree() and not button.disabled and button.focus_mode != Control.FOCUS_NONE:
 		button.grab_focus()

@@ -16,7 +16,7 @@
       "id": "01",
       "duration_seconds": 5.0,
       "image": "cutscene/panels/cutscene_01_closing_time.png",
-      "subtitle": "One evening, just before closing time, two best friends hurried in for a brand-new haircut.",
+      "subtitle": "One evening, just before closing time, Twin-Tails and Pompadour hurried in for a brand-new haircut.",
       "framing": "wide",
       "emotion": "joy_and_surprise",
       "suggested_camera": {
@@ -128,7 +128,7 @@
       "id": "08",
       "duration_seconds": 6.0,
       "image": "cutscene/panels/cutscene_08_protect_friend.png",
-      "subtitle": "\"You leave my friend alone!\" said the one with the blue hair, and stood up as tall as tall could be.",
+      "subtitle": "\"You leave my friend alone!\" said Pompadour, and stood up as tall as tall could be.",
       "framing": "medium_wide",
       "emotion": "anger_and_fear",
       "suggested_camera": {
@@ -144,7 +144,7 @@
       "id": "09",
       "duration_seconds": 5.5,
       "image": "cutscene/panels/cutscene_09_another_way.png",
-      "subtitle": "\"Look!\" whispered the one with the pink hair. \"There's another door, right at the back.\"",
+      "subtitle": "\"Look!\" whispered Twin-Tails. \"There's another door, right at the back.\"",
       "framing": "discovery_closeup",
       "emotion": "recognition",
       "suggested_camera": {

@@ -125,9 +125,17 @@ func _paint_loop(b: Button, loop: Rect2) -> void:
 		b.draw_texture_rect(LOOP, at, false)
 
 ## The loop follows the mouse; keyboard focus only shows it once keys are being used.
+## The words of whichever confirm is open: they show their loop on hover or with the keys.
+func _confirm_words() -> Array:
+	var words := []
+	for holder in [_quit_confirm] + _stack.map(func(s): return s.node):
+		if is_instance_valid(holder) and holder.visible: words.append_array(holder.find_children("*", "Button", true, false))
+	return words
+
 func _input(event: InputEvent) -> void:
 	if UiTheme.note_input(event):
 		for b in _menu_buttons: b.queue_redraw()
+		for b in _confirm_words(): b.queue_redraw()
 		_map_view.show_pointed()
 		for b in [_opening_button, _chapter_back, _map_view.rooms_button]: b.queue_redraw()
 
@@ -161,12 +169,14 @@ func _build_quit_confirm() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	box.add_child(row)
-	_quit_stay = _button("Stay", _close_quit_confirm)
-	_quit_stay.custom_minimum_size = Vector2(150, 56)
-	UiTheme.primary(_quit_stay)
+	# Words on the paper, like the pause menu's: a yellow loop marks the one pointed at.
+	_quit_stay = UiTheme.word("Stay", 40)
+	_quit_stay.custom_minimum_size = Vector2(190, 72)
+	_quit_stay.pressed.connect(_close_quit_confirm)
 	row.add_child(_quit_stay)
-	var leave := _button("Quit", func(): get_tree().quit())
-	leave.custom_minimum_size = Vector2(150, 56)
+	var leave := UiTheme.word("Quit", 40)
+	leave.custom_minimum_size = Vector2(190, 72)
+	leave.pressed.connect(func(): get_tree().quit())
 	row.add_child(leave)
 	var pair: Array[Button] = [_quit_stay, leave]
 	UiTheme.focus_loop(pair)
@@ -420,22 +430,17 @@ func _confirm(title: String, body: String, yes_text: String, yes: Callable) -> v
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
 	box.add_child(row)
-	var keep := Button.new()
+	var keep := UiTheme.word("Keep it", 38)
 	keep.name = "Keep"
-	keep.text = "Keep it"
-	keep.custom_minimum_size = Vector2(190, 58)
+	keep.custom_minimum_size = Vector2(230, 72)
 	keep.pressed.connect(_pop_screen)
-	UiTheme.wire_button(keep)
 	row.add_child(keep)
-	var go := Button.new()
+	var go := UiTheme.word(yes_text, 38)
 	go.name = "Confirm"
-	go.text = yes_text
-	go.custom_minimum_size = Vector2(190, 58)
-	go.add_theme_color_override("font_color", UiTheme.PINK.darkened(0.25))
-	go.add_theme_color_override("font_hover_color", UiTheme.PINK.darkened(0.25))
-	go.add_theme_color_override("font_focus_color", UiTheme.PINK.darkened(0.25))
+	go.custom_minimum_size = Vector2(230, 72)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		go.add_theme_color_override(state, UiTheme.PINK.darkened(0.25))
 	go.pressed.connect(yes)
-	UiTheme.wire_button(go)
 	row.add_child(go)
 	var pair: Array[Button] = [keep, go]
 	UiTheme.focus_loop(pair)

@@ -101,7 +101,26 @@ func _on_body_entered(body: Node) -> void:
 			body.take_hit(DAMAGE, 0.0, Vector2(signf(direction.x) * 280.0, -240.0))
 			if restyles and body is Player and body.alive and body.hp < hp_before:
 				body.restyle_next.call_deferred()
-	queue_free()
+		queue_free()
+		return
+	_stick()
+
+
+## Into a wall or a gel curtain: it stays there a moment, quivering, then fades, so it is
+## plain where it went. Nothing can touch it any more.
+var _stuck := 0.0
+func _stick() -> void:
+	if _stuck > 0.0: return
+	_stuck = 0.001
+	remove_from_group("scissors")
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	set_physics_process(false)
+	Sound.play("land", 0.05, -10.0)
+	var fade := create_tween()
+	fade.tween_interval(0.35)
+	fade.tween_property(self, "modulate:a", 0.0, 0.3)
+	fade.tween_callback(queue_free)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -119,12 +138,21 @@ var _snip := 0.0
 
 
 func _process(delta: float) -> void:
-	_snip += delta
+	if _stuck > 0.0:
+		_stuck += delta
+		rotation = direction.angle() + sin(_stuck * 70.0) * 0.12 * maxf(0.0, 1.0 - _stuck * 2.5)
+	else:
+		_snip += delta
 	queue_redraw()
 
 
 func _draw() -> void:
-	if not holder:
+	if _stuck > 0.0:
+		# A little crayon burst where the tip went in.
+		for i in 5:
+			var ray := Vector2.from_angle(PI * 0.5 + (i - 2) * 0.55) * (1.0 + _stuck * 30.0)
+			Crayon.line(self, Vector2(26, 0) + ray * 8.0, Vector2(26, 0) + ray * 15.0, Color(Crayon.GOLD, maxf(0.0, 1.0 - _stuck * 3.0)), 2.2)
+	elif not holder:
 		# Speed lines trail behind the finger loops.
 		for i in 3:
 			var y := (i - 1) * 7.0
