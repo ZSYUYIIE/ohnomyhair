@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_room_text.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_room_text_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	DirAccess.make_dir_recursive_absolute("res://.godot/room-text")
 	for dimensions in [Vector2i(960, 540), Vector2i(1280, 800)]:
 		DisplayServer.window_set_size(dimensions)
@@ -49,18 +52,18 @@ func _check_hints(level: Level, title: String) -> void:
 	var hints: Array[Label] = []
 	for child in level.rooms[level.room_index].find_children("*", "Label", true, false):
 		if child.is_visible_in_tree(): hints.append(child)
-	check(hints.size() >= 1 and hints.size() <= 2, title + ": only one or two useful floating prompts")
+	check(hints.size() <= 1, title + ": at most one contextual prompt")
 	var fit := true
 	var separate := true
 	var hud: Hud = level.get_children().filter(func(n): return n is Hud)[0]
 	for i in hints.size():
 		var hint := hints[i]
 		var rect: Rect2 = hint.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, hint.size)
-		fit = fit and root.get_visible_rect().encloses(rect) and rect.end.y < hud._cards.position.y and hint.get_minimum_size().y <= hint.size.y + 1
+		fit = fit and root.get_visible_rect().encloses(rect) and rect.position.y >= Hud.HEADER_HEIGHT - 1 and hint.get_minimum_size().y <= hint.size.y + 1
 		for j in range(i + 1, hints.size()):
 			var other: Rect2 = hints[j].get_global_transform_with_canvas() * Rect2(Vector2.ZERO, hints[j].size)
 			separate = separate and not rect.intersects(other)
-	check(fit and separate, title + ": prompts fit above the HUD without overlapping each other")
+	check(fit and separate, title + ": prompts fit below the HUD without overlapping each other")
 
 func settle() -> void:
 	for frame in 15: await process_frame

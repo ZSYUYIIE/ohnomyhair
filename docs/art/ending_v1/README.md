@@ -1,5 +1,10 @@
 # Ending CG integration
 
+> Since 2026-12-18 both stories are redrawn in the game's own crayon by `tools/art/make_story.py`
+> (same seven scenes, same file names) with picture-book captions, 35 seconds in all; the opening
+> is 57. The ending plays after every finale clear and returns to the map. The rest of this page
+> describes the supplied v1 assets.
+
 Source: the user-supplied `ohnomyhair_ending_assets_v1.zip`. The seven original
 1280×720 PNGs are in `assets/art/ending/`; their SHA-256 hashes match the supplied
 `asset_manifest.json`. This folder retains the supplied timeline, storyboard and

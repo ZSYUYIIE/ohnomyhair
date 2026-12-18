@@ -30,6 +30,28 @@ var _struck: Array[Node] = []
 var _parry_pose := 0.0  # how long the parry animation still shows
 var _cannonball := false
 var _air_dash_used := false
+var _dash_frame := -100
+
+
+## Dashing now, or a dash began within the last couple of frames (one straight into a
+## wall ends at once): what valves and dryer carts listen for.
+func rammed_recently() -> bool:
+	return _dash_left > 0.0 or Engine.get_physics_frames() - _dash_frame <= 2
+
+
+func dash_direction() -> float:
+	return _dash_dir
+
+
+## Stop a dash short (it bounced off something too big to ram).
+func cancel_dash() -> void:
+	_dash_left = 0.0
+	_slinging = false
+
+
+## The physics frame the latest dash began on (one dash = one hit).
+func dash_started_frame() -> int:
+	return _dash_frame
 
 
 func _init() -> void:
@@ -90,6 +112,7 @@ func is_slinging() -> bool:
 
 
 func _start_dash(direction: float, seconds: float) -> void:
+	_dash_frame = Engine.get_physics_frames()
 	Sound.play("dash")
 	_cannonball = false
 	_dash_left = seconds

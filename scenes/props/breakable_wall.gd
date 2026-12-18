@@ -68,18 +68,4 @@ func _player_inside() -> bool:
 
 
 func _draw() -> void:
-	var gel := Color("9be7d8")
-	PropArt.gloss(self, Rect2(Vector2.ZERO, size), Color("68d8c3"), 13)
-	draw_line(Vector2(8, 17), Vector2(8, size.y - 15), Color("cefff1"), 3, true)
-	for i in range(19, int(size.y) - 10, 27):
-		draw_circle(Vector2(size.x * 0.65, i), 3.2, Color("cafff0"))
-	if requires_cannonball:
-		for y in range(12, int(size.y) - 8, 36):
-			draw_line(Vector2(6, y), Vector2(size.x - 6, y), Color("ee9a42"), 7)
-	if regrow_time > 0.0:
-		# Drips along the bottom edge: this gel grows back.
-		var x := 10.0
-		while x < size.x - 8.0:
-			draw_circle(Vector2(x, size.y + 1.0), 4.0, Color("2b2140"))
-			draw_circle(Vector2(x, size.y), 2.6, gel)
-			x += 18.0
+	draw_texture_rect(PropArt.sized("gel", size), PropArt.sized_rect(size), false)

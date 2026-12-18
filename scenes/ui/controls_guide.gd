@@ -1,103 +1,104 @@
 extends Control
-## Shared help for title and pause. Keyboard focus stays inside the guide.
+## Help for the title and the pause menu: one sheet of paper with three pages and hardly a
+## sentence. The keys on a drawn keyboard, the combos acted out, and who made the game.
 
 signal closed
+const DESIGN := Vector2(1672, 941)
+const ComboDemo := preload("res://scenes/ui/combo_demo.gd")
+const BACK := preload("res://assets/art/ui/map/back.png")
+const PAGES := ["Controls", "Combos", "Credits"]
+const COLORS := {Player.Hair.TWIN_TAILS: Color("d62886"), Player.Hair.POMPADOUR: Color("2860d6")}
+const KEYS := {Player.Hair.TWIN_TAILS: "pink", Player.Hair.POMPADOUR: "blue"}
+const DUSTY := Color("be928f")
+## The keyboard: where the first row starts, and how far apart the keys are.
+const CORNER := Vector2(132, 372)
+const PITCH := 93.0
+const ROWS := [["QWERTYUIOP", 0.0], ["ASDFGHJKL", 24.0], ["ZXCVBNM", 72.0]]
+const ARROWS := Vector2(1268, 465)
+## Words hang below the keyboard on this baseline.
+const WORDS := 724.0
+## text, middle of its baseline, size, quiet
+const CREDITS := [["NPC Union", Vector2(836, 300), 126, false], ["GameJamPlus 26/27  -  Singapore", Vector2(836, 380), 50, true],
+	["Hongshan", Vector2(560, 496), 74, false], ["e1471281@u.nus.edu", Vector2(560, 560), 38, true],
+	["Zuyi", Vector2(1112, 496), 74, false], ["e1471323@u.nus.edu", Vector2(1112, 560), 38, true]]
+const BOSS := preload("res://assets/art/enemies/boss/walk.png")
 
-var _tabs: TabContainer
-var _close: Button
+## The haircuts of the left-hand and the right-hand player: keys stay, moves follow the hair.
+var pair := [Player.Hair.TWIN_TAILS, Player.Hair.POMPADOUR]
+var tab := 0
+var tabs: Array[Button] = []
+var back: Button
+var canvas: Control
+var _page: Control
+var _friends: Node2D
+var _combos: Control
+var _art := {}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.16, 0.10, 0.22, 0.68)
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(1080, 620)
-	panel.add_theme_stylebox_override("panel", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 4, 26, 18))
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	panel.add_child(box)
-	box.add_child(UiTheme.heading("A little teamwork goes a long way.", 34))
-	box.add_child(UiTheme.label("Skills follow the haircut. Mouse wheel / Page Down to scroll for more.", 20, UiTheme.MUTED))
-	_tabs = TabContainer.new()
-	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(_tabs)
-	var basics := _page("The basics")
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	basics.add_child(row)
-	row.add_child(_player_keys(1))
-	row.add_child(_player_keys(2))
-	basics.add_child(_text("THE GOAL", "Both friends must stand in the green exit to leave a room.\nHearts are your hair: lose them all and you both restart the room.", 20))
-	basics.add_child(_text("ROOM SHORTCUTS", "Esc  Pause / resume     R  Restart room\nHold S / ↓ to drop through shelves. Press down to let go when carried.", 20))
-	basics.add_child(_text("LEVERS", "Twin-Tails: tap skill near a lever to move its platform. Tap again to bring it back. Holding the key does not repeatedly switch it.", 20))
-	var combos := _page("Hair combos")
-	for entry in [
-		["01  CARRY & GLIDE", "Twin-Tails: hold skill beside your friend to pick them up. Jump and keep holding to glide together."],
-		["02  LAUNCH", "Twin-Tails stands on Pompadour's head. Pompadour presses skill to launch her up."],
-		["03  SLING DASH", "While hanging in midair, Pompadour presses skill to fling through gel. Twin-Tails follows the gap."],
-		["04  HAIR CATCH", "Pompadour parries. Twin-Tails holds skill on the ground to catch the blue scissor; release to toss up."],
-		["05  WARM AIR", "Glide into a hair dryer to rise - carrying your friend too, just slower. Riding on her head goes up fastest."],
-	]:
-		combos.add_child(_text(entry[0], entry[1], 18))
-	var styles := _page("Story & checkpoints")
-	for entry in [
-		["01  ONE SNIP TOO MANY", "Two friends arrive at closing time, hoping for a fresh look. The barber leaves them with his robot assistant. Something's off: the assistant cuts too much, and their hair reveals unexpected powers."],
-		["02  THE DOOR LOCKS", "The robot locks the front door and turns its scissors towards them. Pompadour steps in to protect Twin-Tails. She notices another way through the salon."],
-		["03  TRUST ME", "They choose to run together. Glide, carry, launch and parry through the service rooms. Both friends must reach each green exit; nobody gets left behind."],
-		["04  THE SERVICE ROUTE", "Fresh Cut leads to Return to Sender, then Wash & Blow-Dry. These are rooms along the escape, where the same two friends learn to use their new powers together."],
-		["05  THE ASSISTANT", "The assistant has 10 HP. Parry scissors or bait a wall crash, then stomp its glowing head. At 6 HP, alternating showers and roaming backup join in; at 3 HP they speed up. Dry wet hair in the central warm air. Green tonics restore one heart: up to four appear for a wounded team at phase breaks, after three minion kills, or at critical health, with a cooldown."],
-		["ROOM CHECKPOINTS", "Reaching the next room sets your restart point automatically. R restarts that room with its starting haircuts, health and obstacles restored."],
-		["SOMETHING'S OFF...", "The surprise chair and the assistant's damaging scissors can swap your two haircuts. Your movement keys stay yours; skills follow the haircut. Check your portrait and skill hints, then help each other adapt."],
-	]:
-		styles.add_child(_text(entry[0], entry[1], 18))
-	var about := _page("About")
-	about.add_child(UiTheme.heading("Oh No My Hair!", 38))
-	about.add_child(_text("CREATED FOR", "GameJamPlus 26/27\nNPC Union\nSingapore", 26))
-	about.add_child(_text("BAD HAIR. GOOD FRIENDS.", "One bad haircut. Two good friends. Escape the salon together.\nUse the other tabs for controls, hair combos and checkpoints.", 23))
-	var navigation := _page("Shortcuts")
-	for entry in [
-		["ALL MENUS", "Arrow keys / Tab: move focus. Shift + Tab: previous control.\nEnter / Space: activate the focused button. Mouse: point and click."],
-		["TITLE & CHAPTERS", "Start Game: intro on the first visit only, then map. I or Story: replay opening / ending (ending unlocks after completion). Rooms unlocks after all chapters are cleared. Room replays keep chapter records unchanged. F1 / H: open this shortcut guide. Esc on the title: quit (desktop).\nChapter menu: ← / → or 1–4 (also numpad) selects an unlocked chapter. P plays it. Esc goes back."],
-		["PLAYING & PAUSING", "Esc: pause / resume. R: restart the current room, including from pause or death.\nF1 / H: pause and open help. Esc from help returns to pause; Esc again resumes."],
-		["CHECKPOINTS & TEAMWORK", "Room checkpoints are automatic. The surprise chair in The Assistant swaps your haircuts when you pass it.\nHold S / ↓ to drop through shelves; press down to let go when carried."],
-		["STORY & HELP", "CGs: click, any key or controller button turns the page. Esc, controller B / Start or Skip ends it. Automatic CGs run once per save; Story replays return to the collection.\nIn help: Page Up / Page Down or mouse wheel scrolls. Focus the tabs and use ← / → to switch pages. Esc / F1 / H closes help."],
-	]:
-		navigation.add_child(_text(entry[0], entry[1], 20))
-	_close = Button.new()
-	_close.text = "Got it  /  Esc"
-	_close.custom_minimum_size.y = 48
-	_close.pressed.connect(dismiss)
-	box.add_child(_close)
-	var bar := _tabs.get_tab_bar()
-	_tabs.add_theme_stylebox_override("tab_selected", UiTheme.card(Color("f9e39b"), UiTheme.WALNUT, 2, 8, 10))
-	_tabs.add_theme_stylebox_override("tab_unselected", UiTheme.card(Color("eee6e1"), Color("c5b9c5"), 1, 8, 10))
-	_tabs.add_theme_color_override("font_selected_color", UiTheme.INK)
-	_tabs.add_theme_color_override("font_unselected_color", UiTheme.MUTED)
-	_tabs.add_theme_stylebox_override("tab_focus", theme.get_stylebox("focus", "Button"))
-	bar.focus_mode = Control.FOCUS_ALL
-	bar.focus_next = _close.get_path()
-	bar.focus_previous = _close.get_path()
-	bar.focus_neighbor_bottom = _close.get_path()
-	_close.focus_next = bar.get_path()
-	_close.focus_previous = bar.get_path()
-	_close.focus_neighbor_top = bar.get_path()
-	_close.focus_neighbor_bottom = bar.get_path()
-	_close.focus_neighbor_left = _close.get_path()
-	_close.focus_neighbor_right = _close.get_path()
+	for kind in ["blank", "pink", "blue", "gold"]:
+		for i in [1, 2, 3]: _art["%s_%d" % [kind, i]] = load("res://assets/art/ui/help/key_%s_%d.png" % [kind, i])
+	_art.esc = load("res://assets/art/ui/help/key_esc.png")
+	var paper := TextureRect.new()
+	paper.texture = GroundArt.PAPER
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(paper)
+	canvas = Control.new()
+	canvas.size = DESIGN
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(canvas)
+	_page = Control.new()
+	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.draw.connect(_paint)
+	canvas.add_child(_page)
+	_friends = Node2D.new()
+	_friends.material = Player.paper_face()
+	_friends.draw.connect(_paint_friends)
+	canvas.add_child(_friends)
+	_combos = ComboDemo.new()
+	canvas.add_child(_combos)
+	back = UiTheme.word("", 10)
+	back.position = Vector2(20, 20)
+	back.size = Vector2(140, 93)
+	back.draw.connect(func():
+		if UiTheme.pointed_at(back): Crayon.loop(back, Rect2(-14, -14, 168, 118), Crayon.GOLD, 8.0))
+	back.pressed.connect(dismiss)
+	canvas.add_child(back)
+	for i in PAGES.size():
+		var word := UiTheme.word(PAGES[i], 72, func(): return tab == i)
+		word.position = Vector2(340 + i * 340, 30)
+		word.size = Vector2(312, 110)
+		word.focus_entered.connect(show_tab.bind(i))
+		canvas.add_child(word)
+		tabs.append(word)
+	var order: Array[Button] = [tabs[0], tabs[1], tabs[2], back]
+	UiTheme.focus_loop(order)
+	resized.connect(_fit)
+	_fit()
+	show_tab(0)
 
 
-func open(tab: int = 0) -> void:
-	_tabs.current_tab = tab
+func _fit() -> void:
+	var factor := minf(size.x / DESIGN.x, size.y / DESIGN.y)
+	canvas.scale = Vector2.ONE * factor
+	canvas.position = (size - DESIGN * factor) * 0.5
+
+
+func open(index: int = 0) -> void:
 	show()
-	UiTheme.focus_if_visible.call_deferred(_close)
+	show_tab(index)
+	UiTheme.focus_if_visible.call_deferred(tabs[index])
+
+
+func show_tab(index: int) -> void:
+	tab = index
+	_combos.pair = pair
+	_combos.visible = tab == 1
+	_friends.visible = tab != 1
+	_redraw()
 
 
 func dismiss() -> void:
@@ -105,50 +106,109 @@ func dismiss() -> void:
 	closed.emit()
 
 
+func _redraw() -> void:
+	_page.queue_redraw()
+	for b in tabs + [back]: b.queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if is_visible_in_tree() and _friends.visible: _friends.queue_redraw()
+
+
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree(): return
+	UiTheme.note_input(event)
+	back.queue_redraw()
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("show_help"):
 		dismiss()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_page_down") or event.is_action_pressed("ui_page_up"):
-		var scroll := _tabs.get_current_tab_control().get_child(0) as ScrollContainer
-		scroll.scroll_vertical += 220 if event.is_action_pressed("ui_page_down") else -220
-		get_viewport().set_input_as_handled()
 
 
-func _page(title: String) -> VBoxContainer:
-	var margin := MarginContainer.new()
-	margin.name = title
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 14)
-	_tabs.add_child(margin)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroll)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 12)
-	scroll.add_child(box)
-	return box
+func _paint() -> void:
+	_page.draw_texture_rect(BACK, Rect2(20, 20, 140, 93), false)
+	if tab == 0: _paint_keyboard()
+	elif tab == 2:
+		for line in CREDITS: _say(line[0], line[1], line[2], UiTheme.MUTED if line[3] else Crayon.INK)
+		_ground_line()
 
 
-func _player_keys(id: int) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UiTheme.card(Color("fce3ed") if id == 1 else Color("e2effa"), UiTheme.WALNUT, 2, 10, 14))
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	panel.add_child(col)
-	col.add_child(UiTheme.heading("P1  /  TWIN-TAILS" if id == 1 else "P2  /  POMPADOUR", 25))
-	col.add_child(UiTheme.label("A / D   Move     W   Jump\nG   Hold: glide / carry   Tap: lever\nF   Hair whip to stun" if id == 1 else "← / →   Move     ↑   Jump\nK   Dash / launch a friend\nL   Parry flying scissors", 20))
-	return panel
+## `at` is the middle of the word's baseline.
+func _say(text: String, at: Vector2, font_size: int, color := Crayon.INK) -> void:
+	var wide := UiTheme.heading_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	Crayon.letters(_page, text, at - Vector2(wide * 0.5, 0), font_size, color)
 
 
-func _text(title: String, body: String, font_size: int) -> VBoxContainer:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
-	col.add_child(UiTheme.label(title, 16, UiTheme.MUTED))
-	var text := UiTheme.label(body, font_size)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(text)
-	return col
+## What a haircut's two keys do.
+static func moves(hair: int) -> Dictionary:
+	return {"skill": ["glide", "carry", "pull"], "attack": ["whip"]} if hair == Player.Hair.TWIN_TAILS else {"skill": ["dash", "launch"], "attack": ["parry"]}
+
+
+func _paint_keyboard() -> void:
+	# key: whose it is (-1 = both), the words it leads to, and where those hang.
+	var left := moves(pair[0])
+	var right := moves(pair[1])
+	var used := {
+		"A": [0, ["left"], 118.0], "S": [0, ["drop"], 262.0], "D": [0, ["right"], 400.0], "F": [0, left.attack, 535.0], "G": [0, left.skill, 685.0],
+		"K": [1, right.skill, 872.0], "L": [1, right.attack, 1040.0], "W": [0, ["jump"], 0.0], "R": [-1, ["restart"], 0.0]}
+	var leads := []
+	_key(_art.esc, Vector2(CORNER.x - 18, CORNER.y - PITCH - 4), "Esc", Crayon.INK, 42)
+	_say("pause", Vector2(CORNER.x + 38, CORNER.y - PITCH - 22), 46)
+	for row in ROWS.size():
+		var letters: String = ROWS[row][0]
+		for i in letters.length():
+			var at := CORNER + Vector2(ROWS[row][1] + i * PITCH, row * PITCH)
+			var letter := letters[i]
+			if not used.has(letter):
+				_key(_art["blank_%d" % (1 + (i + row) % 3)], at)
+				continue
+			var who: int = used[letter][0]
+			var color: Color = Crayon.INK if who < 0 else COLORS[pair[who]]
+			_key(_art["%s_%d" % ["gold" if who < 0 else KEYS[pair[who]], 1 + i % 3]], at, letter, color)
+			leads.append([at + Vector2(41, 41), used[letter][1], used[letter][2], color])
+	var blue: Color = COLORS[pair[1]]
+	for arrow in [[Vector2(1, 0), Vector2.UP, ["jump"], 0.0], [Vector2(0, 1), Vector2.LEFT, ["left"], 1262.0], [Vector2(1, 1), Vector2.DOWN, ["drop"], 1402.0], [Vector2(2, 1), Vector2.RIGHT, ["right"], 1546.0]]:
+		var at: Vector2 = ARROWS + arrow[0] * PITCH
+		_key(_art["%s_%d" % [KEYS[pair[1]], 1 + int(arrow[0].x)]], at)
+		var middle := at + Vector2(41, 41)
+		var tip: Vector2 = middle + arrow[1] * 20.0
+		Crayon.line(_page, middle - arrow[1] * 20.0, tip, blue, 8.0)
+		for turn in [2.4, -2.4]: Crayon.line(_page, tip, tip + arrow[1].rotated(turn) * 20.0, blue, 8.0)
+		leads.append([middle, arrow[2], arrow[3], blue])
+	for lead in leads:
+		var from: Vector2 = lead[0]
+		var words: Array = lead[1]
+		if lead[2] == 0.0:  # up, for the top row
+			Crayon.line(_page, from + Vector2(6, -50), from + Vector2(22, -92), lead[3], 7.0)
+			_say(words[0], from + Vector2(30, -104), 50, lead[3])
+			continue
+		Crayon.line(_page, from + Vector2(0, 52), Vector2(lead[2], WORDS - 50), lead[3], 7.0)
+		for i in words.size(): _say(words[i], Vector2(lead[2], WORDS + i * 50.0), 50, lead[3])
+
+
+func _key(art: Texture2D, at: Vector2, letter := "", color := Crayon.INK, font_size := 56) -> void:
+	_page.draw_texture(art, at - Vector2(8, 8))
+	if letter != "": _say(letter, at + Vector2(art.get_width() * 0.5 - 8, 41 + font_size * 0.34), font_size, color.darkened(0.2))
+
+
+func _ground_line() -> void:
+	var line := PackedVector2Array()
+	for x in range(18, 1660, 16): line.append(Vector2(x, _ground(x)))
+	Crayon.stroke(_page.get_canvas_item(), line, Crayon.INK, 11.0)
+
+
+static func _ground(x: float) -> float:
+	return 852.0 + 9.0 * sin(x / 190.0) + 4.0 * sin(x / 71.0)
+
+
+func _paint_friends() -> void:
+	var frame := int(Time.get_ticks_msec() / 1000.0 * 6.0)
+	if tab == 0:
+		ComboDemo.friend(_friends, pair[0], "idle", frame % 6, Vector2(300, 912), 0.62)
+		ComboDemo.friend(_friends, pair[1], "idle", (frame + 2) % 6, Vector2(1402, 912), 0.62)
+	elif tab == 2:
+		ComboDemo.friend(_friends, Player.Hair.TWIN_TAILS, "idle", frame % 6, Vector2(600, _ground(600) - 3), 0.8)
+		ComboDemo.friend(_friends, Player.Hair.POMPADOUR, "idle", (frame + 2) % 6, Vector2(790, _ground(790) - 3), 0.8)
+		# He comes after them, so he faces left.
+		_friends.draw_set_transform(Vector2(1165, _ground(1060) - 246), 0.0, Vector2(-1, 1))
+		_friends.draw_texture_rect(BOSS, Rect2(0, 0, 205, 256), false)
+		_friends.draw_set_transform(Vector2.ZERO)

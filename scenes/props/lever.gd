@@ -8,7 +8,8 @@ extends Area2D
 
 signal toggled(on: bool)
 
-const ART := preload("res://assets/art/props/prop_lever.png")
+const OFF := preload("res://assets/art/props/lever_off.png")
+const ON := preload("res://assets/art/props/lever_on.png")
 
 @export var one_shot := false
 @export var spring_time := 0.0
@@ -20,6 +21,32 @@ var _remaining := 0.0
 func _ready() -> void:
 	queue_redraw()
 	if not Engine.is_editor_hint(): add_to_group("levers")
+
+
+## "G" (or K, for player 2) over an unpulled lever while twin-tails can pull it.
+var _key: Node2D
+var _key_text := ""
+
+
+func _show_key() -> void:
+	var text := ""
+	if not is_on:
+		for p: Player in get_tree().get_nodes_in_group("players"):
+			if p.hair == Player.Hair.TWIN_TAILS and p.ability.lever_in_reach() == self:
+				text = "G" if p.player_id == 1 else "K"
+	if text == _key_text: return
+	_key_text = text
+	if _key == null:
+		_key = Node2D.new()
+		_key.z_index = 4
+		_key.position = Vector2(0, -78)
+		_key.draw.connect(func():
+			if _key_text.is_empty(): return
+			_key.draw_circle(Vector2.ZERO, 17.0, Color("fffaf6"))
+			Crayon.loop(_key, Rect2(-19, -19, 38, 38), Crayon.GOLD, 4.5)
+			_key.draw_string(UiTheme.heading_font(), Vector2(-20, 10), _key_text, HORIZONTAL_ALIGNMENT_CENTER, 40, 28, Crayon.INK))
+		add_child(_key)
+	_key.queue_redraw()
 
 
 func can_interact() -> bool:
@@ -42,7 +69,10 @@ func interact(_by: Node) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() or spring_time <= 0.0 or not is_on:
+	if Engine.is_editor_hint():
+		return
+	_show_key()
+	if spring_time <= 0.0 or not is_on:
 		return
 	_remaining -= delta
 	if _remaining <= 0.0:
@@ -52,8 +82,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# The barber chair's hydraulic pump handle: frame 0 off, frame 1 on. Its base sits
-	# on the floor at the bottom of the tile the lever is centred in.
-	draw_texture_rect_region(ART, Rect2(-24, -32, 48, 48), Rect2(48 if is_on else 0, 0, 48, 48))
-	if spring_time > 0.0 and is_on:
-		draw_rect(Rect2(-16, -30, 32.0 * _remaining / spring_time, 4), Color("f1c40f"))
+	draw_texture_rect(ON if is_on else OFF,Rect2(-36,-56,72,72),false)
+	if is_on: Crayon.check(self,Vector2(26,-46))
+	if spring_time > 0.0 and is_on: Crayon.line(self,Vector2(-24,-60),Vector2(-24+48*_remaining/spring_time,-60),Crayon.GOLD,4.0)

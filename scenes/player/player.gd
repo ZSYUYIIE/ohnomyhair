@@ -6,6 +6,9 @@ extends CharacterBody2D
 ## one-way pad on top of the head so the other can stand on it (for the launch).
 
 signal died(player: Player)
+## Fell in hair dye with hearts to spare: lost one and is back where they came in.
+signal dunked(player: Player)
+signal appearance_changed
 
 enum Hair { TWIN_TAILS, POMPADOUR }
 
@@ -25,7 +28,10 @@ const WET_TINT := Color(0.72, 0.86, 1.0)
 const CARRY_HANG := Vector2(0, 30)
 
 @export var player_id := 1
-@export var hair := Hair.TWIN_TAILS
+@export var hair := Hair.TWIN_TAILS:
+	set(value):
+		hair = value
+		appearance_changed.emit()
 
 @export_group("Movement")
 @export var run_speed := 280.0
@@ -54,13 +60,17 @@ const CARRY_HANG := Vector2(0, 30)
 @onready var head_pad: AnimatableBody2D = $HeadPad
 @onready var hit_box: Area2D = $HitBox
 @onready var shape: CollisionShape2D = $CollisionShape2D
-@onready var label: Label = $Label
-@onready var _label_home := label.position
 
 var ability: HairAbility
 var facing := 1.0
-var alive := true
-var hp := 3
+var alive := true:
+	set(value):
+		alive = value
+		appearance_changed.emit()
+var hp := 3:
+	set(value):
+		hp = value
+		appearance_changed.emit()
 ## Abilities lower this each tick (gliding); reset to max_fall_speed every frame.
 var fall_cap := 0.0
 ## Seconds during which input doesn't steer (knockback).
@@ -84,9 +94,16 @@ var _wet_total := 1.0         # length of the latest soak, for the drying meter
 var _sprayed_at := -10        # physics frame a running shower last hit us
 ## Hair dryers whose warm-air column we're standing in (they add / remove themselves).
 var updrafts: Array[Node] = []
+## Soaked hair weighs you down: jump this much of the usual speed, fall this much faster.
+const WET_JUMP := 0.85
+const WET_GRAVITY := 1.2
+## Seconds under a dryer's nozzle to dry fully soaked hair.
+const DRY_SECONDS := 1.5
 var _was_on_floor := true
 var _peak_fall := 0.0
 var _squash_tween: Tween
+## Where this friend came into the room (the last respawn_at): hair dye puts them back here.
+var _entry := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -94,8 +111,8 @@ func _ready() -> void:
 		_actions[a] = StringName("p%d_%s" % [player_id, a])
 	add_to_group("players")
 	add_collision_exception_with(head_pad)
-	label.text = "P%d" % player_id
 	hp = max_hp
+	_entry = global_position  # until respawn_at()
 	set_hair(hair)
 	visual.add_child(WetDrips.new(self))
 
@@ -139,6 +156,10 @@ func set_hair(new_hair: Hair) -> void:
 	visual.add_child(ability)
 	# Body and hair are drawn together, so a new haircut is a whole new set of frames.
 	sprite.sprite_frames = ability.frames
+	sprite.use_parent_material = true
+	squash.material = paper_face()
+	# Side by side, her big tails hang behind him and never over his face.
+	sprite.z_index = 1 if hair == Hair.POMPADOUR else 0
 	sprite.play(&"idle")
 
 
@@ -161,7 +182,12 @@ func restyle_next() -> void:
 		set_hair(mate.hair)
 		mate.set_hair(mine)
 	if level:
-		level.show_banner("SNIP!  P%d → %s\n%s %s / %s %s" % [player_id, ability.display_name, "G" if player_id == 1 else "K", HAIR_INFO[hair].skill, "F" if player_id == 1 else "L", HAIR_INFO[hair].attack], 2.0)
+		level.show_banner("SNIP!  %s is now %s\n%s %s  ·  %s %s" % [controls_name(), ability.display_name, "G" if player_id == 1 else "K", HAIR_INFO[hair].skill, "F" if player_id == 1 else "L", HAIR_INFO[hair].attack], 2.0)
+
+
+## Who this is in words, without a P1/P2 tag: the keys they play with.
+func controls_name() -> String:
+	return "WASD" if player_id == 1 else "Arrows"
 
 
 ## Picks the animation from what the haircut is doing, else from movement.
@@ -175,7 +201,6 @@ func _process(_delta: float) -> void:
 		Sound.play("land", 0.1, -4.0)
 	_peak_fall = 0.0 if grounded else maxf(_peak_fall, velocity.y)
 	_was_on_floor = grounded
-	label.visible = carried_by == null  # hanging below the carrier, it would cover their face
 
 	var anim := ability.anim()
 	if anim == &"":
@@ -190,6 +215,8 @@ func _process(_delta: float) -> void:
 	var frame_scale := ability.frame_scale(anim)
 	sprite.scale = Vector2.ONE * frame_scale
 	sprite.offset = _sprite_offset / frame_scale
+	# Hanging from a friend's hands, drawn low enough to leave the friend's face clear.
+	sprite.position.y = 24.0 if anim == &"hang" else 0.0
 	sprite.material = ability.frame_material(anim)
 	# Soaked by a shampoo shower: a cool, washed-out tint (the drips are WetDrips).
 	sprite.modulate = WET_TINT if is_wet() else Color.WHITE
@@ -246,21 +273,23 @@ func _physics_process(delta: float) -> void:
 	set_collision_mask_value(8, _drop_through <= 0.0)  # layer 8 = Layers.PLATFORMS
 	if _buffer > 0.0 and _coyote > 0.0:
 		# Carrying always takes a full jump: a short hop with a friend attached just drops them in the dye.
-		_jump(jump_velocity, carrying == null)
+		# Soaked hair is heavy: a lower jump.
+		_jump(jump_velocity * (WET_JUMP if is_wet() else 1.0), carrying == null)
 	if released("jump") and _can_cut_jump and velocity.y < 0.0:
 		velocity.y *= jump_cut
 		_can_cut_jump = false
 
-	if not updrafts.is_empty() and ability.is_gliding():
+	var air := _warm_air()
+	if air and ability.is_gliding():
 		# Hair dryer: warm air lifts a glider - slower with a friend hanging on.
-		var dryer: HairDryer = updrafts[0]
+		var dryer := air
 		var target: float = -(dryer.carry_lift_speed if carrying else dryer.lift_speed)
 		velocity.y = move_toward(velocity.y, target, dryer.lift_accel * delta)
 	else:
-		var g := gravity * (fall_multiplier if velocity.y > 0.0 else 1.0)
+		var g := gravity * (fall_multiplier if velocity.y > 0.0 else 1.0) * (WET_GRAVITY if is_wet() else 1.0)
 		velocity.y += g * delta
-		if not updrafts.is_empty():
-			fall_cap = minf(fall_cap, (updrafts[0] as HairDryer).warm_fall_speed)
+		if air:
+			fall_cap = minf(fall_cap, air.warm_fall_speed)
 	if velocity.y > fall_cap:
 		velocity.y = move_toward(velocity.y, fall_cap, 4000.0 * delta)
 	if control_lock > 0.0:
@@ -342,6 +371,13 @@ func heal(amount: int) -> bool:
 	return true
 
 
+## The dryer whose warm air holds this friend, if any is blowing (a shower can stop it).
+func _warm_air() -> HairDryer:
+	for d in updrafts:
+		if d is HairDryer and d.blowing(): return d
+	return null
+
+
 func soak(seconds: float) -> void:
 	if not is_wet():
 		Sound.play("soak")
@@ -351,10 +387,16 @@ func soak(seconds: float) -> void:
 		_wet_total = seconds
 
 
-## A dryer's warm air can't beat a shower that is pouring on you right now.
+## Dry at once (tests and tools). In play a dryer dries you bit by bit: dry_step().
 func dry() -> void:
 	if Engine.get_physics_frames() - _sprayed_at > 1:
 		wet_time = 0.0
+
+
+## A dryer's nozzle dries soaked hair in DRY_SECONDS - not while a shower pours on you.
+func dry_step(delta: float) -> void:
+	if Engine.get_physics_frames() - _sprayed_at > 1 and wet_time > 0.0:
+		wet_time = maxf(wet_time - _wet_total * delta / DRY_SECONDS, 0.0)
 
 
 ## 1.0 = just soaked, 0.0 = dry: drives the drying meter over the head.
@@ -409,7 +451,7 @@ func _follow_carrier() -> void:
 	facing = carrier.facing
 	visual.scale.x = facing
 	# Dangle below in the air; tuck in behind the carrier when they stand on the ground.
-	_ease_visual_to(CARRY_HANG if not carrier.is_on_floor() else Vector2(-carrier.facing * 16.0, 0))
+	_ease_visual_to(CARRY_HANG if not carrier.is_on_floor() else Vector2(-carrier.facing * 30.0, 0))
 
 
 func _ease_visual_to(offset: Vector2) -> void:
@@ -418,7 +460,6 @@ func _ease_visual_to(offset: Vector2) -> void:
 	visual.position = visual.position.lerp(offset, 0.3)
 	if visual.position.distance_to(offset) < 0.5:
 		visual.position = offset
-	label.position = _label_home + visual.position
 
 
 ## Overlapping friends must not stand on each other's head pads.
@@ -438,9 +479,43 @@ func _apart_from(other: Player) -> bool:
 
 # --- Death / respawn ----------------------------------------------------------
 
+## Hair dye costs one heart and puts you back where you came into the room. The room and
+## your friend stay as they are.
+## Only the last heart ends the attempt (the level then offers a room restart).
+func dunk() -> void:
+	if not alive:
+		return
+	Sound.play("splash")
+	if hp <= 1:
+		die()
+		return
+	hp -= 1
+	_snip_hair()
+	Sound.play("hurt")
+	rope_provider = null
+	drop()
+	if carried_by:
+		carried_by.drop()
+	var mate := teammate()
+	if mate:
+		# Landing on a friend who stands there: let them walk apart before head pads count.
+		_set_pads_with(mate, false)
+		_separating = mate
+	global_position = _entry
+	velocity = Vector2.ZERO
+	visual.position = Vector2.ZERO
+	control_lock = 0.0
+	_buffer = 0.0
+	_coyote = 0.0
+	ability.reset()
+	_invincible = maxf(_invincible, 1.0)
+	dunked.emit(self)
+
+
 func die() -> void:
 	if not alive:
 		return
+	hp = 0
 	alive = false
 	Sound.play("death", 0.0)
 	rope_provider = null
@@ -464,7 +539,7 @@ func respawn_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	visual.position = Vector2.ZERO
-	label.position = _label_home
+	_entry = pos
 	_coyote = 0.0
 	_buffer = 0.0
 	control_lock = 0.0
@@ -521,6 +596,18 @@ func hit_stop(duration: float) -> void:
 static func freeze_frame(tree: SceneTree, duration: float) -> void:
 	Engine.time_scale = 0.05
 	tree.create_timer(duration, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+
+
+## Shared by everything that draws the friends' strips (also the chapter map).
+static var _paper_face: ShaderMaterial
+
+
+static func paper_face() -> ShaderMaterial:
+	if _paper_face == null:
+		_paper_face = ShaderMaterial.new()
+		_paper_face.shader = preload("res://scenes/player/paper_face.gdshader")
+		_paper_face.set_shader_parameter("paper", GroundArt.PAPER)
+	return _paper_face
 
 
 ## Adds a rectangle CollisionShape2D (centered at `offset`) to a physics node built in code.

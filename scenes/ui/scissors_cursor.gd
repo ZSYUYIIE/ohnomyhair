@@ -1,8 +1,8 @@
 extends Node
 ## Persistent hardware cursor: the fixed blade tip is the click point in both poses.
-const OPEN := "res://assets/art/ui/cursor/scissors_open.svg"
-const CLOSED := "res://assets/art/ui/cursor/scissors_closed.svg"
-const HOTSPOT := Vector2(4, 6)
+const OPEN := "res://assets/art/ui/cursor/scissors_open.png"
+const CLOSED := "res://assets/art/ui/cursor/scissors_closed.png"
+const HOTSPOT := Vector2(5, 4)
 const SHAPES := [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND]
 
 var _closed := false
@@ -12,7 +12,7 @@ var _closed_texture: Texture2D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Defer texture loading until runtime so fresh editor imports can register the SVGs first.
+	# Defer texture loading until runtime so fresh editor imports can register the pictures first.
 	_open_texture = load(OPEN)
 	_closed_texture = load(CLOSED)
 	_set_closed(false, true)

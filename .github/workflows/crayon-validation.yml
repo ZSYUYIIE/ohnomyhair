@@ -1,0 +1,43 @@
+name: Crayon art validation
+on:
+  push:
+    branches: [art/crayon-overhaul, recovery/crayon-upload-20261216]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8
+        run: |
+          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          echo /tmp/godot >> "$GITHUB_PATH"
+      - name: Import project
+        id: import_project
+        run: |
+          set -o pipefail
+          Godot_v4.8-stable_linux.x86_64 --headless --path . --editor --import 2>&1 | tee import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' import.log; then exit 1; fi
+      - name: Gameplay and navigation regression
+        run: |
+          failed=0
+          for test in test_menu test_navigation test_opening test_ending test_postgame test_levers test_combos test_level_01 test_level_02 test_level_03 test_level_06 test_gates test_checkpoints test_boss_pairs test_story_roster test_clips; do
+            if ! timeout 120 Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . --script res://tests/$test.gd; then failed=1; fi
+          done
+          exit "$failed"
+      - name: Render layout and mouse checks
+        if: always() && steps.import_project.conclusion == 'success'
+        run: |
+          timeout 240 xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_ui_layout.gd
+          timeout 240 xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/test_map_selection.gd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crayon-ui-captures
+          path: .godot/ui-layout/*.png
+          include-hidden-files: true

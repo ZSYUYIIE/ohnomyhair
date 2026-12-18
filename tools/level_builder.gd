@@ -5,8 +5,8 @@ extends SceneTree
 ## Generated scenes are normal .tscn files; rerunning a builder OVERWRITES its scene,
 ## so once a level is hand-edited in the editor, edit it there instead.
 ##
-## Coordinates are in tiles (32px), local to each 40x23-tile room (row 22 is half
-## off-screen). Measured metrics to size gaps against (tools/measure_metrics.gd):
+## Coordinates are in tiles (32px), local to each room. Rooms sit 40 tiles apart, but a
+## room may use fewer (W x H): it is then shown closer up (Room.view_size). Measured metrics to size gaps against (tools/measure_metrics.gd):
 ##   jump: 3.56 high, 6.2 flat / 7.0 landing 2 lower / 8.1 landing 6 lower
 ##   glide: 12.5 flat     carry: 8.9 flat / 11.4 two lower / 16.5 six lower
 ##   launch: rider rises 8 tiles above the launcher's head     dash: 5.2
@@ -16,6 +16,11 @@ const COLS := 40
 const ROWS := 23
 const TILESET_PATH := "res://assets/tiles/greybox_tileset.tres"
 const HINT_COLOR := Color("3b3240")
+## The standard room since 2026-12-17: 34x17 tiles, shown 1.3x closer than a full slot.
+## Floors sit at rows 13-16; a pit under row 13 leaves two rows for dye.
+const W := 34
+const H := 17
+const DOOR := Vector2i(3, 5)  # exit zone that shows the door as tall as a friend
 const EMPTY := 0
 const SOLID := 1
 const ONE_WAY := 2
@@ -59,19 +64,27 @@ class RoomBuilder:
 	var node: Node2D
 	var grid: Array[PackedByteArray] = []
 
-	func _init(builder: LevelBuilder, room: Node2D) -> void:
+	var cols := COLS
+	var rows := ROWS
+
+	## A compact room (fewer tiles) is shown closer up and fills the page (Room.view_size).
+	func _init(builder: LevelBuilder, room: Node2D, width := COLS, height := ROWS) -> void:
 		b = builder
 		node = room
+		cols = width
+		rows = height
+		if cols != COLS or rows != ROWS:
+			node.view_size = Vector2(cols, rows) * TILE
 		node.starting_hair = PackedInt32Array(b.pair)
 		node.styles = PackedInt32Array(b.pair)
-		for y in ROWS:
+		for y in rows:
 			var row := PackedByteArray()
-			row.resize(COLS)
+			row.resize(cols)
 			grid.append(row)
-		solid(0, 0, COLS - 1, 0)
-		solid(0, 0, 0, ROWS - 1)
-		solid(COLS - 1, 0, COLS - 1, ROWS - 1)
-		solid(0, ROWS - 1, COLS - 1, ROWS - 1)
+		solid(0, 0, cols - 1, 0)
+		solid(0, 0, 0, rows - 1)
+		solid(cols - 1, 0, cols - 1, rows - 1)
+		solid(0, rows - 1, cols - 1, rows - 1)
 
 	## Fill tiles x0..x1, y0..y1 (inclusive).
 	func solid(x0: int, y0: int, x1: int, y1: int) -> void:
@@ -83,10 +96,10 @@ class RoomBuilder:
 
 	## Load an ASCII map ('#' solid, '=' one-way, anything else empty). Rows may be
 	## shorter than the room; the border stays solid either way.
-	func ascii(rows: Array) -> void:
-		for y in rows.size():
-			var line: String = rows[y]
-			for x in mini(line.length(), COLS):
+	func ascii(lines: Array) -> void:
+		for y in lines.size():
+			var line: String = lines[y]
+			for x in mini(line.length(), cols):
 				if line[x] == "#":
 					grid[y][x] = SOLID
 				elif line[x] == "=":
@@ -176,6 +189,29 @@ class RoomBuilder:
 		d.size = Vector2(w, bottom_row - top_row + 1) * TILE
 		return add(d, name)
 
+	## A dryer on a wheeled cart (pompadour rams it along); its cart stands on tile row
+	## `floor_row`'s top, centred between tile columns col and col+1.
+	func rolling_dryer(name: String, col: int, floor_row: int) -> Node2D:
+		var d := RollingDryer.new()
+		d.position = Vector2((col + 1) * TILE, floor_row * TILE)
+		return add(d, name)
+
+	## A wedge that stops a rolling dryer, centred on tile col, standing on row floor_row.
+	func stopper(name: String, col: int, floor_row: int) -> Node2D:
+		var s := Stopper.new()
+		s.position = Vector2(col * TILE + TILE / 2.0, floor_row * TILE)
+		return add(s, name)
+
+	## A water valve whose wheel is centred on tile (col, row); wire it to its showers.
+	func valve(name: String, col: int, row: int, showers: Array, stop_time := 5.0) -> Node2D:
+		var v := WaterValve.new()
+		v.position = Vector2(col * TILE + TILE / 2.0, row * TILE + TILE / 2.0)
+		v.stop_time = stop_time
+		add(v, name)
+		for s in showers:
+			link(v, "turned", s, "hold_off")
+		return v
+
 	## Shampoo shower spraying over tiles col..col+w-1, rows top_row..bottom_row.
 	## off_time 0 = always on; otherwise sprays on_time out of every off_time + on_time.
 	func shower(name: String, col: int, top_row: int, w: int, bottom_row: int, off_time := 1.8, on_time := 1.6, phase := 0.0) -> Node2D:
@@ -186,6 +222,25 @@ class RoomBuilder:
 		s.on_time = on_time
 		s.phase = phase
 		return add(s, name)
+
+	## Scenery from assets/art/decor/, room-local pixels: bottom centre on the floor, or
+	## the middle of a wall piece / top of a hanging one.
+	func decor(kind: String, at: Vector2, anchor := DecorPiece.Anchor.FLOOR, mirrored := false) -> Node2D:
+		var d := DecorPiece.new()
+		d.kind = kind
+		d.position = at
+		d.anchor = anchor
+		d.mirrored = mirrored
+		return add(d, "Decor%d" % node.get_child_count())
+
+	## Golden hair clip (optional collectible) centered in a tile: put it on a harder path.
+	## Adds nothing while Progress.CLIPS_ENABLED is off.
+	func clip(col: int, row: int) -> Node2D:
+		if not Progress.CLIPS_ENABLED:
+			return null
+		var c := HairClip.new()
+		c.position = _center(col, row)
+		return add(c, "HairClip")
 
 	## Growth tonic bottle (+1 hair) centered in a tile.
 	func tonic(name: String, col: int, row: int) -> Node2D:
@@ -387,8 +442,8 @@ func _reown(node: Node) -> void:
 
 
 func _paint(tiles: TileMapLayer, grid: Array[PackedByteArray], col_offset: int) -> void:
-	for y in ROWS:
-		for x in COLS:
+	for y in grid.size():
+		for x in grid[y].size():
 			var cell := Vector2i(col_offset + x, y)
 			match grid[y][x]:
 				SOLID:
@@ -408,7 +463,7 @@ func _edge_tile(grid: Array[PackedByteArray], x: int, y: int) -> Vector2i:
 	var mask := 0
 	for i in 4:
 		var n := Vector2i(x, y) + SIDES[i]
-		if n.x < 0 or n.y < 0 or n.x >= COLS or n.y >= ROWS or grid[n.y][n.x] == SOLID:
+		if n.x < 0 or n.y < 0 or n.x >= grid[y].size() or n.y >= grid.size() or grid[n.y][n.x] == SOLID:
 			mask |= 1 << i
 	var variant := (x * 7 + y * 13) % 4
 	if mask == 15 and variant > 0:
@@ -418,9 +473,9 @@ func _edge_tile(grid: Array[PackedByteArray], x: int, y: int) -> Vector2i:
 
 func _print_ascii(rb: RoomBuilder) -> void:
 	print("\n", rb.node.name, "  ", rb.node.title)
-	for y in ROWS:
+	for y in rb.rows:
 		var line := ""
-		for x in COLS:
+		for x in rb.cols:
 			line += ".#="[rb.grid[y][x]]
 		print(line)
 

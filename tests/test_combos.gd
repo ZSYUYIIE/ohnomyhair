@@ -236,10 +236,24 @@ func _respawn_out_of_a_hazard_dies_once() -> void:
 	var a := _spawn(1, Player.Hair.TWIN_TAILS, Vector2(260, 0))
 	var deaths := [0]
 	a.died.connect(func(_p): deaths[0] += 1)
+	a.hp = 1  # the last heart: dye ends the attempt
 	await _wait(func(): return not a.alive, 30)
 	a.respawn_at(Vector2(-300, -Player.HALF_SIZE.y))
 	await _ticks(30)
 	_check(deaths[0] == 1 and a.alive, "hazard: dying in dye then respawning elsewhere is one death, not two")
+	# With hearts to spare, dye costs one and returns the player to where they came in, not
+	# to the last ground they stood on.
+	var dunks := [0]
+	a.dunked.connect(func(_p): dunks[0] += 1)
+	await _ticks(20)
+	var entry := a.global_position
+	a.global_position += Vector2(150, 0)
+	await _ticks(20)
+	a.global_position = dye.global_position + Vector2(60, 20)
+	await _wait(func(): return dunks[0] > 0, 30)
+	await _ticks(20)
+	_check(dunks[0] == 1 and a.alive and a.hp == a.max_hp - 1 and a.global_position.distance_to(entry) < 8.0,
+		"hazard: dye with hearts left costs one heart and returns to the entry point (hp=%d)" % a.hp)
 
 
 func _golden_scissor_dazes_the_boss_longer() -> void:
@@ -342,8 +356,23 @@ func _shower_soaks_and_dryer_dries() -> void:
 	dryer.position = a.global_position - Vector2(TILE, 2 * TILE)
 	dryer.size = Vector2(2 * TILE, 3 * TILE)
 	_arena.add_child(dryer)
-	await _ticks(5)
-	_check(not a.is_wet(), "dryer: drying off is instant")
+	await _ticks(30)
+	_check(a.is_wet() and a.wetness() < 0.8, "dryer: at the nozzle, hair starts drying")
+	await _ticks(70)
+	_check(not a.is_wet(), "dryer: about a second and a half at the nozzle dries soaked hair")
+	# High up in a tall column the warm air only lifts: it doesn't dry.
+	var tall := HairDryer.new()
+	tall.position = Vector2(40 * TILE, -12 * TILE)
+	tall.size = Vector2(2 * TILE, 12 * TILE)
+	_arena.add_child(tall)
+	a.soak(7.0)
+	a.global_position = tall.global_position + Vector2(TILE, 2 * TILE)
+	a.set_frozen(true)
+	await _ticks(2)
+	var before := a.wet_time
+	await _ticks(30)
+	_check(a.wet_time > before - 0.7, "dryer: high in the column it lifts but doesn't dry")
+	a.set_frozen(false)
 
 
 ## Playtest 5: every air dash zeroed the fall, so chaining them let pompadour hover over
@@ -373,8 +402,8 @@ func _one_air_dash_per_jump() -> void:
 	await _wait(func(): return b.is_on_floor(), 120)
 
 
-## Where a running shower pours over a dryer column, the shower wins: you stay wet (and
-## can't glide) until it stops, then the warm air dries you at once.
+## Where a running shower pours over a dryer column, the shower wins: the warm air stops
+## and you stay wet (and can't glide) until it stops; then the nozzle dries you.
 func _running_shower_beats_the_dryer() -> void:
 	_new_arena()
 	_box(Rect2(-2000, 0, 4000, 64))
@@ -387,9 +416,10 @@ func _running_shower_beats_the_dryer() -> void:
 	var a := _spawn(1, Player.Hair.TWIN_TAILS, Vector2(0, 0))
 	await _ticks(10)
 	_check(a.is_wet(), "shower over dryer: the running spray keeps her wet in the warm air")
+	_check(not (_arena.get_children().filter(func(n): return n is HairDryer)[0] as HairDryer).blowing(), "shower over dryer: the running spray stops the warm air")
 	shower.queue_free()
-	await _ticks(3)
-	_check(not a.is_wet(), "shower over dryer: once it stops, the dryer dries her at once")
+	await _ticks(100)
+	_check(not a.is_wet(), "shower over dryer: once it stops, the dryer dries her")
 
 
 ## Playtest 6: touching the flat iron restarted the room. Now it costs one heart and

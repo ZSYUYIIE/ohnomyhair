@@ -30,6 +30,8 @@ func _ready() -> void:
 	$Shape.shape = rect
 	$Shape.position = size / 2.0
 	_home = position
+	# A block waiting behind the terrain also waits behind a dye pool (drawn at -1).
+	if z_index < 0: z_index = -2
 	if trigger:
 		trigger.toggled.connect(_on_trigger_toggled)
 
@@ -43,8 +45,4 @@ func _on_trigger_toggled(on: bool) -> void:
 
 
 func _draw() -> void:
-	# A hydraulic salon lift in the lever's yellow, with a chrome top rail.
-	PropArt.gloss(self, Rect2(Vector2.ZERO, size), UiTheme.GOLD, 8)
-	draw_line(Vector2(5, 8), Vector2(size.x - 5, 8), Color("fff8dc"), 5, true)
-	if Engine.is_editor_hint() and move_offset != Vector2.ZERO:
-		draw_rect(Rect2(move_offset, size), Color(color, 0.35), false, 2.0)
+	draw_texture_rect(PropArt.sized("block", size), PropArt.sized_rect(size), false)

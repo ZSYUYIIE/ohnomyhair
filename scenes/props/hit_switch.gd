@@ -23,11 +23,17 @@ func on_scissor(scissor: Scissor) -> void:
 	queue_redraw()
 
 
-const ART := preload("res://assets/art/props/prop_bell.png")
+## Hang it up again (the boss room's bell can be rung once per spell).
+func rearm() -> void:
+	pressed = false
+	queue_redraw()
+
+
+const ART := preload("res://assets/art/props/bell_idle.png")
+const RUNG := preload("res://assets/art/props/bell_rung.png")
 
 
 func _draw() -> void:
-	# Frames: waiting (chrome dome) | rung (gold).
-	draw_texture_rect_region(ART, Rect2(-16, -16, 32, 36), Rect2(32 if pressed else 0, 0, 32, 36))
+	draw_texture_rect(RUNG if pressed else ART,Rect2(-16,-18,32,36),false)
 	if pressed:
-		draw_string(ThemeDB.fallback_font, Vector2(-22, 36), "DING!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("b8860b"))
+		Crayon.check(self,Vector2(15,-14))

@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_postgame.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_postgame_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	var menu: MainMenu = await open_menu()
 	menu._open_chapters()
@@ -43,7 +46,7 @@ func _run() -> void:
 	await frames()
 	# New flag persists across new ConfigFile reads, without a level-clear prerequisite.
 	menu = await open_menu()
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await frames()
 	check(current_scene.get_script() == load("res://scenes/ui/opening_cutscene.gd"), "fresh Start still plays the intro")
 	var cfg := ConfigFile.new()
@@ -54,7 +57,7 @@ func _run() -> void:
 	await frames()
 	menu = current_scene
 	menu._close_chapters()
-	menu._start_button.pressed.emit()
+	menu._enter_game()
 	await frames()
 	check(current_scene == menu and menu._chapters.visible, "second Start skips the intro even without chapter progress")
 	menu.queue_free()
@@ -84,12 +87,14 @@ func _run() -> void:
 	for chapter in Progress.LEVELS.size():
 		menu = await open_menu()
 		menu._open_chapters()
-		menu._select_chapter(chapter)
 		menu._map_view.rooms_button.grab_focus()
 		menu._map_view.rooms_button.pressed.emit()
 		await frames()
+		check(menu._collection_kind == "room_chapters" and menu._collection_buttons.size() == 5, "Rooms asks which chapter first")
+		menu._collection_buttons[chapter].pressed.emit()
+		await frames()
 		var count := menu._collection_buttons.size() - 1
-		check(count == [3, 2, 3, 4][chapter] and menu._collection_kind == "rooms", "chapter %d lists its own rooms" % [chapter + 1])
+		check(count == [4, 3, 4, 4][chapter] and menu._collection_kind == "rooms", "chapter %d lists its own rooms" % [chapter + 1])
 		await key(KEY_TAB)
 		check(menu._collection.is_ancestor_of(root.gui_get_focus_owner()), "room picker contains keyboard focus")
 		await key(KEY_ESCAPE)
@@ -108,23 +113,23 @@ func _run() -> void:
 			level.level_time = 0.1
 			level._on_room_cleared(level.rooms[room])
 			await frames()
-			check(paused and level.menu.is_open() and level.ending_cutscene == null and level.room_index == room, "room clear stops here without chapter transition or automatic CG")
+			check(paused and is_instance_valid(level.clear_scene) and level.clear_scene.words.size() == 3 and level.ending_cutscene == null and level.room_index == room, "room clear stops here without chapter transition or automatic CG")
 			check(Progress.best_time(chapter) == 100.0 + chapter and Progress.best_deaths(chapter) == 2, "short room times and deaths never overwrite full-chapter records")
-			level.menu.press("Replay room")
+			level.clear_scene.press("Again")
 			await frames()
 			level = current_scene
-			check(level.room_replay and level.room_index == room and level.level_time < 1.0 and not paused, "Replay room starts the same room with fresh stats")
+			check(level.room_replay and level.room_index == room and level.level_time < 1.0 and not paused, "Again starts the same room with fresh stats")
 			level._on_room_cleared(level.rooms[room])
-			level.menu.press("Choose another room")
+			level.clear_scene.press("Rooms")
 			await frames()
 			menu = current_scene
-			check(menu._collection_kind == "rooms" and menu._selected_chapter == chapter and menu._collection_buttons.size() == count + 1, "Choose another room returns to this chapter's picker")
+			check(menu._collection_kind == "rooms" and menu._selected_chapter == chapter and menu._collection_buttons.size() == count + 1, "Rooms returns to this chapter's picker")
 			menu._close_collection()
 			await frames()
 			room_count += 1
 		menu.queue_free()
 		await frames()
-	check(room_count == 12, "every campaign room is replayable")
+	check(room_count == 15, "every campaign room is replayable")
 	Progress.reset()
 	check(not Progress.has_seen_opening() and not Progress.has_seen_ending() and not Progress.campaign_completed(), "reset restores both first-view flags and postgame lock")
 	print("Results: %d passed, %d failed" % [passed, failed])

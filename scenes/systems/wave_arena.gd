@@ -9,10 +9,18 @@ extends Node2D
 ## Position is the room's top-left corner; it only runs while its room is the current one.
 
 signal wave_started(number: int)
+## Every robot of wave `number` is scrapped (the last one too, just before `cleared`):
+## wire it to a boarded Door's drop_board().
+signal wave_scrapped(number: int)
 signal cleared
 
 ## [{"drops": [tile columns], "wake": [names of the room's sleeping hazards],
-##   "tonic": tile column of a growth tonic for the breather after it}, ...]
+##   "tonic": tile column (or a list of them) of growth tonics for the breather after it,
+##   "aim": robots that drop from the vents nearest the friends (any wave's vent),
+##   "hunt": robots chase the friends (ClipperBot.hunt), "armored": they wear helmets,
+##   "intervals": {hazard name: seconds between its shots during this wave}}, ...]
+## Nobody camps out of reach: a friend standing well above every robot for CAMP_TIME
+## gets one dropped from the vent nearest them (at most CAMP_DROPS per wave).
 @export var waves: Array[Dictionary] = []
 @export var auto_start := true
 @export var start_delay := 1.5
@@ -31,6 +39,10 @@ signal cleared
 
 const TILE := 32.0
 const WARN_TIME := 0.9
+const CAMP_TIME := 3.0
+const CAMP_DROPS := 2
+const CAMP_HEIGHT := 112.0   # a hunter's hop is ~3.5 tiles: higher than this is out of reach
+const ALERT := preload("res://assets/art/ui/alert.png")
 
 var wave := -1          # index of the running wave, -1 before the first
 var is_cleared := false
@@ -39,6 +51,9 @@ var _wait := 0.0
 var _warning := {}      # column -> seconds of warning left
 var _started := false
 var _t := 0.0
+var _scrapped_waves := 0
+var _camping := {}      # friend -> seconds spent out of every robot's reach
+var _camp_drops := 0
 
 
 func _ready() -> void:
@@ -67,7 +82,11 @@ func _physics_process(delta: float) -> void:
 		if _wait <= 0.0:
 			_begin_wave(wave + 1)
 		return
+	if wave >= 0 and not manual_waves:
+		_check_campers(delta)
 	if wave >= 0 and _warning.is_empty() and robots_left() == 0:
+		_scrapped_waves = wave + 1
+		wave_scrapped.emit(wave + 1)
 		if wave == waves.size() - 1:
 			_finish()
 		else:
@@ -75,9 +94,10 @@ func _physics_process(delta: float) -> void:
 			# A real breather: woken hazards rest until the next wave starts. A dispenser
 			# that kept firing here picked off whoever was low on hair (difficulty report).
 			_set_wave_hazards(wave, false)
-			Level.banner_for(self, "Wave %d cleared!" % (wave + 1), 1.2)
 			if waves[wave].has("tonic"):
-				_place_tonic(waves[wave].tonic)
+				var cols = waves[wave].tonic
+				for col in (cols if cols is Array or cols is PackedInt32Array else [cols]):
+					_place_tonic(int(col))
 
 
 ## Start the next wave now (a boss's call for backup).
@@ -114,19 +134,65 @@ func _begin_wave(index: int) -> void:
 		return
 	wave = index
 	var w: Dictionary = waves[index]
+	_camping.clear()
+	_camp_drops = 0
+	for hazard_name in w.get("intervals", {}):
+		get_parent().get_node(hazard_name).interval = float(w.intervals[hazard_name])
 	var slots := maxi(0, max_robots - robots_left() - _warning.size()) if max_robots > 0 else 999
 	for col in w.get("drops", []):
 		if slots <= 0: break
 		if _warning.has(col): continue
 		_warning[col] = WARN_TIME
 		slots -= 1
+	# Aimed robots: the vent nearest each friend in turn, so no spot is safe for long.
+	var friends := get_tree().get_nodes_in_group("players").filter(func(p): return p.alive)
+	for i in int(w.get("aim", 0)):
+		if slots <= 0 or friends.is_empty(): break
+		var x: float = friends[i % friends.size()].global_position.x - global_position.x
+		var best := -1
+		for col in _vent_cols():
+			if not _warning.has(col) and (best < 0 or absf(col * TILE - x) < absf(best * TILE - x)):
+				best = col
+		if best < 0: break
+		_warning[best] = WARN_TIME
+		slots -= 1
 	if not w.get("drops", []).is_empty():
 		Sound.play("wave_alarm" if auto_start else "robot_drop", 0.0)
 	# Every hazard woken so far comes back on, plus this wave's new ones.
 	_set_wave_hazards(index, true)
 	if auto_start:
-		Level.banner_for(self, "WAVE %d / %d" % [index + 1, waves.size()], 1.4)
+		Level.alert_for(self)
 	wave_started.emit(index + 1)
+
+
+## A friend high above every robot of the running wave, for long enough, gets a robot
+## dropped from the vent nearest them.
+func _check_campers(delta: float) -> void:
+	if robots_left() == 0 or not _warning.is_empty() or _camp_drops >= CAMP_DROPS:
+		_camping.clear()
+		return
+	var top := INF   # the highest robot's feet
+	for r in robots:
+		if is_instance_valid(r): top = minf(top, r.global_position.y)
+	for p in get_tree().get_nodes_in_group("players"):
+		var feet: float = p.global_position.y + Player.HALF_SIZE.y
+		if p.alive and p.is_on_floor() and feet < top - CAMP_HEIGHT:
+			_camping[p] = _camping.get(p, 0.0) + delta
+		else:
+			_camping.erase(p)
+	for p in _camping.keys():
+		if _camping[p] >= CAMP_TIME:
+			_camping.clear()
+			var x: float = p.global_position.x - global_position.x
+			var best := -1
+			for col in _vent_cols():
+				if best < 0 or absf(col * TILE - x) < absf(best * TILE - x):
+					best = col
+			if best >= 0:
+				_warning[best] = WARN_TIME
+				_camp_drops += 1
+				Sound.play("robot_drop", 0.0)
+			return
 
 
 func _drop_robot(col: int) -> void:
@@ -136,10 +202,20 @@ func _drop_robot(col: int) -> void:
 	bot.hp = robot_hp
 	if roam_room:
 		bot.use_platforms = true
-		bot.direction = 1.0 if col < 20 else -1.0
+		bot.direction = 1.0 if col * TILE < (get_parent() as Room).view_size.x * 0.5 else -1.0
 		bot.speed = float(waves[wave].get("speed", 100.0))
+	bot.hunt = waves[wave].get("hunt", false)
+	bot.armored = waves[wave].get("armored", false)
 	get_parent().add_child(bot)
 	robots.append(bot)
+
+
+func _vent_cols() -> Array:
+	var cols := {}
+	for w in waves:
+		for col in w.get("drops", []):
+			cols[col] = true
+	return cols.keys()
 
 
 func _finish() -> void:
@@ -149,7 +225,6 @@ func _finish() -> void:
 			_set_awake(get_parent().get_node(hazard_name), false)
 	for col in tonic_cols:
 		_place_tonic(col)
-	Level.banner_for(self, "All robots scrapped!", 1.8)
 	cleared.emit()
 
 
@@ -178,20 +253,19 @@ func _set_awake(hazard: Node, awake: bool) -> void:
 
 func _draw() -> void:
 	# Ceiling vents for every column a robot can drop from; a vent about to drop one
-	# flashes red/yellow and sheds dust.
-	var cols := {}
-	for w in waves:
-		for col in w.get("drops", []):
-			cols[col] = true
-	for col in cols:
+	# flashes red/yellow, sheds dust and shows a little red "!".
+	for col in _vent_cols():
 		var c := Vector2(col * TILE + TILE / 2.0, (vent_row + 1) * TILE)
 		var warn: bool = _warning.has(col)
 		var lit := warn and int(_t * 10.0) % 2 == 0
-		draw_rect(Rect2(c.x - 22, c.y - 4, 44, 10), Color("2b2140"))
-		draw_rect(Rect2(c.x - 19, c.y - 1, 38, 4), Color("f1c40f") if lit else Color("e74c3c") if warn else Color("6b6278"))
-		for i in 4:
-			draw_line(Vector2(c.x - 15 + i * 10, c.y - 2), Vector2(c.x - 15 + i * 10, c.y + 4), Color("2b2140"), 2.0)
+		var ink := Color("f1c40f") if lit else Color("e74c3c") if warn else Crayon.INK
+		Crayon.line(self, Vector2(c.x - 24, c.y - 5), Vector2(c.x + 24, c.y - 3), ink, 4.5)
+		Crayon.line(self, Vector2(c.x - 22, c.y + 9), Vector2(c.x + 23, c.y + 8), ink, 4.5)
+		for i in 5:
+			Crayon.line(self, Vector2(c.x - 20 + i * 10, c.y - 5), Vector2(c.x - 21 + i * 10.5, c.y + 9), ink, 3.5)
 		if warn:
 			for i in 5:
 				var y := fmod(_t * 160.0 + i * 23.0, 60.0)
 				draw_circle(Vector2(c.x - 14 + i * 7, c.y + 8 + y), 2.0, Color(0.55, 0.5, 0.5, 0.8))
+			var k := 30.0 + 4.0 * sin(_t * 14.0)
+			draw_texture_rect(ALERT, Rect2(c + Vector2(-k / 2.0, 14.0), Vector2(k, k)), false)

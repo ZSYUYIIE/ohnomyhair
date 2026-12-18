@@ -5,6 +5,34 @@ class_name PropArt
 static var _styles := {}
 
 
+## The picture painted for exactly this size (assets/art/obstacles/<kind>_<w>x<h>.png, 2x with
+## a 16 px margin all round), or the closest one of its kind. Draw it in sized_rect().
+static func sized(kind: String, size: Vector2) -> Texture2D:
+	var key := "%s_%dx%d" % [kind, size.x, size.y]
+	if not _sized.has(key):
+		var best := ""
+		var miss := INF
+		for other: Vector2i in SIZES[kind]:
+			var d := absf(other.x - size.x) * 4.0 + absf(other.y - size.y)
+			if d < miss:
+				miss = d
+				best = "res://assets/art/obstacles/%s_%dx%d.png" % [kind, other.x, other.y]
+		_sized[key] = load(best)
+	return _sized[key]
+
+
+static func sized_rect(size: Vector2) -> Rect2:
+	return Rect2(Vector2(-8, -8), size + Vector2(16, 16))
+
+
+const SIZES := {
+	"gel": [Vector2i(64, 160), Vector2i(64, 192), Vector2i(64, 256), Vector2i(64, 416)],
+	"staff_door": [Vector2i(32, 96), Vector2i(32, 128), Vector2i(32, 160), Vector2i(32, 448)],
+	"block": [Vector2i(64, 32), Vector2i(320, 32), Vector2i(64, 96), Vector2i(32, 128), Vector2i(32, 192)],
+}
+static var _sized := {}
+
+
 static func gloss(canvas: CanvasItem, area: Rect2, color: Color, radius := 10) -> void:
 	var skin := UiTheme.card(color, UiTheme.INK, 3, radius, 0)
 	skin.shadow_size = 2

@@ -7,7 +7,8 @@ extends LevelBuilder
 ##                    breather (hazards off, growth tonics);
 ##   4 The Runaway Assistant - the boss, in three phases (backup robots, then furious).
 ## Design notes: docs/levels/level_06.md.
-## Rerunning OVERWRITES the scene (see LevelBuilder).
+## DO NOT RUN: level_06.tscn is tuned by hand and has moved on (34x17 rooms, waves, boss
+## arena; docs/design/compact_rooms_2026-12-17.md). Rerunning would overwrite all of it.
 ## Run: godot --headless --path . --script res://tools/build_level_06.gd
 
 var ChairScene := load("res://scenes/props/hair_swap_chair.tscn")

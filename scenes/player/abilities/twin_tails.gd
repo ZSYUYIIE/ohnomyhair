@@ -3,8 +3,9 @@ extends HairAbility
 ## Twin-tails "The Helicopter".
 ## Skill (hold): glide. Press next to a lever to pull it, or next to your friend to
 ## grab them and carry them while gliding.
-## Attack: hair whip that stuns enemies for 1 s without damage. It never touches scissors:
-## parrying is pompadour's job alone.
+## Attack: hair whip that stuns enemies for 1 s without damage. A clipper bot that is
+## already stunned gets flung a few tiles instead (into the dye, if it stood near the edge):
+## her own way to scrap robots. It never touches scissors: parrying is pompadour's job alone.
 ## Combo "Hair Catch": while she stands and holds skill her pigtails are open; a scissor pompadour
 ## already parried (blue) that flies into them is caught and held. Letting go of skill
 ## tosses it straight up as a golden scissor (rings service bells). The pigtails reach
@@ -21,7 +22,11 @@ const PullFrames := preload("res://scenes/player/pull_frames.gd")
 @export var whip_time := 0.12
 @export var whip_cooldown := 0.35
 @export var whip_stun := 1.0
+## Whipping a stunned clipper bot throws it this hard (x along her facing): ~4 tiles.
+@export var whip_fling := Vector2(440, -320)
 @export var catch_reach := Vector2(52, 84)  # half-width; height above the head
+## How far below a lever's middle her feet may be: its floor (16 px) and half a step.
+const LEVER_STEP := 32.0
 
 var _spin := 0.0
 var _gliding := false
@@ -73,6 +78,10 @@ func tick_attack(delta: float) -> void:
 		_whipped.clear()
 	if _whip > 0.0:
 		_whip -= delta
+		for body in player.hit_box.get_overlapping_bodies():
+			if body is ClipperBot and body.stun > 0.0 and body not in _whipped:
+				_whipped.append(body)
+				body.take_hit(0, whip_stun, Vector2(whip_fling.x * player.facing, whip_fling.y))
 		strike(_whipped, 0, whip_stun, Vector2.ZERO)
 
 
@@ -128,7 +137,7 @@ func _show(pose: StringName, seconds: float) -> void:
 
 
 func frame_scale(animation: StringName) -> float:
-	return PullFrames.SCALE if animation == &"pull" else 1.0
+	return PullFrames.SCALE if animation == &"pull" else super(animation)
 
 
 func frame_material(animation: StringName) -> Material:
@@ -145,15 +154,22 @@ func reset() -> void:
 	_pose_left = 0.0
 
 
-func _pull_lever() -> bool:
+## The lever skill would pull right now, or null. Levers also use it to show their key.
+func lever_in_reach() -> Lever:
 	var nearest: Lever = null
 	var distance := INF
 	for area in player.interact_area.get_overlapping_areas():
-		if area is Lever and area.can_interact():
+		# Beside it, not from underneath: a lever on a shelf needs a way up to the shelf.
+		if area is Lever and area.can_interact() and player.global_position.y + Player.HALF_SIZE.y <= area.global_position.y + LEVER_STEP:
 			var next_distance: float = player.global_position.distance_squared_to(area.global_position)
 			if next_distance < distance:
 				nearest = area
 				distance = next_distance
+	return nearest
+
+
+func _pull_lever() -> bool:
+	var nearest := lever_in_reach()
 	if nearest == null or not nearest.interact(player): return false
 	var direction := signf(nearest.global_position.x - player.global_position.x)
 	if direction != 0.0:

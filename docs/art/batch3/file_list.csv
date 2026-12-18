@@ -1,0 +1,120 @@
+﻿path,width,height,frames,note
+characters/twin_tails/idle.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/run.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/jump.png,1792,352,4,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/fall.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/hang.png,448,352,1,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/glide.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/carry_glide.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/attack.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/twin_tails/pull.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/idle.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/run.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/jump.png,1792,352,4,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/fall.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/hang.png,448,352,1,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/dash.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/pompadour/parry.png,2688,352,6,每帧 448x352，鞋底 y=332，中心 x=224，脸宽 66
+characters/portraits/twin_tails.png,280,200,1,"脸宽 90，脸中心 (140,120)"
+characters/portraits/pompadour.png,280,200,1,"脸宽 90，脸中心 (140,120)"
+ground/line_1.png,1024,64,1,两端都在 y=32
+ground/line_2.png,1024,64,1,两端都在 y=32
+ground/line_3.png,1024,64,1,两端都在 y=32
+ground/line_4.png,1024,64,1,两端都在 y=32
+ground/line_5.png,1024,64,1,两端都在 y=32
+ground/line_6.png,1024,64,1,两端都在 y=32
+ground/shelf_2.png,160,64,1,顶面 y=16，左右留 16
+ground/shelf_3.png,224,64,1,顶面 y=16，左右留 16
+ground/shelf_4.png,288,64,1,顶面 y=16，左右留 16
+obstacles/gel_64x160.png,160,352,1,主体约 128x320，四周留 16
+obstacles/gel_64x192.png,160,416,1,主体约 128x384，四周留 16
+obstacles/gel_64x256.png,160,544,1,主体约 128x512，四周留 16
+obstacles/gel_64x416.png,160,864,1,主体约 128x832，四周留 16
+obstacles/staff_door_32x96.png,96,224,1,主体约 64x192，四周留 16
+obstacles/staff_door_32x128.png,96,288,1,主体约 64x256，四周留 16
+obstacles/staff_door_32x160.png,96,352,1,主体约 64x320，四周留 16
+obstacles/staff_door_32x448.png,96,928,1,主体约 64x896，四周留 16
+obstacles/block_64x32.png,160,96,1,主体约 128x64，四周留 16
+obstacles/block_320x32.png,672,96,1,主体约 640x64，四周留 16
+obstacles/block_64x96.png,160,224,1,主体约 128x192，四周留 16
+obstacles/block_32x128.png,96,288,1,主体约 64x256，四周留 16
+obstacles/block_32x192.png,96,416,1,主体约 64x384，四周留 16
+obstacles/dye_pool.png,960,480,3,3 帧竖排，每帧 960x160，液面 y 8-32
+props/exit_door_closed.png,192,288,1,floor
+props/exit_door_open.png,192,288,1,floor
+props/lever_off.png,144,144,1,floor
+props/lever_on.png,144,144,1,floor
+props/bell_idle.png,64,72,1,floor
+props/bell_rung.png,64,72,1,floor
+props/chair.png,128,150,1,floor
+props/chair_used.png,128,150,1,floor，坐垫上有碎发
+props/iron_cold.png,128,64,1,floor
+props/iron_warm.png,128,64,1,floor
+props/iron_hot.png,128,64,1,floor
+props/dryer_on.png,220,244,1,floor，出风口朝上
+props/dryer_off.png,220,244,1,floor，出风口朝上
+props/shower.png,168,118,1,ceiling
+props/tonic.png,48,72,1,生发水，瓶身有一颗心
+enemies/boss/walk.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/shoot.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/windup.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/charge.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/rain.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/dazed.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/hurt.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/boss/dead.png,256,320,1,"鞋底 y=300，红球中心 (128,44)"
+enemies/clipper/walk.png,384,72,4,每帧 96x72
+enemies/clipper/stunned.png,96,72,1,
+enemies/dispenser/idle.png,72,72,1,三张机身重合
+enemies/dispenser/jammed.png,72,72,1,三张机身重合
+enemies/dispenser/warning.png,72,72,1,三张机身重合
+enemies/scissor/red.png,208,52,2,每帧 104x52，刀尖朝右
+enemies/scissor/blue.png,208,52,2,每帧 104x52，刀尖朝右
+enemies/scissor/gold.png,208,52,2,每帧 104x52，刀尖朝右
+decor/mirror.png,280,400,1,wall；单色 #BE928F
+decor/mirror_stand.png,320,600,1,floor，落地镜，像主页左边那面；单色 #BE928F
+decor/salon_chair.png,400,420,1,floor，大理发椅；单色 #BE928F
+decor/hood_dryer.png,320,480,1,floor，罩式吹风机；单色 #BE928F
+decor/wall_shelf.png,320,176,1,wall；单色 #BE928F
+decor/big_shelf.png,480,320,1,wall，两层，放满瓶子；单色 #BE928F
+decor/towels.png,192,88,1,floor；单色 #BE928F
+decor/bottle_tall.png,72,128,1,floor；单色 #BE928F
+decor/bottles_group.png,176,112,1,floor；单色 #BE928F
+decor/stool.png,128,168,1,floor；单色 #BE928F
+decor/plant.png,136,208,1,floor；单色 #BE928F
+decor/lamp.png,128,240,1,ceiling；单色 #BE928F
+decor/poster.png,176,224,1,wall，只画发型；单色 #BE928F
+decor/clock.png,120,120,1,wall，不写数字；单色 #BE928F
+decor/hair_pile_1.png,112,40,1,floor，地上的碎发；单色 #BE928F
+decor/hair_pile_2.png,112,40,1,floor，地上的碎发；单色 #BE928F
+decor/ch1_barber_pole.png,88,256,1,wall，理发店转灯；单色 #BE928F
+decor/ch2_coat_hooks.png,272,208,1,wall，挂钩和围布；单色 #BE928F
+decor/ch3_wash_basin.png,272,208,1,floor，洗头池和泡沫；单色 #BE928F
+decor/ch4_tool_rack.png,208,152,1,wall，挂墙的工具，不是工具箱；单色 #BE928F
+hud/heart_full.png,84,86,1,
+hud/heart_empty.png,84,86,1,
+hud/room_current.png,64,92,1,
+hud/room_done.png,64,92,1,
+hud/room_todo.png,64,92,1,
+hud/pause.png,128,128,1,
+hud/pause_hover.png,128,128,1,
+hud/boss_bar.png,760,100,1,
+hud/boss_seg_full.png,64,32,1,
+hud/boss_seg_empty.png,64,32,1,
+ui/map/chapter1.png,440,400,1,
+ui/map/chapter2.png,440,400,1,
+ui/map/chapter3.png,440,400,1,
+ui/map/chapter4.png,440,400,1,
+ui/map/chapter4_locked.png,440,400,1,
+ui/map/back.png,210,140,1,
+ui/panel/panel.png,192,192,1,四周 48 px 固定，中间会拉伸
+ui/panel/note.png,192,192,1,四周 48 px 固定，中间会拉伸
+ui/panel/button_normal.png,192,96,1,四周 32 px 固定，中间会拉伸
+ui/panel/button_hover.png,192,96,1,四周 32 px 固定，中间会拉伸
+ui/panel/button_pressed.png,192,96,1,四周 32 px 固定，中间会拉伸
+ui/panel/button_disabled.png,192,96,1,四周 32 px 固定，中间会拉伸
+ui/panel/focus_ring.png,192,96,1,四周 32 px 固定，中间会拉伸
+ui/panel/tab_selected.png,160,72,1,四周 24 px 固定，中间会拉伸
+ui/panel/tab_unselected.png,160,72,1,四周 24 px 固定，中间会拉伸
+ui/icons/star.png,80,80,1,
+ui/icons/check.png,80,80,1,

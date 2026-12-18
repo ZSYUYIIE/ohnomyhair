@@ -8,10 +8,13 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://test_navigation.cfg"
+	# Save slots live in their own test folder, never the player's.
+	Progress.slot_dir = "user://test_navigation_slots/"
+	for slot in Progress.SLOT_COUNT: Progress.delete_slot(slot)
 	Progress.reset()
 	var menu: MainMenu = await _menu()
 	await key(KEY_F1)
-	check(menu._controls.visible and menu._controls._tabs.current_tab == 4, "F1 opens the shortcut guide from the title")
+	check(menu._controls.visible and menu._controls.tab == 0, "F1 opens the keys from the title")
 	await key(KEY_H)
 	check(not menu._controls.visible, "H closes help without activating a covered menu")
 	menu._open_chapters()
@@ -19,7 +22,7 @@ func _run() -> void:
 	await key(KEY_4)
 	check(menu._selected_chapter == 0, "number shortcuts cannot select locked chapters")
 	await key(KEY_H)
-	check(menu._controls.visible and menu._map_play.focus_mode == Control.FOCUS_NONE, "chapter help keeps Play out of the focus loop")
+	check(menu._controls.visible and menu._play_buttons[0].focus_mode == Control.FOCUS_NONE, "chapter help keeps the map out of the focus loop")
 	await key(KEY_ESCAPE)
 	await key(KEY_ESCAPE)
 	await key(KEY_I)
@@ -43,10 +46,12 @@ func _run() -> void:
 	check(menu._selected_chapter == 1, "numpad 2 selects an unlocked second chapter")
 	await key(KEY_1)
 	await key(KEY_P)
-	check(current_scene is Level and current_scene.scene_file_path == Progress.LEVELS[0].path, "P plays the selected chapter")
+	check(current_scene == menu and menu._map_view.going == 0 and menu._map_view.here == 1, "P sends the friends running from where they stand")
+	await key(KEY_P)
+	check(current_scene is Level and current_scene.scene_file_path == Progress.LEVELS[0].path, "a second P skips the run and plays the selected chapter")
 	var level: Level = current_scene
 	await key(KEY_F1)
-	check(paused and level.menu._guide.visible and level.menu._guide._tabs.current_tab == 4, "F1 pauses gameplay and opens shortcuts")
+	check(paused and level.menu._guide.visible and level.menu._guide.tab == 0, "F1 pauses gameplay and opens the keys")
 	await key(KEY_ESCAPE)
 	check(paused and level.menu.is_open() and not level.menu._guide.visible, "Esc from help returns to pause")
 	await key(KEY_H)

@@ -45,18 +45,19 @@ func _swap() -> void:
 	var level := owner as Level
 	if level:
 		level.flash_screen(1.0, Color("ff5fa2"))
-		level.show_banner("Haircuts swapped! Check your skills in the HUD.", 2.0)
+		level.show_banner("Haircuts swapped! F1 / H shows your skills.", 2.0)
 	swapped.emit()
 	queue_redraw()
 
 
-const ART := preload("res://assets/art/props/chair_flat.svg")
+const ART := preload("res://assets/art/props/chair.png")
+const ART_USED := preload("res://assets/art/props/chair_used.png")
 const DRAW_SIZE := Vector2(64, 75)
 
 
 func _draw() -> void:
-	# The shared coral chair stands at the zone's bottom center; used leather darkens.
+	# The shared coral chair stands at the zone's bottom center.
 	var base := Vector2(size.x / 2.0, size.y)
-	draw_texture_rect(ART, Rect2(base - Vector2(DRAW_SIZE.x / 2.0, DRAW_SIZE.y), DRAW_SIZE), false, Color(0.72, 0.72, 0.78) if used else Color.WHITE)
+	draw_texture_rect(ART_USED if used else ART, Rect2(base - Vector2(DRAW_SIZE.x / 2.0, DRAW_SIZE.y), DRAW_SIZE), false)
 	if used:
-		draw_string(ThemeDB.fallback_font, base + Vector2(-22, -81), "snip!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff5fa2"))
+		draw_string(UiTheme.heading_font(), base + Vector2(-22, -81), "snip!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff5fa2"))

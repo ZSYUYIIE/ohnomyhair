@@ -101,7 +101,26 @@ func _on_body_entered(body: Node) -> void:
 			body.take_hit(DAMAGE, 0.0, Vector2(signf(direction.x) * 280.0, -240.0))
 			if restyles and body is Player and body.alive and body.hp < hp_before:
 				body.restyle_next.call_deferred()
-	queue_free()
+		queue_free()
+		return
+	_stick()
+
+
+## Into a wall or a gel curtain: it stays there a moment, quivering, then fades, so it is
+## plain where it went. Nothing can touch it any more.
+var _stuck := 0.0
+func _stick() -> void:
+	if _stuck > 0.0: return
+	_stuck = 0.001
+	remove_from_group("scissors")
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	set_physics_process(false)
+	Sound.play("land", 0.05, -10.0)
+	var fade := create_tween()
+	fade.tween_interval(0.35)
+	fade.tween_property(self, "modulate:a", 0.0, 0.3)
+	fade.tween_callback(queue_free)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -109,10 +128,36 @@ func _on_area_entered(area: Area2D) -> void:
 		area.on_scissor(self)
 
 
-const ART := preload("res://assets/art/enemies/enemy_scissor.png")
+## Drawn, not a sprite: a 52 px crayon pair that snips as it flies, so it reads as
+## scissors at a glance (the hitbox stays the tuned 20 x 8).
+const LENGTH := 52.0
+const RED := preload("res://assets/art/enemies/scissor/red.png")
+const BLUE := preload("res://assets/art/enemies/scissor/blue.png")
+const GOLD := preload("res://assets/art/enemies/scissor/gold.png")
+var _snip := 0.0
+
+
+func _process(delta: float) -> void:
+	if _stuck > 0.0:
+		_stuck += delta
+		rotation = direction.angle() + sin(_stuck * 70.0) * 0.12 * maxf(0.0, 1.0 - _stuck * 2.5)
+	else:
+		_snip += delta
+	queue_redraw()
 
 
 func _draw() -> void:
-	# Frames: enemy (red) | parried (cyan) | golden. The node's rotation points it.
-	var frame := 2 if golden else 1 if deflected else 0
-	draw_texture_rect_region(ART, Rect2(-14, -8, 28, 16), Rect2(frame * 28, 0, 28, 16))
+	if _stuck > 0.0:
+		# A little crayon burst where the tip went in.
+		for i in 5:
+			var ray := Vector2.from_angle(PI * 0.5 + (i - 2) * 0.55) * (1.0 + _stuck * 30.0)
+			Crayon.line(self, Vector2(26, 0) + ray * 8.0, Vector2(26, 0) + ray * 15.0, Color(Crayon.GOLD, maxf(0.0, 1.0 - _stuck * 3.0)), 2.2)
+	elif not holder:
+		# Speed lines trail behind the finger loops.
+		for i in 3:
+			var y := (i - 1) * 7.0
+			Crayon.line(self, Vector2(-LENGTH * 0.62 - i * 4.0, y), Vector2(-LENGTH * 0.95 - i * 6.0, y), Color(Crayon.INK, 0.45), 1.6)
+	var art: Texture2D = GOLD if golden else BLUE if deflected else RED
+	var frame := int(_snip * 8.0) % 2  # open, closed
+	draw_texture_rect_region(art, Rect2(-26, -13, 52, 26), Rect2(frame * 104, 0, 104, 52))
+	if golden: Crayon.loop(self, Rect2(-28, -18, 56, 36), Crayon.GOLD, 2.0)

@@ -1,16 +1,15 @@
 extends "res://scenes/ui/storyboard_cutscene.gd"
 const SHOTS := [
-	{"texture": preload("res://assets/art/opening/cutscene_01_closing_time.png"), "seconds": 4.0, "subtitle": "Two friends. One last chance for a great haircut."},
-	{"texture": preload("res://assets/art/opening/cutscene_02_robot_assistant.png"), "seconds": 3.0, "subtitle": "Back in a moment. My assistant will handle everything."},
-	{"texture": preload("res://assets/art/opening/cutscene_03_good_hair_day.png"), "seconds": 4.0, "subtitle": "A fresh look. That's all we wanted."},
-	{"texture": preload("res://assets/art/opening/cutscene_04_robot_malfunction.png"), "seconds": 4.0, "subtitle": "Something's off."},
-	{"texture": preload("res://assets/art/opening/cutscene_05_hair_burst.png"), "seconds": 2.0, "subtitle": "That was definitely too much."},
-	{"texture": preload("res://assets/art/opening/cutscene_06_power_hair_reveal.png"), "seconds": 5.0, "subtitle": "Our hair has other plans."},
-	{"texture": preload("res://assets/art/opening/cutscene_07_door_lock.png"), "seconds": 3.0, "subtitle": "The front door is locked."},
-	{"texture": preload("res://assets/art/opening/cutscene_08_protect_friend.png"), "seconds": 3.0, "subtitle": "Hey! Stay away from my friend!"},
-	{"texture": preload("res://assets/art/opening/cutscene_09_another_way.png"), "seconds": 3.0, "subtitle": "Wait. There's another way."},
-	{"texture": preload("res://assets/art/opening/cutscene_10_trust_me.png"), "seconds": 4.0, "subtitle": "Trust me."},
-	{"texture": preload("res://assets/art/opening/cutscene_11_escape_together.png"), "seconds": 4.0, "subtitle": "Today, we just wanted a good haircut."},
+	{"texture": preload("res://assets/art/opening/cutscene_01_the_plan.png"), "seconds": 5.0, "subtitle": "Two best friends had a plan: today they would get new haircuts, together."},
+	{"texture": preload("res://assets/art/opening/cutscene_02_robot_assistant.png"), "seconds": 6.0, "subtitle": "\"I must pop out for a minute,\" said the barber. \"My robot will look after you.\""},
+	{"texture": preload("res://assets/art/opening/cutscene_03_tonic_splash.png"), "seconds": 5.5, "subtitle": "But on his way out, he bumped a bottle of super-grow tonic. Splash! Right onto the robot. Fizz! Pop!"},
+	{"texture": preload("res://assets/art/opening/cutscene_04_snip_snap.png"), "seconds": 5.0, "subtitle": "Snip, snap, snip! Too much here, too little there, and it would not stop."},
+	{"texture": preload("res://assets/art/opening/cutscene_05_oh_no.png"), "seconds": 4.5, "subtitle": "They looked in the mirror. \"Oh no, my hair!\""},
+	{"texture": preload("res://assets/art/opening/cutscene_06_door_lock.png"), "seconds": 5.5, "subtitle": "They ran for the door. Click! \"Not finished yet,\" said the robot."},
+	{"texture": preload("res://assets/art/opening/cutscene_07_boing.png"), "seconds": 5.5, "subtitle": "Snip! went the scissors - and boing! they bounced right off. His new hair was as hard as a helmet!"},
+	{"texture": preload("res://assets/art/opening/cutscene_08_whoosh.png"), "seconds": 5.0, "subtitle": "Whoosh! Her new hair spun round and round, and up she floated."},
+	{"texture": preload("res://assets/art/opening/cutscene_09_trust_me.png"), "seconds": 4.0, "subtitle": "\"Hold my hand, and don't let go!\""},
+	{"texture": preload("res://assets/art/opening/cutscene_10_escape.png"), "seconds": 6.0, "subtitle": "And off they flew to the back door. That is how Twin-Tails and Pompadour got their names!"},
 ]
 
 var target_index := 0

@@ -1,140 +1,120 @@
 extends Control
-## Supplied 1672x941 map, fitted as one Control canvas so art and hit regions scale together.
-signal chapter_selected(index: int)
-signal play_requested
+## The chapter map on the same crumpled paper as everything else: four pictures over one
+## wobbly ground line, with the two friends standing under the chapter they're in. Pointing
+## at a chapter draws a yellow loop and its name; choosing it sends the friends running
+## there, and the chapter starts when they arrive. Choosing it again skips the run.
+signal chapter_pointed(index: int)
+signal play_requested(index: int)
 signal back_requested
 signal opening_requested
 signal rooms_requested
-
 const DESIGN := Vector2(1672, 941)
-const ART := "res://assets/art/ui/salon_map/"
-const HIT_RECTS := [Rect2(101, 318, 386, 317), Rect2(528, 105, 306, 234), Rect2(947, 355, 346, 237), Rect2(1328, 120, 257, 281)]
-const NAME_RECTS := [Rect2(185, 638, 300, 60), Rect2(529, 350, 286, 60), Rect2(947, 598, 319, 60), Rect2(1328, 413, 257, 60)]
-const BADGE_POS := [Vector2(107, 391), Vector2(560, 159), Vector2(984, 366), Vector2(1361, 125)]
-const PLATFORM_RECTS := [Rect2(190, 524, 288, 163), Rect2(534, 249, 184, 116), Rect2(952, 469, 273, 142), Rect2(1353, 316, 214, 110)]
-# Feet sit on the near half of each ellipse, clear of the title pills and badges.
-const MARKER_FEET := [Vector2(331, 618), Vector2(621, 322), Vector2(1058, 557), Vector2(1450, 382)]
-const MARKER_WIDTHS := [250.0, 145.0, 190.0, 165.0]
-
+const PICTURES := [preload("res://assets/art/ui/map/chapter1.png"), preload("res://assets/art/ui/map/chapter2.png"),
+	preload("res://assets/art/ui/map/chapter3.png"), preload("res://assets/art/ui/map/chapter4.png")]
+const LOCKED := [preload("res://assets/art/ui/map/chapter1_locked.png"), preload("res://assets/art/ui/map/chapter2_locked.png"),
+	preload("res://assets/art/ui/map/chapter3_locked.png"), preload("res://assets/art/ui/map/chapter4_locked.png")]
+const BACK := preload("res://assets/art/ui/map/back.png")
+const LOOP := preload("res://assets/art/ui/title/main_menu_loop.png")
+## Middle of each picture. They are shown at their own size, so their wax is as broad as the
+## main page's: never scale them.
+const STOPS := [Vector2(228, 396), Vector2(626, 388), Vector2(1052, 398), Vector2(1462, 390)]
+const HIT_SIZE := Vector2(360, 360)
+## The yellow loop round each picture: its size, and which crooked shape (a Crayon.loop seed).
+const LOOPS := [[Vector2(350, 366), 1], [Vector2(410, 380), 2], [Vector2(450, 420), 7], [Vector2(384, 420), 4]]
+## The friends' strips: 448x352 frames, feet on y 332.
+const FRIENDS := ["twin_tails", "pompadour"]
+const FRAME := Vector2(448, 352)
+const FEET := Vector2(224, 332)
+const FRIEND_SCALE := 0.74
+## How far left / right of the middle each friend stands.
+const SPREAD := [-74.0, 84.0]
+const HOP := 60.0
+var friends: Node2D
 var canvas: Control
 var buttons: Array[Button] = []
 var hit_areas: Array[Button] = []
-var badges: Array[TextureRect] = []
-var locks: Array[TextureRect] = []
-var checks: Array[TextureRect] = []
-var platforms: Array[TextureRect] = []
-var marker: Control
-var _marker_stage := -1
-var _marker_tween: Tween
+var names: Array[String] = []
+## The chapter pointed at or focused last.
+var selected := 0
+## Where the friends stand, and where they are running to (-1 = nowhere).
+var here := 0
+var going := -1
 var back: Button
 var opening_button: Button
 var rooms_button: Button
-var play_button: Button
 var stage_name: Label
-var stage_detail: Label
-var footer: VBoxContainer
-var shortcuts: Label
-var info_panel: PanelContainer
 var toast: Label
 var _toast_timer: Timer
+var _strips := {}
+var _x := 0.0
+var _hop := 0.0
+var _left := false
+var _run: Tween
+## A locked picture shakes its head: how far, and which one.
+var _shake := 0.0
+var _shaken := -1
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var matte := ColorRect.new()
-	matte.color = Color("efcddd")
-	matte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	matte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(matte)
+	theme = UiTheme.get_theme()
+	for who in FRIENDS:
+		for anim in ["idle", "run", "jump"]: _strips[who + anim] = load("res://assets/art/characters/%s/%s.png" % [who, anim])
+	var paper := TextureRect.new()
+	paper.texture = GroundArt.PAPER
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(paper)
 	canvas = Control.new()
 	canvas.name = "MapCanvas"
 	canvas.size = DESIGN
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(canvas)
-	_picture("map_neutral.png", Rect2(Vector2.ZERO, DESIGN))
-	for rect: Rect2 in PLATFORM_RECTS:
-		var platform := _picture("map_gold_platforms.png", rect)
-		var patch := AtlasTexture.new()
-		patch.atlas = platform.texture
-		patch.region = rect
-		platform.texture = patch
-		platforms.append(platform)
-	for i in Progress.LEVELS.size():
-		var area := Button.new()
+	canvas.draw.connect(_paint)
+	friends = Node2D.new()
+	friends.material = Player.paper_face()
+	friends.draw.connect(_paint_friends)
+	canvas.add_child(friends)
+	for i in 4:
+		var rect := Rect2(STOPS[i] - HIT_SIZE * 0.5, HIT_SIZE)
+		var area := _button("", rect, 32)
 		area.name = "Stage%dHitArea" % (i + 1)
-		# The whole illustrated stop is clickable, including the platform's front edge
-		# and the small space before its name pill. The old art bounds left dead strips.
-		var target: Rect2 = HIT_RECTS[i].merge(PLATFORM_RECTS[i]).merge(NAME_RECTS[i])
-		area.position = target.position
-		area.size = target.size
 		area.focus_mode = Control.FOCUS_NONE
-		for state in ["normal", "hover", "pressed", "focus"]:
-			area.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-		area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		canvas.add_child(area)
+		_empty(area)
 		area.pressed.connect(_choose.bind(i))
-		area.mouse_entered.connect(_preview.bind(i, true))
-		area.mouse_exited.connect(_preview.bind(i, false))
 		hit_areas.append(area)
-		var button := _button("", NAME_RECTS[i], 30)
+		var button := _button("", rect, 32)
+		button.name = "Chapter%d" % (i + 1)
+		_empty(button)
 		button.pressed.connect(_choose.bind(i))
+		button.mouse_entered.connect(func(): UiTheme.focus_if_visible(button))
+		button.focus_entered.connect(func(): chapter_pointed.emit(i))
+		for changed: Signal in [button.mouse_entered, button.mouse_exited, button.focus_entered, button.focus_exited]:
+			changed.connect(show_pointed)
 		buttons.append(button)
-		badges.append(_picture("png/badge_gold.png", Rect2(BADGE_POS[i], Vector2(76, 76))))
-		var number := _label(str(i + 1), Rect2(BADGE_POS[i], Vector2(76, 70)), 46)
-		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		locks.append(_picture("png/icon_lock.png", Rect2(BADGE_POS[i] + Vector2(49, 43), Vector2(40, 48))))
-		checks.append(_picture("png/icon_check.png", Rect2(BADGE_POS[i] + Vector2(49, 43), Vector2(40, 40))))
-	_build_marker()
-	back = _button("‹  Back", Rect2(1432, 17, 214, 86), 38)
-	_style_button(back, "cream")
+	back = _button("", Rect2(20,20,140,90), 38)
+	_empty(back)
 	back.pressed.connect(func(): back_requested.emit())
-	opening_button = _button("Story", Rect2(1220, 17, 198, 86), 34)
-	_style_button(opening_button, "cream")
+	opening_button = _button("Story", Rect2(1450,35,150,65), 38)
+	_empty(opening_button)
 	opening_button.pressed.connect(func(): opening_requested.emit())
-	rooms_button = _button("Rooms", Rect2(1008, 17, 198, 86), 34)
-	_style_button(rooms_button, "cream")
+	rooms_button = _button("Rooms", Rect2(1280,35,150,65), 38)
+	_empty(rooms_button)
 	rooms_button.visible = Progress.campaign_completed()
 	rooms_button.pressed.connect(func(): rooms_requested.emit())
-	# Containers reserve separate space for records and shortcuts, even with large best times.
-	footer = VBoxContainer.new()
-	footer.name = "MapFooter"
-	footer.position = Vector2(42, 757)
-	footer.size = Vector2(1588, 166)
-	footer.add_theme_constant_override("separation", 14)
-	canvas.add_child(footer)
-	info_panel = PanelContainer.new()
-	info_panel.custom_minimum_size.y = 128
-	var panel_skin := _skin("panel_info")
-	panel_skin.content_margin_left = 40
-	panel_skin.content_margin_right = 20
-	panel_skin.content_margin_top = 12
-	panel_skin.content_margin_bottom = 12
-	info_panel.add_theme_stylebox_override("panel", panel_skin)
-	footer.add_child(info_panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
-	info_panel.add_child(row)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	col.add_theme_constant_override("separation", 0)
-	row.add_child(col)
-	stage_name = UiTheme.heading("", 48, Color("250d39"))
-	col.add_child(stage_name)
-	stage_detail = UiTheme.label("", 26, Color("6d4c70"))
-	col.add_child(stage_detail)
-	play_button = _button("Play  ▶", Rect2(), 46, false)
-	play_button.custom_minimum_size = Vector2(320, 104)
-	_style_button(play_button, "gold")
-	row.add_child(play_button)
-	play_button.pressed.connect(func(): play_requested.emit())
-	shortcuts = UiTheme.label("← → / Tab  Select   ·   1–4  Chapter   ·   P  Play   ·   I  Story   ·   Esc  Back   ·   F1 / H  Help", 22, Color("250d39"))
-	shortcuts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	shortcuts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_child(shortcuts)
-	toast = _label("", Rect2(370, 704, 940, 44), 25)
+	for word in [opening_button, rooms_button]: _loop_when_pointed(word, Rect2(-22, -10, 194, 88))
+	_loop_when_pointed(back, Rect2(-14, -14, 168, 118))
+	stage_name = UiTheme.heading("",56)
+	stage_name.size = Vector2(560,70)
+	stage_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(stage_name)
+	toast = UiTheme.label("",28)
+	toast.position = Vector2(330,142)
+	toast.size = Vector2(1012,48)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.add_theme_stylebox_override("normal", UiTheme.card(UiTheme.CREAM, UiTheme.INK, 2, 16, 4))
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(toast)
 	toast.hide()
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
@@ -148,130 +128,155 @@ func _fit() -> void:
 	if not is_instance_valid(canvas): return
 	var factor := minf(size.x / DESIGN.x, size.y / DESIGN.y)
 	canvas.scale = Vector2.ONE * factor
-	canvas.position = (size - DESIGN * factor) / 2.0
+	canvas.position = (size - DESIGN * factor) * 0.5
 
-func refresh(selected: int, names: Array[String]) -> void:
-	_move_marker(selected)
+func _process(_delta: float) -> void:
+	if is_visible_in_tree(): friends.queue_redraw()
+
+## The ground the friends run along.
+static func _ground(x: float) -> float:
+	return 812.0 + 15.0 * sin(x / 210.0 + 0.6) + 6.0 * sin(x / 83.0) - 10.0 * sin(x / 410.0)
+
+func _paint() -> void:
+	var title := "Where next?"
+	var wide := 0.0
+	for letter in title: wide += UiTheme.heading_font().get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,118).x
+	Crayon.letters(canvas,title,Vector2((DESIGN.x-wide)*0.5,118),118)
+	canvas.draw_texture_rect(BACK,Rect2(20,20,140,93),false)
+	var line := PackedVector2Array()
+	for x in range(18, 1660, 16): line.append(Vector2(x, _ground(x) + sin(x * 0.7) * 1.4))
+	Crayon.stroke(canvas.get_canvas_item(), line, Crayon.INK, 11.0)
+	for i in 4:
+		var art: Texture2D = PICTURES[i] if Progress.is_unlocked(i) else LOCKED[i]
+		var off := Vector2(_shake if i == _shaken else 0.0, 0.0)
+		canvas.draw_texture(art, STOPS[i] - art.get_size() * 0.5 + off)
+		if Progress.is_unlocked(i) and Progress.clips_total(i) > 0: _clip_count(i, STOPS[i] + Vector2(70, 186))
+	var ring := _ringed()
+	if ring >= 0: Crayon.loop(canvas, Rect2(STOPS[ring] - LOOPS[ring][0] * 0.5, LOOPS[ring][0]), Crayon.GOLD, 11.0, LOOPS[ring][1])
+
+func _paint_friends() -> void:
+	var anim := "idle"
+	if _hop > 0.0: anim = "jump"
+	elif going >= 0: anim = "run"
+	var seconds := Time.get_ticks_msec() / 1000.0
+	for i in 2:
+		var strip: Texture2D = _strips[FRIENDS[i] + anim]
+		var frame := int(seconds * (12.0 if anim == "run" else 6.0) + i * 2) % int(strip.get_width() / FRAME.x)
+		if anim == "jump": frame = 2
+		var x: float = _x + SPREAD[i]
+		friends.draw_set_transform(Vector2(x, _ground(x) - 3.0 - sin(_hop * PI) * HOP), 0.0, Vector2(-1.0 if _left else 1.0, 1.0) * FRIEND_SCALE)
+		friends.draw_texture_rect_region(strip, Rect2(-FEET, FRAME), Rect2(Vector2(frame * FRAME.x, 0), FRAME))
+
+## The one chapter with a yellow loop and its name under the ground: where the friends are
+## running, else whatever the mouse or the keys point at.
+func _ringed() -> int:
+	if going >= 0: return going
+	for i in buttons.size():
+		if UiTheme.pointed_at(buttons[i]): return i
+	return -1
+
+func show_pointed() -> void:
+	var ring := _ringed()
+	var about := ring if ring >= 0 else selected
+	stage_name.visible = ring >= 0
+	if about < names.size(): stage_name.text = names[about]
+	stage_name.position = Vector2(clampf(STOPS[about].x - 280.0, 20.0, DESIGN.x - 580.0), 846.0)
+	canvas.queue_redraw()
+
+## Golden clips found in a chapter: a little crayon barrette and "2/4".
+func _clip_count(chapter: int, at: Vector2) -> void:
+	var found := Progress.clips_found(chapter)
+	var total := Progress.clips_total(chapter)
+	var gold := Crayon.GOLD if found > 0 else Color("cfc7b8")
+	var bar := PackedVector2Array()
+	for k in 17:
+		var a := float(k) / 16.0 * TAU
+		bar.append(at + Vector2(16, 0) + Vector2(cos(a) * 16.0, sin(a) * 7.0))
+	canvas.draw_colored_polygon(bar, gold)
+	for k in 16: Crayon.line(canvas, bar[k], bar[k + 1], Color("a8740f"), 1.8)
+	Crayon.letters(canvas, "%d/%d" % [found, total], at + Vector2(40, 14), 38, Crayon.INK)
+
+func refresh(index: int, chapter_names: Array[String]) -> void:
+	selected = index
+	names = chapter_names
 	for i in buttons.size():
 		var unlocked := Progress.is_unlocked(i)
-		var cleared := Progress.is_cleared(i) and unlocked
 		buttons[i].disabled = not unlocked
-		buttons[i].text = names[i]
-		var hint := names[i] if unlocked else "Complete chapter %d to unlock" % i
-		buttons[i].tooltip_text = hint
-		hit_areas[i].tooltip_text = hint
-		_style_pill(buttons[i], "gold" if selected == i else ("cream" if unlocked else "lavender"))
-		platforms[i].visible = selected == i
-		buttons[i].modulate = Color.WHITE
-		badges[i].texture = load(ART + "png/badge_%s.png" % ("complete" if cleared else ("gold" if unlocked else "lavender")))
-		locks[i].visible = not unlocked
-		checks[i].visible = cleared
+		buttons[i].mouse_filter = Control.MOUSE_FILTER_STOP if unlocked else Control.MOUSE_FILTER_IGNORE
 	toast.hide()
 	_toast_timer.stop()
+	show_pointed()
 
-func _preview(index: int, hovered: bool) -> void:
-	# Gold belongs to the chosen destination; hovering another stop does not claim it.
-	buttons[index].modulate = Color("fff0d9") if hovered and Progress.is_unlocked(index) else Color.WHITE
+## Put the friends under a chapter without running there.
+func stand_at(index: int) -> void:
+	here = index
+	stop_run()
 
-func _build_marker() -> void:
-	marker = Control.new()
-	marker.name = "TravelingFriends"
-	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(marker)
-	var friends := TextureRect.new()
-	var cutout := AtlasTexture.new()
-	cutout.atlas = load(ART + "friends_marker.png")
-	cutout.region = Rect2(140, 160, 1260, 790)
-	friends.texture = cutout
-	friends.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	friends.size = Vector2(250, 250.0 * 790.0 / 1260.0)
-	friends.position = Vector2(-friends.size.x / 2.0, -friends.size.y)
-	friends.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var cleanup := ShaderMaterial.new()
-	cleanup.shader = preload("res://scenes/ui/map_marker.gdshader")
-	friends.material = cleanup
-	marker.add_child(friends)
+## Sends the friends to a chapter, which starts when they get there.
+func travel(index: int) -> void:
+	if not Progress.is_unlocked(index): return
+	if going == index:
+		_arrive()
+		return
+	if _run: _run.kill()
+	going = index
+	_hop = 0.0
+	var to: float = STOPS[index].x
+	_run = create_tween()
+	if absf(to - _x) > 1.0:
+		_left = to < _x
+		_run.tween_property(self, "_x", to, 0.45 + absf(to - _x) / 1500.0)
+	_run.tween_callback(func(): Sound.play("jump"))
+	_run.tween_property(self, "_hop", 1.0, 0.32).from(0.0)
+	_run.tween_callback(_arrive)
+	show_pointed()
 
-func _move_marker(index: int) -> void:
-	if index == _marker_stage: return
-	if _marker_tween and _marker_tween.is_valid(): _marker_tween.kill()
-	var target: Vector2 = MARKER_FEET[index]
-	var target_scale: Vector2 = Vector2.ONE * MARKER_WIDTHS[index] / 250.0
-	if _marker_stage < 0:
-		marker.position = target
-		marker.scale = target_scale
-	else:
-		var start := marker.position
-		_marker_tween = create_tween()
-		_marker_tween.set_parallel(true)
-		_marker_tween.tween_method(func(t: float):
-			marker.position = start.lerp(target, t) + Vector2(0, -sin(t * PI) * 30.0), 0.0, 1.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		_marker_tween.tween_property(marker, "scale", target_scale, 0.32)
-		_marker_tween.chain().tween_property(marker, "scale", target_scale * Vector2(1.04, 0.96), 0.07)
-		_marker_tween.chain().tween_property(marker, "scale", target_scale, 0.12).set_trans(Tween.TRANS_SINE)
-	_marker_stage = index
+func _arrive() -> void:
+	here = going
+	stop_run()
+	play_requested.emit(here)
+
+## Leaving the map mid-run: the friends are back where they stood.
+func stop_run() -> void:
+	if _run: _run.kill()
+	going = -1
+	_hop = 0.0
+	_left = false
+	_x = STOPS[here].x
+	show_pointed()
 
 func _choose(index: int) -> void:
 	if Progress.is_unlocked(index):
-		buttons[index].grab_focus()
-		chapter_selected.emit(index)
-	else:
-		toast.text = "Complete chapter %d to unlock this stop." % index
-		toast.show()
-		_toast_timer.start()
+		UiTheme.focus_if_visible(buttons[index])
+		travel(index)
+		return
+	toast.text = "Complete chapter %d to unlock this stop." % index
+	toast.show()
+	_toast_timer.start()
+	_shaken = index
+	create_tween().tween_method(func(t: float):
+		_shake = sin(t * TAU * 3.0) * 14.0 * (1.0 - t)
+		canvas.queue_redraw(), 0.0, 1.0, 0.45)
 
-func _button(text: String, rect: Rect2, font_size: int, attach := true) -> Button:
+func _button(text: String, rect: Rect2, font_size: int) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.position = rect.position
 	button.size = rect.size
-	button.add_theme_font_size_override("font_size", font_size)
-	UiTheme.wire_button(button)
-	if attach: canvas.add_child(button)
+	button.add_theme_font_size_override("font_size",font_size)
+	UiTheme.wire_button(button,1.025)
+	canvas.add_child(button)
 	return button
 
-func _style_pill(button: Button, color: String) -> void:
-	button.add_theme_stylebox_override("normal", _skin("pill_" + color))
-	button.add_theme_stylebox_override("hover", _skin("pill_gold"))
-	button.add_theme_stylebox_override("pressed", _skin("pill_lavender"))
-	button.add_theme_stylebox_override("disabled", _skin("pill_lavender"))
-	_focus_style(button)
+func _empty(button: Button) -> void:
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 
-func _style_button(button: Button, color: String) -> void:
-	for state in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(state, _skin("button_" + color + "_" + state))
-	button.add_theme_stylebox_override("disabled", _skin("button_disabled"))
-	_focus_style(button)
-
-func _focus_style(button: Button) -> void:
-	# Every illustrated map button keeps its original silhouette on keyboard focus.
-	# The shared pop animation and hover/pressed artwork provide interaction feedback.
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", Color("250d39"))
-
-func _skin(asset: String) -> StyleBoxTexture:
-	var skin := StyleBoxTexture.new()
-	skin.texture = load(ART + "png/" + asset + ".png")
-	skin.set_content_margin_all(4)
-	return skin
-
-func _picture(asset: String, rect: Rect2) -> TextureRect:
-	var picture := TextureRect.new()
-	picture.texture = load(ART + asset)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_SCALE
-	picture.position = rect.position
-	picture.size = rect.size
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(picture)
-	return picture
-
-func _label(text: String, rect: Rect2, font_size: int) -> Label:
-	var label := UiTheme.heading(text, font_size, Color("250d39"))
-	label.position = rect.position
-	label.size = rect.size
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(label)
-	return label
+## The same loop NEW GAME wears on the title, drawn while the word is pointed at.
+func _loop_when_pointed(button: Button, loop: Rect2) -> void:
+	for changed: Signal in [button.mouse_entered, button.mouse_exited, button.focus_entered, button.focus_exited]:
+		changed.connect(button.queue_redraw)
+	button.draw.connect(func():
+		if not UiTheme.pointed_at(button): return
+		if loop.size.aspect() < 1.5: Crayon.loop(button, loop, Crayon.GOLD, 8.0)
+		else: button.draw_texture_rect(LOOP, loop, false))
