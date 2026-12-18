@@ -15,6 +15,7 @@ func _ready() -> void:
 	queue_redraw()
 	if Engine.is_editor_hint():
 		return
+	if not self is HotIron: add_to_group("dye_pools")  # robots that hunt keep out of these
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	$Shape.shape = rect

@@ -2,6 +2,11 @@ class_name ClipperBot
 extends CharacterBody2D
 ## Melee enemy: PATROL -> STUNNED -> DEAD. Touching it hurts unless it's stunned.
 ## Origin is at the feet.
+## hunt: instead of patrolling it walks toward the nearest friend, hops up onto a ledge
+##   a friend stands on (one-way shelves included), and never walks off into hair dye.
+## armored: a helmet. Hits that would damage it only shove it back (into the dye, maybe);
+##   a stunning hit with no damage (the hair whip) knocks the helmet askew, and while it
+##   is stunned like that the next damaging hit scraps it.
 
 const SIZE := Vector2(28, 24)
 
@@ -10,17 +15,24 @@ const SIZE := Vector2(28, 24)
 @export var hp := 2
 ## Boss reinforcements land on the corner shelves, then walk off onto the floor.
 @export var use_platforms := false
+@export var hunt := false
+@export var armored := false
+## A hunter's hop: about three tiles up.
+const HOP := 640.0
 
 var direction := 1.0
 var stun := 0.0
 var _start_x := 0.0
 var _landed := false
+## Armored: a whip has knocked the helmet askew (until the stun wears off).
+var _dazed := false
+var _drop_left := 0.0
 
 
 func _ready() -> void:
 	add_to_group("enemies")
 	collision_layer = Layers.ENEMIES
-	collision_mask = Layers.WORLD | (Layers.PLATFORMS if use_platforms else 0)
+	collision_mask = Layers.WORLD | (Layers.PLATFORMS if use_platforms or hunt else 0)
 	Player.add_rect_shape(self, SIZE, Vector2(0, -SIZE.y / 2))
 	_start_x = global_position.x
 
@@ -29,10 +41,14 @@ func _physics_process(delta: float) -> void:
 	velocity.y += 1800.0 * delta
 	if stun > 0.0:
 		stun -= delta
+		if stun <= 0.0: _dazed = false
 		velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
 	elif use_platforms and not _landed:
 		# Fall into the announced shelf slot before beginning the full-width patrol.
 		velocity.x = 0.0
+	elif hunt:
+		_hunt()
+		_hurt_touching_players()
 	else:
 		if global_position.x > _start_x + patrol_range:
 			direction = -1.0
@@ -42,9 +58,58 @@ func _physics_process(delta: float) -> void:
 		_hurt_touching_players()
 	move_and_slide()
 	if is_on_floor(): _landed = true
-	if is_on_wall() and stun <= 0.0:
+	if is_on_wall() and stun <= 0.0 and not hunt:
 		direction *= -1.0
 	queue_redraw()
+
+
+## Walk toward the nearest friend; hop up to them; stop at a ledge over dye.
+func _hunt() -> void:
+	var target: Player = null
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if p.alive and (target == null or global_position.distance_to(p.global_position) < global_position.distance_to(target.global_position)):
+			target = p
+	if target == null:
+		velocity.x = move_toward(velocity.x, 0.0, 30.0)
+		return
+	var dx := target.global_position.x - global_position.x
+	var feet := target.global_position.y + Player.HALF_SIZE.y
+	if absf(dx) > 6.0: direction = signf(dx)
+	velocity.x = direction * speed if absf(dx) > 6.0 else 0.0
+	if _drop_left > 0.0:
+		_drop_left -= get_physics_process_delta_time()
+		if _drop_left <= 0.0: set_collision_mask_value(8, true)
+	if not is_on_floor(): return
+	var above := feet < global_position.y - 40.0
+	var below := feet > global_position.y + 40.0
+	if above and (absf(dx) < 3.0 * 32.0 or is_on_wall()):
+		velocity.y = -HOP
+	elif below and absf(dx) < 2.0 * 32.0 and _drop_left <= 0.0:
+		# Down through a one-way shelf (Layers.PLATFORMS is bit 8).
+		set_collision_mask_value(8, false)
+		_drop_left = 0.3
+	elif _dye_ahead():
+		velocity.x = 0.0
+
+
+## True when the next step forward has no floor under it and hair dye somewhere below.
+func _dye_ahead() -> bool:
+	var ahead := global_position + Vector2(direction * (SIZE.x * 0.5 + 6.0), 0.0)
+	var space := get_world_2d().direct_space_state
+	# From just above the feet, so it meets a one-way shelf's top instead of starting inside it.
+	var ray := PhysicsRayQueryParameters2D.create(ahead + Vector2(0, -6), ahead + Vector2(0, 14), collision_mask)
+	if not space.intersect_ray(ray).is_empty(): return false
+	for pool in get_tree().get_nodes_in_group("dye_pools"):
+		var r := Rect2(pool.global_position, pool.size)
+		if ahead.x >= r.position.x - 4.0 and ahead.x <= r.end.x + 4.0 and r.position.y > global_position.y - 4.0:
+			return true
+	return false
+
+
+## Hair dye: scrapped.
+func die() -> void:
+	Sound.play("robot_break")
+	queue_free()
 
 
 func _hurt_touching_players() -> void:
@@ -56,6 +121,14 @@ func _hurt_touching_players() -> void:
 
 
 func take_hit(damage: int, stun_time: float = 0.0, knockback := Vector2.ZERO) -> void:
+	if armored and damage > 0 and not _dazed:
+		# The helmet takes it: shoved back, no harm done.
+		Sound.play("parry", 0.0, -4.0)
+		velocity = Vector2(knockback.x * 1.6, minf(knockback.y, -200.0)) if knockback != Vector2.ZERO else velocity
+		stun = maxf(stun, 0.25)
+		return
+	if armored and damage == 0 and stun_time > 0.0:
+		_dazed = true
 	hp -= damage
 	stun = maxf(stun, stun_time)
 	if knockback != Vector2.ZERO:
@@ -80,4 +153,13 @@ func _draw() -> void:
 		var frames := int(WALK.get_width() / FRAME.x)
 		var frame := posmod(floori(global_position.x * direction / STEP), frames)
 		draw_texture_rect_region(WALK, at, Rect2(Vector2(frame * FRAME.x, 0), FRAME))
+	if armored:
+		# A steel helmet on its head; knocked askew while a whip has it dazed.
+		var tilt := 0.5 if _dazed else 0.0
+		draw_set_transform(Vector2(2, -30 + (4 if _dazed else 0)), tilt, Vector2(direction, 1.0))
+		var dome := PackedVector2Array()
+		for i in 13: dome.append(Vector2(cos(PI + i * PI / 12.0) * 15.0, sin(PI + i * PI / 12.0) * 11.0))
+		draw_colored_polygon(dome, Color("aeb3bf"))
+		for i in 12: Crayon.line(self, dome[i], dome[i + 1], Color("4a4552"), 2.5)
+		Crayon.line(self, Vector2(-17, 0), Vector2(17, 0), Color("4a4552"), 3.0)
 	draw_set_transform(Vector2.ZERO)

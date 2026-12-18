@@ -17,6 +17,9 @@ signal room_changed
 @export var start_room := 0
 ## Postgame single-room practice; never writes campaign records or plays the ending.
 var room_replay := false
+## True when this copy came from restart_room(): the room is being tried again, so its
+## where-to-stand shadows show again (StandMark).
+var retrying := false
 @export var level_title := ""
 ## Set on the last level only: its clear is followed by the ending instead of a next level.
 @export_multiline var ending_text := ""
@@ -86,6 +89,7 @@ func _ready() -> void:
 		level_time = _carry_over.time
 		deaths = _carry_over.deaths
 		room_replay = _carry_over.get("room_replay", false)
+		retrying = _carry_over.get("retry", false)
 	else:
 		# `godot ... -- --room=3` starts in room 3 (1-based) without editing the scene.
 		for arg in OS.get_cmdline_user_args():
@@ -154,6 +158,10 @@ func _on_player_dunked(player: Player) -> void:
 	Telemetry.log_event("dunk", self, {"player": player.player_id, "hair": player.ability.display_name,
 		"hp": player.hp, "x": snappedf(at.x, 0.1), "y": snappedf(at.y, 0.1)})
 	flash_screen(0.35, Color("b04ad8"))
+	# Back at the entry: show them again where to stand in this room.
+	for mark in get_tree().get_nodes_in_group("stand_marks"):
+		if mark.get_parent() == rooms[room_index] and mark.hair == player.hair:
+			mark.show_again()
 
 
 func _on_player_died(player: Player) -> void:
@@ -194,13 +202,13 @@ func _on_menu_chosen(action: String) -> void:
 ## Rebuild the whole level at the current room: enemies, props and the hair swap reset,
 ## time and deaths carry over.
 func restart_room() -> void:
-	_load_fresh(room_index, level_time, deaths)
+	_load_fresh(room_index, level_time, deaths, true)
 
 
-func _load_fresh(room: int, time: float, death_count: int) -> void:
+func _load_fresh(room: int, time: float, death_count: int, retry := false) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	_carry_over = {"path": scene_file_path, "room": room, "time": time, "deaths": death_count, "room_replay": room_replay}
+	_carry_over = {"path": scene_file_path, "room": room, "time": time, "deaths": death_count, "room_replay": room_replay, "retry": retry}
 	var fresh: Level = load(scene_file_path).instantiate()
 	# Grab the tree first: once this level is removed from it, get_tree() returns null.
 	var tree := get_tree()

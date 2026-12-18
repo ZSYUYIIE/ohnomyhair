@@ -418,14 +418,26 @@ def map_door(p, locked):
         p.curve([(178, 128), (184, 96), (214, 78), (250, 88), (262, 122), (242, 152), (220, 170), (218, 198)], DECOR, 1.6); p.blob(ell(218, 232, 9, 9), DECOR, DECOR, 4, 1, 0, .8)
         p.curve(ell(322, 236, 22, 34, 180, 360, 14), DECOR, 1.1); p.shape([(286, 238), (358, 235), (356, 294), (288, 297)], DECOR, None, th=1.1, amp=.3, back=1); p.line([(322, 258), (322, 276)], DECOR, .1, 1.3)
         return
+    # The robot leans out from behind the right jamb, one hand curled round it: only a
+    # sliver of its striped body shows past the frame.
     frame = [(44, 16), (160, 10), (276, 16), (272, 200), (280, 382), (40, 386), (50, 200)]; hole = [(80, 50), (160, 46), (242, 50), (240, 200), (244, 362), (78, 364), (84, 200)]
-    robot = soft([(84, 152), (158, 146), (172, 168), (170, 216), (156, 232), (84, 234)], 3)
-    p.paper(hole, .9); p.line([(128, 146), (132, 116)], INK, .2, .9); p.blob(ell(133, 102, 15, 15), INK, RED, 5, .9, .97)
-    p.blob(robot, INK, MINT, 8, 1, .97); p.blob(soft([(172, 176), (186, 178), (186, 206), (171, 208)], 3), INK, MINT, 5, .85, .97)
-    for x in (114, 144): p.blob(ell(x, 186, 4, 5, n=12), INK, INK, 3, .8)
-    p.curve([(112, 208), (124, 215), (136, 214), (146, 206)], INK, .8)
+    p.paper(hole, .9)
+    p.shape([(192, 214), (246, 206), (248, 300), (200, 306)], INK, MINT, 7, .95, .3, .97)
+    for i, c in enumerate((RED, None, (40, 92, 214), RED)):
+        u = 204 + i * 12
+        if c: p.hatch([(u, 244), (u + 11, 243), (u + 10, 268), (u - 2, 269)], c, 4, -75, .75, 0)
+    p.line([(200, 242), (254, 240)], INK, .1, .7); p.line([(202, 270), (256, 268)], INK, .1, .7)
+    p.paper([(236, 40), (282, 12), (286, 386), (238, 370)], 1)
     p.hatch(frame + [frame[0]] + [hole[0]] + hole[::-1], GREEN, 9.5, drop=0); p.line(frame + [frame[0]], g, .7, 1.05); p.line(hole + [hole[0]], g, .6, 1)
     p.shape([(272, 60), (398, 22), (404, 200), (396, 396), (278, 372), (270, 210)], g, green, 10, 1.05, .6, .95); p.blob(ell(374, 212, 10, 12), INK, GOLD, 4, .8, .97, .7)
+    T = lambda pts: turn(pts, -20, 196, 156)  # the head, tilted out to the left
+    p.line(T([(6, -50), (10, -78)]), INK, .15, .9); p.blob(ell(*T([(11, -90)])[0], 13, 12), INK, RED, 4.5, .9, .97)
+    p.blob(soft(T([(-60, -28), (-4, -50), (52, -32), (60, -2), (50, 32), (-4, 42), (-54, 34), (-64, 2)]), 3), INK, MINT, 7, 1, .97)
+    p.blob(ell(*T([(62, 2)])[0], 9, 14), INK, MINT, 4, .85, .97)
+    for u in (-38, -12): p.blob(ell(*T([(u, -4)])[0], 5, 6, n=12), INK, INK, 3, .8)
+    p.curve(T([(-42, 18), (-31, 25), (-19, 25), (-8, 18)]), INK, .8)
+    p.blob(ell(252, 232, 15, 14), INK, MINT, 4, .85, .97)
+    for dy in (-6, 3): p.curve([(246, 226 + dy), (240, 230 + dy), (243, 235 + dy)], INK, .55)
 for i, fn in enumerate((map_chair, map_scissors, map_dryer, map_door), 1):
     for end, locked in (("", False), ("_locked", True)):
         def small(p, fn=fn, locked=locked): p.k = .82; fn(p, locked)

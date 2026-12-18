@@ -4,6 +4,8 @@ extends Node2D
 ## waits to catch; yellow: Pompadour parries or waits). It shows that friend's faded shadow
 ## the first time in a save, one per haircut at a time (the nearest). When the right friend
 ## steps onto it the shadow goes and a note in their colour says what to do there.
+## Trying a room again (restart after a death, or R) shows its shadows again, and so does
+## falling in the dye, for the friend who fell.
 
 const NOTE_SECONDS := 8.0
 const REACH := Vector2(40, 24)
@@ -49,8 +51,18 @@ func _ready() -> void:
 	add_to_group("stand_marks")
 	z_index = -2
 	_seen = Progress.stand_seen(key)
+	var room := get_parent() as Room
+	var level := room.get_parent().get_parent() as Level if room else null
+	if level and level.retrying and level.rooms[level.room_index] == room:
+		_seen = false
 	_strip = load("res://assets/art/characters/%s/idle.png" % ("twin_tails" if hair == Player.Hair.TWIN_TAILS else "pompadour"))
 	set_process(not _seen)
+
+
+## Unseen again (back at the room entry): the shadow and its note come back.
+func show_again() -> void:
+	_seen = false
+	set_process(true)
 
 
 func _wearer() -> Player:

@@ -42,8 +42,7 @@ func _run() -> void:
 	check(await wait_until(func(): return p2.is_wet(), 400), "phase-2 shower physically soaks a player in its lane")
 	check(p2.hp == 3, "water changes hair abilities without dealing direct damage")
 	await walk_to(p2, room.global_position.x + 480, 180, false)
-	await _ticks(5)
-	check(not p2.is_wet() and encounter.dryer in p2.updrafts, "walking to the central dryer restores wet hair before natural drying")
+	check(await wait_until(func(): return not p2.is_wet(), 120) and encounter.dryer in p2.updrafts, "standing at the central dryer dries wet hair well before natural drying")
 	var never_both := true
 	var saw_warning := false
 	for frame in 360:

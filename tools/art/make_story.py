@@ -106,19 +106,39 @@ def shears(p, x, y, deg, k=.6):
         b = at([(-14, -8), (40, -15), (104, 0), (40, 9), (-14, 8)], deg + s * 17); p.blob(b, INK, (190, 192, 202), 5, .5, .97)
 
 # --- the barber ----------------------------------------------------------------------------
-def barber(p, x, feet=G, arms=(((-34, -96), (-52, -78)), ((34, -96), (50, -78))), legs=((-20, 0), (20, 0)), lean=0, mouth="smile", flip=False):
-    s = -1 if flip else 1; q = lambda pts: [(x + (u + lean * -v / 200) * s, feet + v) for u, v in pts]
-    line(p, q([(0, -134), (0, -68)]), INK, .62)
+BK = 1.16  # the barber stands as tall as the robot
+def barber_q(x, feet=G, lean=0, flip=False, k=BK):
+    s = -1 if flip else 1
+    return lambda pts: [(x + (u + lean * -v / 200) * k * s, feet + v * k) for u, v in pts]
+def barber_hand(x, arm, feet=G, lean=0, flip=False, k=BK):
+    """Where the end of one of barber()'s arms lands, to put a comb or shears in it."""
+    return barber_q(x, feet, lean, flip, k)([arm[-1]])[0]
+def barber(p, x, feet=G, arms=(((-34, -96), (-52, -78)), ((34, -96), (50, -78))), legs=((-20, 0), (20, 0)), lean=0, mouth="smile", flip=False, k=BK):
+    """A kind old barber: bald, white curls over the ears, a big white moustache, a pale blue
+    coat and a red bow tie."""
+    q = barber_q(x, feet, lean, flip, k); hy = -184; fluff, fill = (128, 128, 140), (228, 228, 234)
+    coat = M.soft([(-8, -142), (8, -142), (30, -128), (36, -64), (0, -58), (-36, -64), (-30, -128)], 3)
+    p.blob(q(coat), INK, (196, 214, 230), 9, .62, .9)
+    p.curve(q([(0, -138), (2, -100), (0, -62)]), INK, .45, .2)
+    p.blob(q(M.soft([(12, -112), (26, -112), (26, -96), (12, -96)], 2)), INK, None, 1, .4)  # pocket
+    for side in (-1, 1): p.blob(q(M.soft([(0, -139), (side * 15, -146), (side * 16, -131)], 2)), INK, RED, 3, .5, .97)
     for a in arms:
-        line(p, q([(0, -118)] + list(a)), INK, .62); (x0, y0), (x1, y1) = q([(0, -118)] + list(a))[-2:]; hand(p, x1, y1, np.degrees(np.arctan2(y1 - y0, x1 - x0)), 1)
-    for u, v in legs: line(p, q([(0, -68), (u * .6, -34), (u, v - 8)]), INK, .62); fx, fy = q([(u + 7, v - 6)])[0]; p.blob(M.ell(fx, fy, 14, 8), INK, INK, 3.5, .5, .95)
-    p.blob(q(M.ell(0, -168, 35, 34)), INK, None, 8, .62, 1)
-    for i in range(9):  # wild grey hair
-        a = np.radians(-172 + i * 20); c = np.array([np.cos(a) * 34, -172 + np.sin(a) * 30]); u = np.array([np.cos(a), np.sin(a)])
-        p.curve(q([tuple(c + u * 2 + (-u[1] * 10, u[0] * 10)), tuple(c + u * 24), tuple(c + u * 13 + (u[1] * 12, -u[0] * 12)), tuple(c + u * 2)]), GREY, .75, .3)
-    for u in (4, 20): p.blob(q(M.ell(u, -168, 3, 4, n=10)), INK, INK, 2.5, .5)
-    if mouth == "smile": p.curve(q([(2, -152), (10, -148), (20, -152)]), INK, .5, .1)
-    else: p.blob(q(M.ell(12, -150, 5, 6.5, n=12)), INK, (110, 40, 34), 3, .5, 1)
+        arm = q([(26 * (1 if a[-1][0] > 0 else -1), -126)] + list(a)); line(p, arm, INK, .62)
+        (x0, y0), (x1, y1) = arm[-2:]; hand(p, x1, y1, np.degrees(np.arctan2(y1 - y0, x1 - x0)), k)
+    for u, v in legs: line(p, q([(u * .4, -62), (u * .6, -34), (u, v - 8)]), INK, .62); fx, fy = q([(u + 7, v - 6)])[0]; p.blob(M.ell(fx, fy, 14 * k, 8 * k), INK, INK, 3.5, .5, .95)
+    p.blob(q(M.ell(0, hy, 40, 39)), INK, None, 8, .62, 1)
+    p.curve(q([(-20, hy - 26), (-10, hy - 31), (0, hy - 32)]), (200, 200, 210), .5, .1)  # shine on the bald top
+    for side in (-1, 1):
+        for cx, cy, r in ((38, hy - 12, 8), (43, hy, 9), (39, hy + 12, 7)):
+            p.curve(q([(side * (cx + r * .8 * np.cos(t)), cy + r * np.sin(t)) for t in np.linspace(-1.2, 2 * np.pi * 1.25, 12)]), fluff, .42, .4)
+    for u in (-14, 14): p.curve(q([(u - 8, hy - 13), (u, hy - 17), (u + 8, hy - 14)]), fluff, .5, .2)  # brows
+    for u in (-13, 13): p.blob(q(M.ell(u, hy - 3, 3.6, 4.2, n=12)), INK, INK, 2, .38)  # eyes, like the friends'
+    for u in (-25, 25): p.hatch(q(M.ell(u, hy + 9, 6, 4, n=12)), (246, 150, 170), 2.5, -30, .45, 0)  # cheeks
+    for side in (-1, 1):  # moustache, curling up at the ends
+        m = [(0, hy + 9), (side * 9, hy + 7), (side * 18, hy + 10), (side * 25, hy + 6), (side * 28, hy + 1), (side * 27, hy + 9), (side * 19, hy + 16), (side * 8, hy + 15), (0, hy + 13)]
+        p.blob(q(m), fluff, fill, 3, .42, .9)
+    if mouth == "smile": p.curve(q([(-8, hy + 21), (0, hy + 25), (8, hy + 21)]), INK, .45, .1)
+    else: p.blob(q(M.ell(0, hy + 24, 5, 6, n=12)), INK, (110, 40, 34), 3, .5, 1)
 
 # --- places and things ---------------------------------------------------------------------
 def salon(p, x, y=G, k=1.0, lock=False):
@@ -168,7 +188,7 @@ def _(g):
     g.pen(floor, 150, 1150).pen(salon, 690); stand(g, "twin_tails", "run", 0, 300); stand(g, "pompadour", "run", 2, 500)
 @page("opening/cutscene_02_robot_assistant")
 def _(g):
-    g.pen(floor, 130, 1150).pen(chair, 1040).pen(barber, 250, arms=(((-30, -150), (-44, -190)), ((30, -96), (44, -74))), legs=((-34, 0), (28, 0)), flip=False)
+    g.pen(floor, 130, 1150).pen(chair, 1040).pen(barber, 250, arms=(((-34, -134), (-58, -168)), ((30, -96), (44, -74))), legs=((-34, 0), (28, 0)), flip=False)
     g.pen(robot, 490, mood="kind", right=((52, -160), (74, -188))); stand(g, "twin_tails", "idle", 0, 710); stand(g, "pompadour", "idle", 0, 880)
 @page("opening/cutscene_03_good_hair_day")
 def _(g):
@@ -224,14 +244,16 @@ def _(g):
     g.pen(grass, 150, 640, 1090).pen(floor, 110, 1170).pen(salon, 400, k=.86).pen(barber, 240, arms=(((30, -138), (58, -158)), ((-28, -130), (-52, -152))), legs=((-40, -2), (38, -4)), lean=10, mouth="o"); stand(g, "twin_tails", "idle", 0, 870); stand(g, "pompadour", "idle", 0, 1040)
 @page("ending/ending_04_fix_your_hair")
 def _(g):
-    g.pen(floor, 220, 1070).pen(barber, 390, arms=(((34, -126), (70, -140)), ((34, -96), (78, -86)))).pen(comb, 462, 350).pen(shears, 508, 414, -12, .6); stand(g, "twin_tails", "idle", 0, 720, k=1.1); stand(g, "pompadour", "idle", 0, 910, k=1.1)
+    arms = (((34, -126), (70, -140)), ((34, -96), (78, -86))); (cx, cy), (sx, sy) = (barber_hand(390, a) for a in arms)
+    g.pen(floor, 220, 1070).pen(barber, 390, arms=arms).pen(comb, cx + 2, cy - 10).pen(shears, sx + 44, sy, -12, .68); stand(g, "twin_tails", "idle", 0, 720, k=1.1); stand(g, "pompadour", "idle", 0, 910, k=1.1)
 @page("ending/ending_05_look_at_each_other")
 def _(g):
     g.pen(floor, 300, 990)
     for who, x, fl in (("twin_tails", 490, False), ("pompadour", 800, True)): kid(g, who, x, G - 146, arms=(((-22, 32), (-28, 52)), ((22, 32), (28, 52))), legs=(((-12, 66), (-16, 80)), ((12, 66), (12, 80))), k=1.7, flip=fl)
 @page("ending/ending_06_and_say_no")
 def _(g):
-    g.pen(floor, 200, 1090).pen(barber, 340, arms=(((34, -126), (66, -134)), ((30, -92), (62, -72))), mouth="o", lean=-8).pen(comb, 404, 358).pen(shears, 436, 436, 30, .6); stand(g, "twin_tails", "jump", 2, 720, G - 30, k=1.15); stand(g, "pompadour", "jump", 2, 940, G - 24, k=1.15); g.pen(rays, 720, 170, 5, 40, 74).pen(rays, 950, 190, 5, 46, 80)
+    arms = (((34, -126), (66, -134)), ((30, -92), (62, -72))); (cx, cy), (sx, sy) = (barber_hand(340, a, lean=-8) for a in arms)
+    g.pen(floor, 200, 1090).pen(barber, 340, arms=arms, mouth="o", lean=-8).pen(comb, cx + 3, cy - 8).pen(shears, sx + 40, sy + 8, 30, .68); stand(g, "twin_tails", "jump", 2, 720, G - 30, k=1.15); stand(g, "pompadour", "jump", 2, 940, G - 24, k=1.15); g.pen(rays, 720, 170, 5, 40, 74).pen(rays, 950, 190, 5, 46, 80)
 @page("ending/ending_07_bad_hair_good_friends")
 def _(g):
     walk = (((-18, 64), (-30, 80)), ((18, 62), (26, 80)))

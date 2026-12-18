@@ -94,6 +94,11 @@ var _wet_total := 1.0         # length of the latest soak, for the drying meter
 var _sprayed_at := -10        # physics frame a running shower last hit us
 ## Hair dryers whose warm-air column we're standing in (they add / remove themselves).
 var updrafts: Array[Node] = []
+## Soaked hair weighs you down: jump this much of the usual speed, fall this much faster.
+const WET_JUMP := 0.85
+const WET_GRAVITY := 1.2
+## Seconds under a dryer's nozzle to dry fully soaked hair.
+const DRY_SECONDS := 1.5
 var _was_on_floor := true
 var _peak_fall := 0.0
 var _squash_tween: Tween
@@ -268,21 +273,23 @@ func _physics_process(delta: float) -> void:
 	set_collision_mask_value(8, _drop_through <= 0.0)  # layer 8 = Layers.PLATFORMS
 	if _buffer > 0.0 and _coyote > 0.0:
 		# Carrying always takes a full jump: a short hop with a friend attached just drops them in the dye.
-		_jump(jump_velocity, carrying == null)
+		# Soaked hair is heavy: a lower jump.
+		_jump(jump_velocity * (WET_JUMP if is_wet() else 1.0), carrying == null)
 	if released("jump") and _can_cut_jump and velocity.y < 0.0:
 		velocity.y *= jump_cut
 		_can_cut_jump = false
 
-	if not updrafts.is_empty() and ability.is_gliding():
+	var air := _warm_air()
+	if air and ability.is_gliding():
 		# Hair dryer: warm air lifts a glider - slower with a friend hanging on.
-		var dryer: HairDryer = updrafts[0]
+		var dryer := air
 		var target: float = -(dryer.carry_lift_speed if carrying else dryer.lift_speed)
 		velocity.y = move_toward(velocity.y, target, dryer.lift_accel * delta)
 	else:
-		var g := gravity * (fall_multiplier if velocity.y > 0.0 else 1.0)
+		var g := gravity * (fall_multiplier if velocity.y > 0.0 else 1.0) * (WET_GRAVITY if is_wet() else 1.0)
 		velocity.y += g * delta
-		if not updrafts.is_empty():
-			fall_cap = minf(fall_cap, (updrafts[0] as HairDryer).warm_fall_speed)
+		if air:
+			fall_cap = minf(fall_cap, air.warm_fall_speed)
 	if velocity.y > fall_cap:
 		velocity.y = move_toward(velocity.y, fall_cap, 4000.0 * delta)
 	if control_lock > 0.0:
@@ -364,6 +371,13 @@ func heal(amount: int) -> bool:
 	return true
 
 
+## The dryer whose warm air holds this friend, if any is blowing (a shower can stop it).
+func _warm_air() -> HairDryer:
+	for d in updrafts:
+		if d is HairDryer and d.blowing(): return d
+	return null
+
+
 func soak(seconds: float) -> void:
 	if not is_wet():
 		Sound.play("soak")
@@ -373,10 +387,16 @@ func soak(seconds: float) -> void:
 		_wet_total = seconds
 
 
-## A dryer's warm air can't beat a shower that is pouring on you right now.
+## Dry at once (tests and tools). In play a dryer dries you bit by bit: dry_step().
 func dry() -> void:
 	if Engine.get_physics_frames() - _sprayed_at > 1:
 		wet_time = 0.0
+
+
+## A dryer's nozzle dries soaked hair in DRY_SECONDS - not while a shower pours on you.
+func dry_step(delta: float) -> void:
+	if Engine.get_physics_frames() - _sprayed_at > 1 and wet_time > 0.0:
+		wet_time = maxf(wet_time - _wet_total * delta / DRY_SECONDS, 0.0)
 
 
 ## 1.0 = just soaked, 0.0 = dry: drives the drying meter over the head.
