@@ -66,8 +66,8 @@ func _room_1() -> RoomBuilder:
 
 ## Room 2: the shower lesson. A timed shower soaks the 7-up take-off counter: wet tails
 ## can't glide, so the carry over the 15-wide dye (too wide for pompadour alone) has to go
-## between sprays - and a second shower rains on the middle of the pool on its own beat,
-## so take off when both will be dry. Soaked? Step down - hair dries by itself.
+## between sprays - and a second shower rains on the middle of the pool on the same beat,
+## a moment later: take off as the counter dries and it stops before you reach it. Soaked? Step down - hair dries by itself.
 ## Far side: a soggy pompadour bounces off gel. The dryer before the rinse shower dries
 ## you at once; cross between sprays and smash the gel.
 func _room_2() -> RoomBuilder:
@@ -81,7 +81,9 @@ func _room_2() -> RoomBuilder:
 	rb.spawn(1, 1, 13)
 	rb.spawn(2, 2, 13)
 	rb.shower("TakeOffShower", 6, 1, 3, 5, 2.3, 1.3)
-	rb.shower("PoolRain", 16, 1, 2, 13, 1.4, 1.0, 0.5)   # 2.4 s beat against the counter's 3.6
+	# Same 3.6 s beat as the counter, a relay: it still pours 0.8 s after the counter stops,
+	# then stays off just as a carry launched from the counter flies through.
+	rb.shower("PoolRain", 16, 1, 2, 13, 2.6, 1.0, 2.8)
 	rb.dryer("DryingDryer", 24, 9, 2, 12)
 	rb.shower("RinseCurtain", 26, 1, 2, 12, 2.6, 1.2, 0.9)
 	rb.gel_wall("GelWall", 28, 7, 2, 6)

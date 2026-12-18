@@ -24,18 +24,18 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="22_krbd2"]
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="23_obtkk"]
 
-[node name="Level03" type="Node2D" unique_id=358028676]
+[node name="Level03" type="Node2D" unique_id=884215712]
 script = ExtResource("1_410tk")
 next_level = "res://scenes/levels/level_06.tscn"
 level_title = "LEVEL 3 - Wash & Blow-Dry"
 
-[node name="Tiles" type="TileMapLayer" parent="." unique_id=1316453601]
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=1601426502]
 tile_map_data = PackedByteArray("AAAAAAAAAAADAAMAAAABAAAAAAADAAIAAAACAAAAAAADAAIAAAADAAAAAAADAAIAAAAEAAAAAAADAAIAAAAFAAAAAAADAAIAAAAGAAAAAAADAAIAAAAHAAAAAAADAAIAAAAIAAAAAAADAAIAAAAJAAAAAAADAAIAAAAKAAAAAAADAAIAAAALAAAAAAADAAIAAAAMAAAAAAADAAIAAAANAAAAAAADAAIAAAAOAAAAAAABAAQAAAAPAAAAAAADAAIAAAAQAAAAAAADAAIAAAARAAAAAAADAAIAAAASAAAAAAADAAIAAAATAAAAAAADAAIAAAAUAAAAAAADAAIAAAAVAAAAAAADAAIAAAAWAAAAAAADAAIAAAAXAAAAAAADAAIAAAAYAAAAAAADAAIAAAAZAAAAAAADAAIAAAAaAAAAAAADAAIAAAAbAAAAAAADAAIAAAAcAAAAAAADAAIAAAAdAAAAAAADAAIAAAAeAAAAAAADAAIAAAAfAAAAAAADAAIAAAAgAAAAAAADAAIAAAAhAAAAAAACAAQAAAAAAAEAAAABAAMAAAAOAAEAAAABAAEAAAAhAAEAAAADAAEAAAAAAAIAAAABAAMAAAAOAAIAAAABAAEAAAAhAAIAAAADAAEAAAAAAAMAAAABAAMAAAAOAAMAAAABAAEAAAAhAAMAAAADAAEAAAAAAAQAAAABAAMAAAAOAAQAAAABAAEAAAAhAAQAAAADAAEAAAAAAAUAAAABAAMAAAAOAAUAAAABAAEAAAAhAAUAAAADAAEAAAAAAAYAAAABAAMAAAAJAAYAAAACAAEAAAAKAAYAAAACAAMAAAALAAYAAAACAAMAAAAMAAYAAAAAAAMAAAAOAAYAAAABAAEAAAAWAAYAAAACAAEAAAAXAAYAAAACAAMAAAAYAAYAAAACAAMAAAAZAAYAAAACAAMAAAAaAAYAAAACAAMAAAAbAAYAAAACAAMAAAAcAAYAAAACAAMAAAAdAAYAAAACAAMAAAAeAAYAAAACAAMAAAAfAAYAAAACAAMAAAAgAAYAAAACAAMAAAAhAAYAAAAAAAQAAAAAAAcAAAABAAMAAAAJAAcAAAADAAAAAAAKAAcAAAADAAIAAAALAAcAAAADAAIAAAAMAAcAAAABAAIAAAAOAAcAAAABAAEAAAAWAAcAAAADAAEAAAAXAAcAAAADAAMAAAAYAAcAAAACAAQAAAAZAAcAAAABAAQAAAAaAAcAAAAAAAQAAAAbAAcAAAADAAMAAAAcAAcAAAACAAQAAAAdAAcAAAABAAQAAAAeAAcAAAAAAAQAAAAfAAcAAAADAAMAAAAgAAcAAAACAAQAAAAhAAcAAAABAAQAAAAAAAgAAAABAAMAAAAOAAgAAAABAAEAAAAWAAgAAAADAAEAAAAXAAgAAAAAAAQAAAAYAAgAAAADAAMAAAAZAAgAAAACAAQAAAAaAAgAAAABAAQAAAAbAAgAAAAAAAQAAAAcAAgAAAADAAMAAAAdAAgAAAACAAQAAAAeAAgAAAABAAQAAAAfAAgAAAAAAAQAAAAgAAgAAAADAAMAAAAhAAgAAAACAAQAAAAAAAkAAAABAAMAAAAOAAkAAAABAAAAAAAWAAkAAAADAAEAAAAXAAkAAAABAAQAAAAYAAkAAAAAAAQAAAAZAAkAAAADAAMAAAAaAAkAAAACAAQAAAAbAAkAAAABAAQAAAAcAAkAAAAAAAQAAAAdAAkAAAADAAMAAAAeAAkAAAACAAQAAAAfAAkAAAABAAQAAAAgAAkAAAAAAAQAAAAhAAkAAAADAAMAAAAAAAoAAAABAAMAAAAWAAoAAAADAAEAAAAXAAoAAAACAAQAAAAYAAoAAAABAAQAAAAZAAoAAAAAAAQAAAAaAAoAAAADAAMAAAAbAAoAAAACAAQAAAAcAAoAAAABAAQAAAAdAAoAAAAAAAQAAAAeAAoAAAADAAMAAAAfAAoAAAACAAQAAAAgAAoAAAABAAQAAAAhAAoAAAAAAAQAAAAAAAsAAAABAAMAAAAWAAsAAAADAAEAAAAXAAsAAAADAAMAAAAYAAsAAAACAAQAAAAZAAsAAAABAAQAAAAaAAsAAAAAAAQAAAAbAAsAAAADAAMAAAAcAAsAAAACAAQAAAAdAAsAAAABAAQAAAAeAAsAAAAAAAQAAAAfAAsAAAADAAMAAAAgAAsAAAACAAQAAAAhAAsAAAABAAQAAAAAAAwAAAABAAMAAAAWAAwAAAADAAEAAAAXAAwAAAAAAAQAAAAYAAwAAAADAAMAAAAZAAwAAAACAAQAAAAaAAwAAAABAAQAAAAbAAwAAAAAAAQAAAAcAAwAAAADAAMAAAAdAAwAAAACAAQAAAAeAAwAAAABAAQAAAAfAAwAAAAAAAQAAAAgAAwAAAADAAMAAAAhAAwAAAACAAQAAAAAAA0AAAABAAMAAAAWAA0AAAADAAEAAAAXAA0AAAABAAQAAAAYAA0AAAAAAAQAAAAZAA0AAAADAAMAAAAaAA0AAAACAAQAAAAbAA0AAAABAAQAAAAcAA0AAAAAAAQAAAAdAA0AAAADAAMAAAAeAA0AAAACAAQAAAAfAA0AAAABAAQAAAAgAA0AAAAAAAQAAAAhAA0AAAADAAMAAAAAAA4AAAABAAMAAAAWAA4AAAADAAEAAAAXAA4AAAACAAQAAAAYAA4AAAABAAQAAAAZAA4AAAAAAAQAAAAaAA4AAAADAAMAAAAbAA4AAAACAAQAAAAcAA4AAAABAAQAAAAdAA4AAAAAAAQAAAAeAA4AAAADAAMAAAAfAA4AAAACAAQAAAAgAA4AAAABAAQAAAAhAA4AAAAAAAQAAAAAAA8AAAABAAMAAAAWAA8AAAADAAEAAAAXAA8AAAADAAMAAAAYAA8AAAACAAQAAAAZAA8AAAABAAQAAAAaAA8AAAAAAAQAAAAbAA8AAAADAAMAAAAcAA8AAAACAAQAAAAdAA8AAAABAAQAAAAeAA8AAAAAAAQAAAAfAA8AAAADAAMAAAAgAA8AAAACAAQAAAAhAA8AAAABAAQAAAAAABAAAAADAAMAAAABABAAAAACAAMAAAACABAAAAACAAMAAAADABAAAAACAAMAAAAEABAAAAACAAMAAAAFABAAAAACAAMAAAAGABAAAAACAAMAAAAHABAAAAACAAMAAAAIABAAAAACAAMAAAAJABAAAAACAAMAAAAKABAAAAACAAMAAAALABAAAAACAAMAAAAMABAAAAACAAMAAAANABAAAAACAAMAAAAOABAAAAACAAMAAAAPABAAAAACAAMAAAAQABAAAAACAAMAAAARABAAAAACAAMAAAASABAAAAACAAMAAAATABAAAAACAAMAAAAUABAAAAACAAMAAAAVABAAAAACAAMAAAAWABAAAAABAAQAAAAXABAAAAAAAAQAAAAYABAAAAADAAMAAAAZABAAAAACAAQAAAAaABAAAAABAAQAAAAbABAAAAAAAAQAAAAcABAAAAADAAMAAAAdABAAAAACAAQAAAAeABAAAAABAAQAAAAfABAAAAAAAAQAAAAgABAAAAADAAMAAAAhABAAAAACAAQAAAAoAAAAAAADAAMAAAApAAAAAAADAAIAAAAqAAAAAAADAAIAAAArAAAAAAADAAIAAAAsAAAAAAADAAIAAAAtAAAAAAADAAIAAAAuAAAAAAADAAIAAAAvAAAAAAADAAIAAAAwAAAAAAADAAIAAAAxAAAAAAADAAIAAAAyAAAAAAADAAIAAAAzAAAAAAADAAIAAAA0AAAAAAADAAIAAAA1AAAAAAADAAIAAAA2AAAAAAADAAIAAAA3AAAAAAADAAIAAAA4AAAAAAADAAIAAAA5AAAAAAADAAIAAAA6AAAAAAADAAIAAAA7AAAAAAADAAIAAAA8AAAAAAADAAIAAAA9AAAAAAADAAIAAAA+AAAAAAADAAIAAAA/AAAAAAADAAIAAABAAAAAAAADAAIAAABBAAAAAAADAAIAAABCAAAAAAADAAIAAABDAAAAAAADAAIAAABEAAAAAAADAAIAAABFAAAAAAADAAIAAABGAAAAAAADAAIAAABHAAAAAAADAAIAAABIAAAAAAADAAIAAABJAAAAAAACAAQAAAAoAAEAAAABAAMAAABJAAEAAAADAAEAAAAoAAIAAAABAAMAAABJAAIAAAADAAEAAAAoAAMAAAABAAMAAABJAAMAAAADAAEAAAAoAAQAAAABAAMAAABJAAQAAAADAAEAAAAoAAUAAAABAAMAAABJAAUAAAADAAEAAAAoAAYAAAABAAMAAAAuAAYAAAACAAEAAAAvAAYAAAACAAMAAAAwAAYAAAAAAAMAAABJAAYAAAADAAEAAAAoAAcAAAABAAMAAAAuAAcAAAADAAEAAAAvAAcAAAADAAMAAAAwAAcAAAABAAMAAABJAAcAAAADAAEAAAAoAAgAAAABAAMAAAAuAAgAAAADAAEAAAAvAAgAAAAAAAQAAAAwAAgAAAABAAMAAABJAAgAAAADAAEAAAAoAAkAAAABAAMAAAAsAAkAAAACAAEAAAAtAAkAAAACAAMAAAAuAAkAAAACAAQAAAAvAAkAAAABAAQAAAAwAAkAAAABAAMAAABJAAkAAAADAAEAAAAoAAoAAAABAAMAAAAsAAoAAAADAAEAAAAtAAoAAAAAAAQAAAAuAAoAAAADAAMAAAAvAAoAAAACAAQAAAAwAAoAAAABAAMAAABJAAoAAAADAAEAAAAoAAsAAAABAAMAAAArAAsAAAACAAEAAAAsAAsAAAACAAQAAAAtAAsAAAABAAQAAAAuAAsAAAAAAAQAAAAvAAsAAAADAAMAAAAwAAsAAAABAAMAAABJAAsAAAADAAEAAAAoAAwAAAABAAMAAAArAAwAAAADAAEAAAAsAAwAAAADAAMAAAAtAAwAAAACAAQAAAAuAAwAAAABAAQAAAAvAAwAAAAAAAQAAAAwAAwAAAABAAMAAABJAAwAAAADAAEAAAAoAA0AAAAAAAQAAAApAA0AAAACAAMAAAAqAA0AAAACAAMAAAArAA0AAAABAAQAAAAsAA0AAAAAAAQAAAAtAA0AAAADAAMAAAAuAA0AAAACAAQAAAAvAA0AAAABAAQAAAAwAA0AAAABAAMAAABAAA0AAAACAAEAAABBAA0AAAACAAMAAABCAA0AAAACAAMAAABDAA0AAAACAAMAAABEAA0AAAACAAMAAABFAA0AAAACAAMAAABGAA0AAAACAAMAAABHAA0AAAACAAMAAABIAA0AAAACAAMAAABJAA0AAAADAAMAAAAoAA4AAAABAAQAAAApAA4AAAAAAAQAAAAqAA4AAAADAAMAAAArAA4AAAACAAQAAAAsAA4AAAABAAQAAAAtAA4AAAAAAAQAAAAuAA4AAAADAAMAAAAvAA4AAAACAAQAAAAwAA4AAAABAAMAAABAAA4AAAADAAEAAABBAA4AAAAAAAQAAABCAA4AAAADAAMAAABDAA4AAAACAAQAAABEAA4AAAABAAQAAABFAA4AAAAAAAQAAABGAA4AAAADAAMAAABHAA4AAAACAAQAAABIAA4AAAABAAQAAABJAA4AAAAAAAQAAAAoAA8AAAACAAQAAAApAA8AAAABAAQAAAAqAA8AAAAAAAQAAAArAA8AAAADAAMAAAAsAA8AAAACAAQAAAAtAA8AAAABAAQAAAAuAA8AAAAAAAQAAAAvAA8AAAADAAMAAAAwAA8AAAABAAMAAABAAA8AAAADAAEAAABBAA8AAAABAAQAAABCAA8AAAAAAAQAAABDAA8AAAADAAMAAABEAA8AAAACAAQAAABFAA8AAAABAAQAAABGAA8AAAAAAAQAAABHAA8AAAADAAMAAABIAA8AAAACAAQAAABJAA8AAAABAAQAAAAoABAAAAADAAMAAAApABAAAAACAAQAAAAqABAAAAABAAQAAAArABAAAAAAAAQAAAAsABAAAAADAAMAAAAtABAAAAACAAQAAAAuABAAAAABAAQAAAAvABAAAAAAAAQAAAAwABAAAAADAAMAAAAxABAAAAACAAMAAAAyABAAAAACAAMAAAAzABAAAAACAAMAAAA0ABAAAAACAAMAAAA1ABAAAAACAAMAAAA2ABAAAAACAAMAAAA3ABAAAAACAAMAAAA4ABAAAAACAAMAAAA5ABAAAAACAAMAAAA6ABAAAAACAAMAAAA7ABAAAAACAAMAAAA8ABAAAAACAAMAAAA9ABAAAAACAAMAAAA+ABAAAAACAAMAAAA/ABAAAAACAAMAAABAABAAAAADAAMAAABBABAAAAACAAQAAABCABAAAAABAAQAAABDABAAAAAAAAQAAABEABAAAAADAAMAAABFABAAAAACAAQAAABGABAAAAABAAQAAABHABAAAAAAAAQAAABIABAAAAADAAMAAABJABAAAAACAAQAAABQAAAAAAADAAMAAABRAAAAAAADAAIAAABSAAAAAAADAAIAAABTAAAAAAADAAIAAABUAAAAAAADAAIAAABVAAAAAAADAAIAAABWAAAAAAADAAIAAABXAAAAAAADAAIAAABYAAAAAAADAAIAAABZAAAAAAADAAIAAABaAAAAAAADAAIAAABbAAAAAAADAAIAAABcAAAAAAADAAIAAABdAAAAAAADAAIAAABeAAAAAAADAAIAAABfAAAAAAADAAIAAABgAAAAAAADAAIAAABhAAAAAAADAAIAAABiAAAAAAADAAIAAABjAAAAAAADAAIAAABkAAAAAAADAAIAAABlAAAAAAADAAIAAABmAAAAAAADAAIAAABnAAAAAAADAAIAAABoAAAAAAADAAIAAABpAAAAAAADAAIAAABqAAAAAAADAAIAAABrAAAAAAADAAIAAABsAAAAAAADAAIAAABtAAAAAAADAAIAAABuAAAAAAADAAIAAABvAAAAAAADAAIAAABwAAAAAAADAAIAAABxAAAAAAACAAQAAABQAAEAAAABAAMAAABxAAEAAAADAAEAAABQAAIAAAABAAMAAABxAAIAAAADAAEAAABQAAMAAAABAAMAAABxAAMAAAADAAEAAABQAAQAAAABAAMAAABWAAQAAAACAAEAAABXAAQAAAACAAMAAABYAAQAAAAAAAMAAABxAAQAAAADAAEAAABQAAUAAAABAAMAAABWAAUAAAADAAEAAABXAAUAAAABAAQAAABYAAUAAAABAAMAAABaAAUAAAADAAQAAABbAAUAAAADAAQAAABxAAUAAAADAAEAAABQAAYAAAABAAMAAABWAAYAAAADAAEAAABXAAYAAAACAAQAAABYAAYAAAABAAMAAABxAAYAAAADAAEAAABQAAcAAAABAAMAAABWAAcAAAADAAEAAABXAAcAAAADAAMAAABYAAcAAAABAAMAAABxAAcAAAADAAEAAABQAAgAAAABAAMAAABWAAgAAAADAAAAAABXAAgAAAADAAIAAABYAAgAAAABAAIAAABxAAgAAAADAAEAAABQAAkAAAABAAMAAABiAAkAAAACAAEAAABjAAkAAAAAAAMAAABxAAkAAAADAAEAAABQAAoAAAABAAMAAABiAAoAAAADAAEAAABjAAoAAAABAAMAAABxAAoAAAADAAEAAABQAAsAAAABAAMAAABiAAsAAAADAAEAAABjAAsAAAABAAMAAABxAAsAAAADAAEAAABQAAwAAAABAAMAAABiAAwAAAADAAAAAABjAAwAAAABAAIAAABxAAwAAAADAAEAAABQAA0AAAAAAAQAAABRAA0AAAACAAMAAABSAA0AAAACAAMAAABTAA0AAAACAAMAAABUAA0AAAACAAMAAABVAA0AAAACAAMAAABWAA0AAAACAAMAAABXAA0AAAACAAMAAABYAA0AAAACAAMAAABZAA0AAAACAAMAAABaAA0AAAACAAMAAABbAA0AAAAAAAMAAABrAA0AAAACAAEAAABsAA0AAAACAAMAAABtAA0AAAACAAMAAABuAA0AAAACAAMAAABvAA0AAAACAAMAAABwAA0AAAACAAMAAABxAA0AAAADAAMAAABQAA4AAAABAAQAAABRAA4AAAAAAAQAAABSAA4AAAADAAMAAABTAA4AAAACAAQAAABUAA4AAAABAAQAAABVAA4AAAAAAAQAAABWAA4AAAADAAMAAABXAA4AAAACAAQAAABYAA4AAAABAAQAAABZAA4AAAAAAAQAAABaAA4AAAADAAMAAABbAA4AAAABAAMAAABrAA4AAAADAAEAAABsAA4AAAABAAQAAABtAA4AAAAAAAQAAABuAA4AAAADAAMAAABvAA4AAAACAAQAAABwAA4AAAABAAQAAABxAA4AAAAAAAQAAABQAA8AAAACAAQAAABRAA8AAAABAAQAAABSAA8AAAAAAAQAAABTAA8AAAADAAMAAABUAA8AAAACAAQAAABVAA8AAAABAAQAAABWAA8AAAAAAAQAAABXAA8AAAADAAMAAABYAA8AAAACAAQAAABZAA8AAAABAAQAAABaAA8AAAAAAAQAAABbAA8AAAABAAMAAABrAA8AAAADAAEAAABsAA8AAAACAAQAAABtAA8AAAABAAQAAABuAA8AAAAAAAQAAABvAA8AAAADAAMAAABwAA8AAAACAAQAAABxAA8AAAABAAQAAABQABAAAAADAAMAAABRABAAAAACAAQAAABSABAAAAABAAQAAABTABAAAAAAAAQAAABUABAAAAADAAMAAABVABAAAAACAAQAAABWABAAAAABAAQAAABXABAAAAAAAAQAAABYABAAAAADAAMAAABZABAAAAACAAQAAABaABAAAAABAAQAAABbABAAAAAAAAQAAABcABAAAAACAAMAAABdABAAAAACAAMAAABeABAAAAACAAMAAABfABAAAAACAAMAAABgABAAAAACAAMAAABhABAAAAACAAMAAABiABAAAAACAAMAAABjABAAAAACAAMAAABkABAAAAACAAMAAABlABAAAAACAAMAAABmABAAAAACAAMAAABnABAAAAACAAMAAABoABAAAAACAAMAAABpABAAAAACAAMAAABqABAAAAACAAMAAABrABAAAAAAAAQAAABsABAAAAADAAMAAABtABAAAAACAAQAAABuABAAAAABAAQAAABvABAAAAAAAAQAAABwABAAAAADAAMAAABxABAAAAACAAQAAAB4AAAAAAADAAMAAAB5AAAAAAADAAIAAAB6AAAAAAADAAIAAAB7AAAAAAADAAIAAAB8AAAAAAADAAIAAAB9AAAAAAADAAIAAAB+AAAAAAADAAIAAAB/AAAAAAADAAIAAACAAAAAAAADAAIAAACBAAAAAAADAAIAAACCAAAAAAADAAIAAACDAAAAAAADAAIAAACEAAAAAAADAAIAAACFAAAAAAADAAIAAACGAAAAAAADAAIAAACHAAAAAAADAAIAAACIAAAAAAADAAIAAACJAAAAAAADAAIAAACKAAAAAAADAAIAAACLAAAAAAADAAIAAACMAAAAAAADAAIAAACNAAAAAAADAAIAAACOAAAAAAADAAIAAACPAAAAAAADAAIAAACQAAAAAAADAAIAAACRAAAAAAADAAIAAACSAAAAAAADAAIAAACTAAAAAAADAAIAAACUAAAAAAADAAIAAACVAAAAAAADAAIAAACWAAAAAAADAAIAAACXAAAAAAADAAIAAACYAAAAAAADAAIAAACZAAAAAAACAAQAAAB4AAEAAAABAAMAAACZAAEAAAADAAEAAAB4AAIAAAABAAMAAACZAAIAAAADAAEAAAB4AAMAAAABAAMAAACZAAMAAAADAAEAAAB4AAQAAAABAAMAAACZAAQAAAADAAEAAAB4AAUAAAABAAMAAACZAAUAAAADAAEAAAB4AAYAAAABAAQAAAB5AAYAAAACAAIAAAB6AAYAAAAAAAIAAACFAAYAAAACAAEAAACGAAYAAAACAAMAAACHAAYAAAACAAMAAACIAAYAAAAAAAMAAACPAAYAAAACAAEAAACQAAYAAAACAAMAAACRAAYAAAACAAMAAACSAAYAAAACAAMAAACTAAYAAAACAAMAAACUAAYAAAACAAMAAACVAAYAAAACAAMAAACWAAYAAAACAAMAAACXAAYAAAACAAMAAACYAAYAAAACAAMAAACZAAYAAAAAAAQAAAB4AAcAAAABAAMAAACFAAcAAAADAAAAAACGAAcAAAADAAIAAACHAAcAAAADAAIAAACIAAcAAAABAAIAAACPAAcAAAADAAEAAACQAAcAAAACAAQAAACRAAcAAAABAAQAAACSAAcAAAAAAAQAAACTAAcAAAADAAMAAACUAAcAAAACAAQAAACVAAcAAAABAAQAAACWAAcAAAAAAAQAAACXAAcAAAADAAMAAACYAAcAAAACAAQAAACZAAcAAAABAAQAAAB4AAgAAAABAAMAAACPAAgAAAADAAEAAACQAAgAAAADAAMAAACRAAgAAAACAAQAAACSAAgAAAABAAQAAACTAAgAAAAAAAQAAACUAAgAAAADAAMAAACVAAgAAAACAAQAAACWAAgAAAABAAQAAACXAAgAAAAAAAQAAACYAAgAAAADAAMAAACZAAgAAAACAAQAAAB4AAkAAAABAAMAAACPAAkAAAADAAEAAACQAAkAAAAAAAQAAACRAAkAAAADAAMAAACSAAkAAAACAAQAAACTAAkAAAABAAQAAACUAAkAAAAAAAQAAACVAAkAAAADAAMAAACWAAkAAAACAAQAAACXAAkAAAABAAQAAACYAAkAAAAAAAQAAACZAAkAAAADAAMAAAB4AAoAAAABAAMAAACPAAoAAAADAAEAAACQAAoAAAABAAQAAACRAAoAAAAAAAQAAACSAAoAAAADAAMAAACTAAoAAAACAAQAAACUAAoAAAABAAQAAACVAAoAAAAAAAQAAACWAAoAAAADAAMAAACXAAoAAAACAAQAAACYAAoAAAABAAQAAACZAAoAAAAAAAQAAAB4AAsAAAABAAMAAACPAAsAAAADAAEAAACQAAsAAAACAAQAAACRAAsAAAABAAQAAACSAAsAAAAAAAQAAACTAAsAAAADAAMAAACUAAsAAAACAAQAAACVAAsAAAABAAQAAACWAAsAAAAAAAQAAACXAAsAAAADAAMAAACYAAsAAAACAAQAAACZAAsAAAABAAQAAAB4AAwAAAABAAMAAACPAAwAAAADAAEAAACQAAwAAAADAAMAAACRAAwAAAACAAQAAACSAAwAAAABAAQAAACTAAwAAAAAAAQAAACUAAwAAAADAAMAAACVAAwAAAACAAQAAACWAAwAAAABAAQAAACXAAwAAAAAAAQAAACYAAwAAAADAAMAAACZAAwAAAACAAQAAAB4AA0AAAABAAMAAACPAA0AAAADAAEAAACQAA0AAAAAAAQAAACRAA0AAAADAAMAAACSAA0AAAACAAQAAACTAA0AAAABAAQAAACUAA0AAAAAAAQAAACVAA0AAAADAAMAAACWAA0AAAACAAQAAACXAA0AAAABAAQAAACYAA0AAAAAAAQAAACZAA0AAAADAAMAAAB4AA4AAAABAAMAAACPAA4AAAADAAEAAACQAA4AAAABAAQAAACRAA4AAAAAAAQAAACSAA4AAAADAAMAAACTAA4AAAACAAQAAACUAA4AAAABAAQAAACVAA4AAAAAAAQAAACWAA4AAAADAAMAAACXAA4AAAACAAQAAACYAA4AAAABAAQAAACZAA4AAAAAAAQAAAB4AA8AAAABAAMAAACPAA8AAAADAAEAAACQAA8AAAACAAQAAACRAA8AAAABAAQAAACSAA8AAAAAAAQAAACTAA8AAAADAAMAAACUAA8AAAACAAQAAACVAA8AAAABAAQAAACWAA8AAAAAAAQAAACXAA8AAAADAAMAAACYAA8AAAACAAQAAACZAA8AAAABAAQAAAB4ABAAAAADAAMAAAB5ABAAAAACAAMAAAB6ABAAAAACAAMAAAB7ABAAAAACAAMAAAB8ABAAAAACAAMAAAB9ABAAAAACAAMAAAB+ABAAAAACAAMAAAB/ABAAAAACAAMAAACAABAAAAACAAMAAACBABAAAAACAAMAAACCABAAAAACAAMAAACDABAAAAACAAMAAACEABAAAAACAAMAAACFABAAAAACAAMAAACGABAAAAACAAMAAACHABAAAAACAAMAAACIABAAAAACAAMAAACJABAAAAACAAMAAACKABAAAAACAAMAAACLABAAAAACAAMAAACMABAAAAACAAMAAACNABAAAAACAAMAAACOABAAAAACAAMAAACPABAAAAAAAAQAAACQABAAAAADAAMAAACRABAAAAACAAQAAACSABAAAAABAAQAAACTABAAAAAAAAQAAACUABAAAAADAAMAAACVABAAAAACAAQAAACWABAAAAABAAQAAACXABAAAAAAAAQAAACYABAAAAADAAMAAACZABAAAAACAAQAAAA=")
 tile_set = ExtResource("2_gpenj")
 
-[node name="Rooms" type="Node2D" parent="." unique_id=1123191521]
+[node name="Rooms" type="Node2D" parent="." unique_id=1743038579]
 
-[node name="Room1" type="Node2D" parent="Rooms" unique_id=380225572]
+[node name="Room1" type="Node2D" parent="Rooms" unique_id=413131143]
 script = ExtResource("3_dn1io")
 title = "1 - Blow-Dry Bar"
 view_size = Vector2(1088, 544)
@@ -58,23 +58,23 @@ gates = Array[Dictionary]([{
 "name": "Gel wall on the exit ledge"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room1" unique_id=1163048006]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room1" unique_id=1135782668]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("4_jeigf")
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room1" unique_id=975565207]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room1" unique_id=1940239235]
 position = Vector2(80, 490)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room1" unique_id=1891393410]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room1" unique_id=20146260]
 position = Vector2(144, 490)
 
-[node name="SoloDryer" type="Area2D" parent="Rooms/Room1" unique_id=30373999]
+[node name="SoloDryer" type="Area2D" parent="Rooms/Room1" unique_id=156456642]
 position = Vector2(192, 128)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 384)
 
-[node name="GateLever" type="Area2D" parent="Rooms/Room1" unique_id=108524373 instance=ExtResource("6_s4yq3")]
+[node name="GateLever" type="Area2D" parent="Rooms/Room1" unique_id=1307019132 instance=ExtResource("6_s4yq3")]
 texture_filter = 2
 position = Vector2(368, 176)
 collision_layer = 32
@@ -82,7 +82,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("7_01jms")
 
-[node name="Gate" type="AnimatableBody2D" parent="Rooms/Room1" unique_id=1120362269 node_paths=PackedStringArray("trigger") instance=ExtResource("8_2v2jw")]
+[node name="Gate" type="AnimatableBody2D" parent="Rooms/Room1" unique_id=741198374 node_paths=PackedStringArray("trigger") instance=ExtResource("8_2v2jw")]
 z_index = -1
 texture_filter = 2
 position = Vector2(448, 320)
@@ -92,20 +92,20 @@ size = Vector2(32, 192)
 move_offset = Vector2(0, -160)
 trigger = NodePath("../GateLever")
 
-[node name="BigDryer" type="Area2D" parent="Rooms/Room1" unique_id=415544255]
+[node name="BigDryer" type="Area2D" parent="Rooms/Room1" unique_id=795845428]
 position = Vector2(576, 96)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 416)
 cycle_on = 3.6
 cycle_off = 1.8
 
-[node name="GelWall" type="StaticBody2D" parent="Rooms/Room1" unique_id=1833788168 groups=["breakable"] instance=ExtResource("10_j1cpe")]
+[node name="GelWall" type="StaticBody2D" parent="Rooms/Room1" unique_id=1544728886 groups=["breakable"] instance=ExtResource("10_j1cpe")]
 texture_filter = 2
 position = Vector2(832, 32)
 collision_mask = 0
 script = ExtResource("11_d10hc")
 
-[node name="Exit" type="Area2D" parent="Rooms/Room1" unique_id=1629577920 instance=ExtResource("12_an42a")]
+[node name="Exit" type="Area2D" parent="Rooms/Room1" unique_id=1259677308 instance=ExtResource("12_an42a")]
 texture_filter = 2
 position = Vector2(928, 32)
 collision_layer = 0
@@ -114,7 +114,7 @@ monitorable = false
 script = ExtResource("13_8bbnc")
 size = Vector2(96, 160)
 
-[node name="Hint9" type="Label" parent="Rooms/Room1" unique_id=383688330]
+[node name="Hint9" type="Label" parent="Rooms/Room1" unique_id=632768006]
 offset_left = 30.0
 offset_top = 230.0
 offset_right = 370.0
@@ -130,7 +130,7 @@ script = ExtResource("14_uhxcu")
 template = "{tt}: jump and hold {tt.skill}
 in warm air to rise."
 
-[node name="Hint10" type="Label" parent="Rooms/Room1" unique_id=691187362]
+[node name="Hint10" type="Label" parent="Rooms/Room1" unique_id=1854836293]
 offset_left = 480.0
 offset_top = 40.0
 offset_right = 840.0
@@ -143,52 +143,52 @@ text = "Carry your friend up while it blows.
 Riding on your head rises faster."
 autowrap_mode = 3
 
-[node name="Decor11" type="Node2D" parent="Rooms/Room1" unique_id=1894706025]
+[node name="Decor11" type="Node2D" parent="Rooms/Room1" unique_id=1236002224]
 z_index = -7
 position = Vector2(96, 140)
 script = ExtResource("15_d83v6")
 anchor = 1
 
-[node name="Decor12" type="Node2D" parent="Rooms/Room1" unique_id=441396749]
+[node name="Decor12" type="Node2D" parent="Rooms/Room1" unique_id=1847455106]
 z_index = -7
 position = Vector2(364, 512)
 script = ExtResource("15_d83v6")
 kind = "ch3_wash_basin"
 
-[node name="Decor13" type="Node2D" parent="Rooms/Room1" unique_id=1281618045]
+[node name="Decor13" type="Node2D" parent="Rooms/Room1" unique_id=2078452686]
 z_index = -7
 position = Vector2(520, 512)
 script = ExtResource("15_d83v6")
 kind = "stool"
 
-[node name="Decor14" type="Node2D" parent="Rooms/Room1" unique_id=1622044817]
+[node name="Decor14" type="Node2D" parent="Rooms/Room1" unique_id=1141382794]
 z_index = -7
 position = Vector2(670, 512)
 script = ExtResource("15_d83v6")
 kind = "hair_pink"
 
-[node name="Decor15" type="Node2D" parent="Rooms/Room1" unique_id=1069404369]
+[node name="Decor15" type="Node2D" parent="Rooms/Room1" unique_id=1332004603]
 z_index = -7
 position = Vector2(760, 32)
 script = ExtResource("15_d83v6")
 kind = "lamp"
 anchor = 2
 
-[node name="Decor16" type="Node2D" parent="Rooms/Room1" unique_id=679691694]
+[node name="Decor16" type="Node2D" parent="Rooms/Room1" unique_id=190380077]
 z_index = -7
 position = Vector2(596, 220)
 script = ExtResource("15_d83v6")
 kind = "wall_shelf"
 anchor = 1
 
-[node name="Decor17" type="Node2D" parent="Rooms/Room1" unique_id=917830866]
+[node name="Decor17" type="Node2D" parent="Rooms/Room1" unique_id=1854987235]
 z_index = -7
 position = Vector2(560, 100)
 script = ExtResource("15_d83v6")
 kind = "clock"
 anchor = 1
 
-[node name="Room2" type="Node2D" parent="Rooms" unique_id=574574248]
+[node name="Room2" type="Node2D" parent="Rooms" unique_id=1449658767]
 position = Vector2(1280, 0)
 script = ExtResource("3_dn1io")
 title = "2 - Shampoo Station"
@@ -213,12 +213,12 @@ gates = Array[Dictionary]([{
 "name": "Gel wall behind a shower"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room2" unique_id=1717002029]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room2" unique_id=1893073121]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("16_x6lnh")
 
-[node name="DyePool" type="Area2D" parent="Rooms/Room2" unique_id=1165201346 instance=ExtResource("17_yonad")]
+[node name="DyePool" type="Area2D" parent="Rooms/Room2" unique_id=652202861 instance=ExtResource("17_yonad")]
 z_index = -1
 texture_filter = 2
 position = Vector2(288, 448)
@@ -228,33 +228,33 @@ monitorable = false
 script = ExtResource("18_mwk2f")
 size = Vector2(480, 64)
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room2" unique_id=811596565]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room2" unique_id=1330158613]
 position = Vector2(48, 394)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room2" unique_id=1989372996]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room2" unique_id=386186537]
 position = Vector2(80, 394)
 
-[node name="TakeOffShower" type="Area2D" parent="Rooms/Room2" unique_id=35725509]
+[node name="TakeOffShower" type="Area2D" parent="Rooms/Room2" unique_id=656645113]
 position = Vector2(192, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(96, 160)
 off_time = 2.3
 on_time = 1.3
 
-[node name="PoolRain" type="Area2D" parent="Rooms/Room2" unique_id=187434397]
+[node name="PoolRain" type="Area2D" parent="Rooms/Room2" unique_id=883169822]
 position = Vector2(512, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(64, 416)
-off_time = 1.4
+off_time = 2.6
 on_time = 1.0
-phase = 0.5
+phase = 2.8
 
-[node name="DryingDryer" type="Area2D" parent="Rooms/Room2" unique_id=810245984]
+[node name="DryingDryer" type="Area2D" parent="Rooms/Room2" unique_id=643063504]
 position = Vector2(768, 288)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 128)
 
-[node name="RinseCurtain" type="Area2D" parent="Rooms/Room2" unique_id=1784493487]
+[node name="RinseCurtain" type="Area2D" parent="Rooms/Room2" unique_id=1052374415]
 position = Vector2(832, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(64, 384)
@@ -262,14 +262,14 @@ off_time = 2.6
 on_time = 1.2
 phase = 0.9
 
-[node name="GelWall" type="StaticBody2D" parent="Rooms/Room2" unique_id=435573101 groups=["breakable"] instance=ExtResource("10_j1cpe")]
+[node name="GelWall" type="StaticBody2D" parent="Rooms/Room2" unique_id=1542746816 groups=["breakable"] instance=ExtResource("10_j1cpe")]
 texture_filter = 2
 position = Vector2(896, 224)
 collision_mask = 0
 script = ExtResource("11_d10hc")
 size = Vector2(64, 192)
 
-[node name="Exit" type="Area2D" parent="Rooms/Room2" unique_id=123817092 instance=ExtResource("12_an42a")]
+[node name="Exit" type="Area2D" parent="Rooms/Room2" unique_id=976173180 instance=ExtResource("12_an42a")]
 texture_filter = 2
 position = Vector2(960, 256)
 collision_layer = 0
@@ -278,7 +278,7 @@ monitorable = false
 script = ExtResource("13_8bbnc")
 size = Vector2(96, 160)
 
-[node name="Hint10" type="Label" parent="Rooms/Room2" unique_id=9948159]
+[node name="Hint10" type="Label" parent="Rooms/Room2" unique_id=1434323415]
 offset_left = 300.0
 offset_top = 60.0
 offset_right = 630.0
@@ -291,7 +291,7 @@ text = "Wet tails cannot glide or carry.
 Fly when both showers are off."
 autowrap_mode = 3
 
-[node name="Hint11" type="Label" parent="Rooms/Room2" unique_id=462408483]
+[node name="Hint11" type="Label" parent="Rooms/Room2" unique_id=96910180]
 offset_left = 560.0
 offset_top = 180.0
 offset_right = 860.0
@@ -304,34 +304,34 @@ text = "Wet Pompadour cannot break gel.
 Use the dryer first."
 autowrap_mode = 3
 
-[node name="Decor12" type="Node2D" parent="Rooms/Room2" unique_id=1167436247]
+[node name="Decor12" type="Node2D" parent="Rooms/Room2" unique_id=198623589]
 z_index = -7
 position = Vector2(780, 110)
 script = ExtResource("15_d83v6")
 kind = "poster"
 anchor = 1
 
-[node name="Decor13" type="Node2D" parent="Rooms/Room2" unique_id=1861246186]
+[node name="Decor13" type="Node2D" parent="Rooms/Room2" unique_id=585047267]
 z_index = -7
 position = Vector2(500, 32)
 script = ExtResource("15_d83v6")
 kind = "lamp"
 anchor = 2
 
-[node name="Decor14" type="Node2D" parent="Rooms/Room2" unique_id=650580381]
+[node name="Decor14" type="Node2D" parent="Rooms/Room2" unique_id=2099432388]
 z_index = -7
 position = Vector2(600, 310)
 script = ExtResource("15_d83v6")
 kind = "big_shelf"
 anchor = 1
 
-[node name="Decor15" type="Node2D" parent="Rooms/Room2" unique_id=1290970531]
+[node name="Decor15" type="Node2D" parent="Rooms/Room2" unique_id=1543269413]
 z_index = -7
 position = Vector2(400, 180)
 script = ExtResource("15_d83v6")
 anchor = 1
 
-[node name="Room3" type="Node2D" parent="Rooms" unique_id=539733480]
+[node name="Room3" type="Node2D" parent="Rooms" unique_id=82090572]
 position = Vector2(2560, 0)
 script = ExtResource("3_dn1io")
 title = "3 - Rinse & Repeat"
@@ -369,30 +369,30 @@ gates = Array[Dictionary]([{
 "name": "From the cart over the basin, both friends"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room3" unique_id=511811431]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room3" unique_id=828187299]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("20_qsts2")
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room3" unique_id=247720746]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room3" unique_id=1313276720]
 position = Vector2(48, 394)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room3" unique_id=2125098886]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room3" unique_id=196812885]
 position = Vector2(80, 394)
 
-[node name="LiftDryer" type="Area2D" parent="Rooms/Room3" unique_id=205245505]
+[node name="LiftDryer" type="Area2D" parent="Rooms/Room3" unique_id=701783258]
 position = Vector2(96, 64)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 352)
 
-[node name="ColumnShower" type="Area2D" parent="Rooms/Room3" unique_id=729378479]
+[node name="ColumnShower" type="Area2D" parent="Rooms/Room3" unique_id=161882683]
 position = Vector2(96, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(64, 384)
 off_time = 3.6
 on_time = 1.2
 
-[node name="CartLever" type="Area2D" parent="Rooms/Room3" unique_id=208780141 instance=ExtResource("6_s4yq3")]
+[node name="CartLever" type="Area2D" parent="Rooms/Room3" unique_id=885029143 instance=ExtResource("6_s4yq3")]
 texture_filter = 2
 position = Vector2(368, 144)
 collision_layer = 32
@@ -401,7 +401,7 @@ monitoring = false
 script = ExtResource("7_01jms")
 one_shot = true
 
-[node name="DyePool" type="Area2D" parent="Rooms/Room3" unique_id=1928368386 instance=ExtResource("17_yonad")]
+[node name="DyePool" type="Area2D" parent="Rooms/Room3" unique_id=1817481323 instance=ExtResource("17_yonad")]
 z_index = -1
 texture_filter = 2
 position = Vector2(384, 448)
@@ -411,7 +411,7 @@ monitorable = false
 script = ExtResource("18_mwk2f")
 size = Vector2(480, 64)
 
-[node name="DryingCart" type="AnimatableBody2D" parent="Rooms/Room3" unique_id=642105497 node_paths=PackedStringArray("trigger") instance=ExtResource("8_2v2jw")]
+[node name="DryingCart" type="AnimatableBody2D" parent="Rooms/Room3" unique_id=560606512 node_paths=PackedStringArray("trigger") instance=ExtResource("8_2v2jw")]
 z_index = -1
 texture_filter = 2
 position = Vector2(384, 480)
@@ -421,13 +421,13 @@ size = Vector2(64, 96)
 move_offset = Vector2(0, -64)
 trigger = NodePath("../CartLever")
 
-[node name="CartDryer" type="Area2D" parent="Rooms/Room3/DryingCart" unique_id=773340291]
+[node name="CartDryer" type="Area2D" parent="Rooms/Room3/DryingCart" unique_id=2060394223]
 position = Vector2(0, -352)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 352)
 active = false
 
-[node name="PoolShower" type="Area2D" parent="Rooms/Room3" unique_id=944421366]
+[node name="PoolShower" type="Area2D" parent="Rooms/Room3" unique_id=1608450046]
 position = Vector2(672, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(96, 416)
@@ -435,12 +435,12 @@ off_time = 3.4
 on_time = 1.0
 phase = 1.0
 
-[node name="ReturnDryer" type="Area2D" parent="Rooms/Room3" unique_id=2110782291]
+[node name="ReturnDryer" type="Area2D" parent="Rooms/Room3" unique_id=850067373]
 position = Vector2(992, 32)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 384)
 
-[node name="Exit" type="Area2D" parent="Rooms/Room3" unique_id=1123026889 instance=ExtResource("12_an42a")]
+[node name="Exit" type="Area2D" parent="Rooms/Room3" unique_id=931365682 instance=ExtResource("12_an42a")]
 texture_filter = 2
 position = Vector2(896, 256)
 collision_layer = 0
@@ -449,7 +449,7 @@ monitorable = false
 script = ExtResource("13_8bbnc")
 size = Vector2(96, 160)
 
-[node name="Hint11" type="Label" parent="Rooms/Room3" unique_id=1477230298]
+[node name="Hint11" type="Label" parent="Rooms/Room3" unique_id=1883315386]
 offset_left = 400.0
 offset_top = 36.0
 offset_right = 820.0
@@ -465,7 +465,7 @@ script = ExtResource("14_uhxcu")
 template = "Ride the warm air up - or launch {tt}
 to the lever: it raises a drying cart."
 
-[node name="Hint12" type="Label" parent="Rooms/Room3" unique_id=1372730056]
+[node name="Hint12" type="Label" parent="Rooms/Room3" unique_id=710730866]
 offset_left = 720.0
 offset_top = 130.0
 offset_right = 960.0
@@ -478,32 +478,32 @@ text = "Showers soak tails:
 cross when it stops."
 autowrap_mode = 3
 
-[node name="Decor13" type="Node2D" parent="Rooms/Room3" unique_id=2064997686]
+[node name="Decor13" type="Node2D" parent="Rooms/Room3" unique_id=976214666]
 z_index = -7
 position = Vector2(325, 416)
 script = ExtResource("15_d83v6")
 kind = "towels"
 
-[node name="Decor14" type="Node2D" parent="Rooms/Room3" unique_id=973239307]
+[node name="Decor14" type="Node2D" parent="Rooms/Room3" unique_id=789363306]
 z_index = -7
 position = Vector2(608, 288)
 script = ExtResource("15_d83v6")
 kind = "bottle_tall"
 
-[node name="Decor15" type="Node2D" parent="Rooms/Room3" unique_id=600379768]
+[node name="Decor15" type="Node2D" parent="Rooms/Room3" unique_id=717192746]
 z_index = -7
 position = Vector2(800, 330)
 script = ExtResource("15_d83v6")
 kind = "big_shelf"
 anchor = 1
 
-[node name="Decor16" type="Node2D" parent="Rooms/Room3" unique_id=55431493]
+[node name="Decor16" type="Node2D" parent="Rooms/Room3" unique_id=1381986273]
 z_index = -7
 position = Vector2(470, 320)
 script = ExtResource("15_d83v6")
 anchor = 1
 
-[node name="Room4" type="Node2D" parent="Rooms" unique_id=1355937831]
+[node name="Room4" type="Node2D" parent="Rooms" unique_id=1687947175]
 position = Vector2(3840, 0)
 script = ExtResource("3_dn1io")
 title = "4 - Spin Cycle"
@@ -533,23 +533,23 @@ gates = Array[Dictionary]([{
 "name": "Dispenser sweeping the top"
 }])
 
-[node name="Backdrop" type="TextureRect" parent="Rooms/Room4" unique_id=2061975353]
+[node name="Backdrop" type="TextureRect" parent="Rooms/Room4" unique_id=38408256]
 z_index = -10
 mouse_filter = 2
 texture = ExtResource("4_jeigf")
 
-[node name="SpawnP1" type="Marker2D" parent="Rooms/Room4" unique_id=2076237341]
+[node name="SpawnP1" type="Marker2D" parent="Rooms/Room4" unique_id=1581674807]
 position = Vector2(48, 490)
 
-[node name="SpawnP2" type="Marker2D" parent="Rooms/Room4" unique_id=2126317676]
+[node name="SpawnP2" type="Marker2D" parent="Rooms/Room4" unique_id=390446441]
 position = Vector2(80, 490)
 
-[node name="DryingDryer" type="Area2D" parent="Rooms/Room4" unique_id=148206819]
+[node name="DryingDryer" type="Area2D" parent="Rooms/Room4" unique_id=889892132]
 position = Vector2(64, 384)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 128)
 
-[node name="RinseCurtain" type="Area2D" parent="Rooms/Room4" unique_id=1830562222]
+[node name="RinseCurtain" type="Area2D" parent="Rooms/Room4" unique_id=194477120]
 position = Vector2(128, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(96, 480)
@@ -557,28 +557,28 @@ off_time = 2.6
 on_time = 1.2
 phase = 0.9
 
-[node name="GelWall" type="StaticBody2D" parent="Rooms/Room4" unique_id=1050506740 groups=["breakable"] instance=ExtResource("10_j1cpe")]
+[node name="GelWall" type="StaticBody2D" parent="Rooms/Room4" unique_id=1359563790 groups=["breakable"] instance=ExtResource("10_j1cpe")]
 texture_filter = 2
 position = Vector2(224, 320)
 collision_mask = 0
 script = ExtResource("11_d10hc")
 size = Vector2(64, 192)
 
-[node name="SoloDryer" type="Area2D" parent="Rooms/Room4" unique_id=586241805]
+[node name="SoloDryer" type="Area2D" parent="Rooms/Room4" unique_id=803794116]
 position = Vector2(320, 128)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 384)
 cycle_on = 2.6
 cycle_off = 1.6
 
-[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room4" unique_id=327077869]
+[node name="Dispenser" type="StaticBody2D" parent="Rooms/Room4" unique_id=1379481847]
 position = Vector2(48, 176)
 script = ExtResource("21_ka027")
 interval = 2.8
 direction = Vector2(1, 0)
 first_shot_delay = 2.5
 
-[node name="PowerLever" type="Area2D" parent="Rooms/Room4" unique_id=1140554433 instance=ExtResource("6_s4yq3")]
+[node name="PowerLever" type="Area2D" parent="Rooms/Room4" unique_id=859979996 instance=ExtResource("6_s4yq3")]
 texture_filter = 2
 position = Vector2(496, 176)
 collision_layer = 32
@@ -587,26 +587,26 @@ monitoring = false
 script = ExtResource("7_01jms")
 one_shot = true
 
-[node name="BigDryer" type="Area2D" parent="Rooms/Room4" unique_id=215284812]
+[node name="BigDryer" type="Area2D" parent="Rooms/Room4" unique_id=483111749]
 position = Vector2(608, 96)
 script = ExtResource("5_f2g2i")
 size = Vector2(64, 416)
 active = false
 
-[node name="TopShower" type="Area2D" parent="Rooms/Room4" unique_id=2024450383]
+[node name="TopShower" type="Area2D" parent="Rooms/Room4" unique_id=1067952829]
 position = Vector2(608, 32)
 script = ExtResource("19_1qhrm")
 size = Vector2(64, 480)
 off_time = 4.0
 on_time = 1.2
 
-[node name="TopGel" type="StaticBody2D" parent="Rooms/Room4" unique_id=1452678391 groups=["breakable"] instance=ExtResource("10_j1cpe")]
+[node name="TopGel" type="StaticBody2D" parent="Rooms/Room4" unique_id=84385181 groups=["breakable"] instance=ExtResource("10_j1cpe")]
 texture_filter = 2
 position = Vector2(832, 32)
 collision_mask = 0
 script = ExtResource("11_d10hc")
 
-[node name="Exit" type="Area2D" parent="Rooms/Room4" unique_id=1501449193 instance=ExtResource("12_an42a")]
+[node name="Exit" type="Area2D" parent="Rooms/Room4" unique_id=1281730138 instance=ExtResource("12_an42a")]
 texture_filter = 2
 position = Vector2(928, 32)
 collision_layer = 0
@@ -615,7 +615,7 @@ monitorable = false
 script = ExtResource("13_8bbnc")
 size = Vector2(96, 160)
 
-[node name="Hint13" type="Label" parent="Rooms/Room4" unique_id=1399706697]
+[node name="Hint13" type="Label" parent="Rooms/Room4" unique_id=222344492]
 offset_left = 30.0
 offset_top = 180.0
 offset_right = 30.0
@@ -626,7 +626,7 @@ theme_override_colors/font_outline_color = Color(1, 0.98, 0.94, 0.85)
 theme_override_constants/outline_size = 6
 text = "Dry off, then dash between sprays."
 
-[node name="Hint14" type="Label" parent="Rooms/Room4" unique_id=2019430365]
+[node name="Hint14" type="Label" parent="Rooms/Room4" unique_id=987538732]
 offset_left = 290.0
 offset_top = 290.0
 offset_right = 290.0
@@ -638,65 +638,65 @@ theme_override_constants/outline_size = 6
 text = "The lever up there powers the big dryer.
 Ride up while the shower is off."
 
-[node name="Decor15" type="Node2D" parent="Rooms/Room4" unique_id=2003345348]
+[node name="Decor15" type="Node2D" parent="Rooms/Room4" unique_id=1258637191]
 z_index = -7
 position = Vector2(290, 110)
 script = ExtResource("15_d83v6")
 kind = "wall_shelf"
 anchor = 1
 
-[node name="Decor16" type="Node2D" parent="Rooms/Room4" unique_id=603891645]
+[node name="Decor16" type="Node2D" parent="Rooms/Room4" unique_id=1946342869]
 z_index = -7
 position = Vector2(470, 512)
 script = ExtResource("15_d83v6")
 kind = "bottles_group"
 
-[node name="Decor17" type="Node2D" parent="Rooms/Room4" unique_id=1544738227]
+[node name="Decor17" type="Node2D" parent="Rooms/Room4" unique_id=1188618832]
 z_index = -7
 position = Vector2(764, 512)
 script = ExtResource("15_d83v6")
 kind = "hair_blue"
 
-[node name="Decor18" type="Node2D" parent="Rooms/Room4" unique_id=989381887]
+[node name="Decor18" type="Node2D" parent="Rooms/Room4" unique_id=1595255999]
 z_index = -7
 position = Vector2(790, 380)
 script = ExtResource("15_d83v6")
 anchor = 1
 
-[node name="Decor19" type="Node2D" parent="Rooms/Room4" unique_id=595917237]
+[node name="Decor19" type="Node2D" parent="Rooms/Room4" unique_id=2048505707]
 z_index = -7
 position = Vector2(522, 330)
 script = ExtResource("15_d83v6")
 kind = "poster"
 anchor = 1
 
-[node name="Players" type="Node2D" parent="." unique_id=288099310]
+[node name="Players" type="Node2D" parent="." unique_id=1088538698]
 
-[node name="P1" type="CharacterBody2D" parent="Players" unique_id=904521960 instance=ExtResource("22_krbd2")]
+[node name="P1" type="CharacterBody2D" parent="Players" unique_id=1443490135 instance=ExtResource("22_krbd2")]
 collision_layer = 2
 collision_mask = 193
 script = ExtResource("23_obtkk")
 
-[node name="P2" type="CharacterBody2D" parent="Players" unique_id=1959733511 instance=ExtResource("22_krbd2")]
+[node name="P2" type="CharacterBody2D" parent="Players" unique_id=238728469 instance=ExtResource("22_krbd2")]
 collision_layer = 2
 collision_mask = 193
 script = ExtResource("23_obtkk")
 player_id = 2
 hair = 1
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=989184476]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1174504991]
 anchor_mode = 0
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1089583608]
+[node name="UI" type="CanvasLayer" parent="." unique_id=2020962080]
 
-[node name="Flash" type="ColorRect" parent="UI" unique_id=858588395]
+[node name="Flash" type="ColorRect" parent="UI" unique_id=267108005]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
-[node name="Banner" type="Label" parent="UI" unique_id=401630461]
+[node name="Banner" type="Label" parent="UI" unique_id=370001335]
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 40.0
