@@ -492,6 +492,36 @@ def alert(p):
 PICS["ui/alert"] = (180, 180, alert, ())
 
 
+# --- pompadour's props: a water valve he rams shut, a dryer on wheels he rams along -----------
+STEEL = (176, 184, 196)
+def valve(p, turned):
+    w, h = p.w, p.h; cx, cy = w / 2, h / 2; j = lambda: rng.uniform(-2, 2)
+    plate = [(cx - 34 + j(), cy - 33 + j()), (cx + 34 + j(), cy - 34 + j()), (cx + 35 + j(), cy + 34 + j()), (cx - 34 + j(), cy + 35 + j())]
+    p.paper(plate, .95).line(plate + [plate[0]], INK, .3, .9)
+    rot = np.radians(38 if turned else 0)
+    p.curve(ell(cx, cy, 25, 25, 0, 372, 26), RED_INK, 1.15, .3)
+    for k in range(4):
+        a = rot + k * np.pi / 2
+        p.line([(cx, cy), (cx + 23 * np.cos(a), cy + 23 * np.sin(a))], RED_INK, .2, 1.0)
+    p.dot(cx, cy, 6.5, RED)
+for name, turned in (("valve", False), ("valve_turned", True)): PICS[f"props/{name}"] = (96, 96, valve, (turned,))
+def valve_drop(p):
+    p.blob(ell(p.w / 2, p.h / 2 + 2, 7, 9), (30, 100, 180), (61, 143, 214), 3, .7)
+PICS["props/valve_drop"] = (28, 32, valve_drop, ())
+def dryer_cart(p):
+    w, h = p.w, p.h
+    base = [(10, 10), (w - 10, 9), (w - 9, 30), (11, 31)]
+    p.shape(base, INK, WOOD, 7, .9, .4, .95)
+    for x in (34, w - 34):
+        p.blob(ell(x, h - 18, 14, 14), INK, STEEL, 4, .9, .95); p.dot(x, h - 18, 4, INK)
+PICS["props/dryer_cart"] = (144, 64, dryer_cart, ())
+def stopper(p):
+    w, h = p.w, p.h
+    q = [(10, h - 10), (w - 10, h - 11), (w - 16, 12)]
+    p.shape(q, INK, WOOD, 7, .9, .4, .95)
+PICS["props/stopper"] = (72, 64, stopper, ())
+
+
 if __name__ == "__main__":
     for path, (w, h, fn, args) in PICS.items():
         if ONLY not in path: continue

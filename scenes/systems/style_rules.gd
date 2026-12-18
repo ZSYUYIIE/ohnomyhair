@@ -16,7 +16,7 @@ const UNIVERSAL: Array[String] = ["walk", "jump", "crash"]
 ## What one haircut can do with any friend.
 const SOLO := {
 	TT: ["glide", "carry", "lever", "whip", "hair_copter"],
-	POMP: ["dash_gel", "parry", "launch"],
+	POMP: ["dash_gel", "parry", "launch", "valve", "roll"],
 }
 ## Combos that need both haircuts of a specific pair.
 const COMBOS := [
@@ -30,6 +30,7 @@ const VERB_INFO := {
 	"glide": "glide (12.5 tiles flat)", "carry": "carry a friend (8.9 flat, 16.5 from 6 up)",
 	"lever": "pull a lever by hand", "whip": "whip-stun a bot", "hair_copter": "ride a glider up a dryer",
 	"dash_gel": "dash through gel", "parry": "parry a scissor", "launch": "launch a rider (9 tiles)",
+	"valve": "dash a water valve (its showers stop)", "roll": "dash a dryer cart along the floor",
 	"sling": "sling dash through regrowing gel", "catch_toss": "catch a parried scissor, toss it up",
 }
 

@@ -64,12 +64,12 @@ func _room_1() -> RoomBuilder:
 	return rb
 
 
-## Room 2: the shower lesson. A timed shower soaks the 7-up take-off counter: wet tails
-## can't glide, so the carry over the 15-wide dye (too wide for pompadour alone) has to go
-## between sprays - and a second shower rains on the middle of the pool on the same beat,
-## a moment later: take off as the counter dries and it stops before you reach it. Soaked? Step down - hair dries by itself.
-## Far side: a soggy pompadour bounces off gel. The dryer before the rinse shower dries
-## you at once; cross between sprays and smash the gel.
+## Room 2: the valve lesson. Both showers over the flight (the 7-up take-off counter and
+## the middle of the 15-wide dye) never stop by themselves: they are piped to one valve
+## at the foot of the stairs. Pompadour dashes it, both stop for 4.5 s - long enough to
+## climb, be grabbed and carried over (wet tails can't glide, so the water must be off).
+## Far side: a rinse curtain pours on the gel's face, piped to a second valve: shut it,
+## then dash the gel while dry (soggy pompadour just bounces off gel).
 func _room_2() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room2", "2 - Shampoo Station", Color("e2f1f4"), "res://assets/art/l3/bg_l3_02_shampoo.png"), W, H)
 	rb.solid(0, 13, 2, 16)        # start floor
@@ -80,20 +80,19 @@ func _room_2() -> RoomBuilder:
 	rb.solid(24, 13, 32, 16)      # landing
 	rb.spawn(1, 1, 13)
 	rb.spawn(2, 2, 13)
-	rb.shower("TakeOffShower", 6, 1, 3, 5, 2.3, 1.3)
-	# Same 3.6 s beat as the counter, a relay: it still pours 0.8 s after the counter stops,
-	# then stays off just as a carry launched from the counter flies through.
-	rb.shower("PoolRain", 16, 1, 2, 13, 2.6, 1.0, 2.8)
-	rb.dryer("DryingDryer", 24, 9, 2, 12)
-	rb.shower("RinseCurtain", 26, 1, 2, 12, 2.6, 1.2, 0.9)
+	var counter := rb.shower("TakeOffShower", 6, 1, 3, 5, 0.0)
+	var pool := rb.shower("PoolRain", 16, 1, 2, 13, 0.0)
+	rb.valve("FlightValve", 3, 10, [counter, pool], 4.5)   # over the first stair
+	var rinse := rb.shower("RinseCurtain", 26, 1, 2, 12, 0.0)
+	rb.valve("RinseValve", 24, 11, [rinse], 4.0)
 	rb.gel_wall("GelWall", 28, 7, 2, 6)
 	rb.exit(30, 8, DOOR.x, DOOR.y)
 	rb.gate("15-wide dye pool from 7 up, both friends", ["carry"], {"gap": 15, "drop": 7})
-	rb.gate("Shower over the take-off counter", ["walk"])
-	rb.gate("Shower over the middle of the pool", ["carry"])
-	rb.gate("Gel wall behind a shower", ["dash_gel"])
-	rb.hint("Wet tails cannot glide or carry.\nFly when both showers are off.", Vector2(300, 60), Vector2(330, 52))
-	rb.hint("Wet Pompadour cannot break gel.\nUse the dryer first.", Vector2(560, 180), Vector2(300, 52))
+	rb.gate("Showers over the counter and the pool, piped to a valve", ["valve"])
+	rb.gate("Rinse curtain on the gel, piped to a valve", ["valve"])
+	rb.gate("Gel wall", ["dash_gel"])
+	rb.hint("{pomp}: dash the valve.\nIts showers stop for a moment.", Vector2(390, 230), Vector2(300, 52))
+	rb.hint("Wet hair bounces off gel.", Vector2(560, 180), Vector2(240, 30))
 	rb.decor("poster", Vector2(780, 110), DecorPiece.Anchor.WALL)
 	rb.decor("lamp", Vector2(500, TILE), DecorPiece.Anchor.CEILING)
 	rb.decor("big_shelf", Vector2(600, 310), DecorPiece.Anchor.WALL)
@@ -101,55 +100,40 @@ func _room_2() -> RoomBuilder:
 	return rb
 
 
-## Room 3: two complete ways across the dye basin (docs/levels/level_03.md).
-##  Direct: carry pompadour up the lift dryer through the column shower onto the 9-up
-##    take-off ledge, drip dry, then a long carry that just reaches the cabinet floating
-##    in the basin. From its top, one more carry past the pool shower, between sprays.
-##  Prepared: pompadour launches twin-tails onto the service shelf (one-way, 8 up, only
-##    a launch reaches it from the floor); she pulls the lever and the drying cart rises
-##    out of the basin's near end with its hood dryer on. She drops back down to the rim
-##    (safe), grabs pompadour, boards the cart (solid: rest, watch the shower), rides its
-##    warm air up and, from that high, clears the whole basin between sprays. More steps, but every
-##    stop is safe, and a soaked flier over the cart lands on it or is dried by its air.
-## The cabinet also closes the low line: pompadour's jump and dash off the cart runs into
-## its side, so he always needs a lift. Twin-tails alone can glide over - the
-## exit's return dryer lets her come back instead of stranding her friend.
+## Room 3: two complete ways across the dye basin, each with a job for both friends.
+##  Valve: the lift dryer's column shower never stops by itself; pompadour dashes the valve
+##    at the start (5 s), twin-tails carries him up the warm air onto the 9-up take-off
+##    ledge, a long carry reaches the cabinet in the basin, and one more carry clears the
+##    pool shower between sprays.
+##  Cart: a dryer on wheels sits in the passage under the ledge, puffing at its underside.
+##    Pompadour rams it out to the wedge at the rim; its column then reaches the ceiling,
+##    the carry rides it all the way up and glides out over the basin (via the cabinet).
+## Twin-tails alone can glide over - the exit's return dryer lets her come back instead
+## of stranding her friend.
 func _room_3() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room3", "3 - Rinse & Repeat", Color("f3e6f4"), "res://assets/art/l3/bg_l3_03_rinse.png"), W, H)
 	rb.solid(0, 13, 11, 16)       # start floor, the passage under the ledge and the basin rim
 	rb.spawn(1, 1, 13)
 	rb.spawn(2, 2, 13)
 	rb.dryer("LiftDryer", 3, 2, 2, 12)
-	rb.shower("ColumnShower", 3, 1, 2, 12, 3.6, 1.2)  # over the lift column, down to the floor
-	rb.solid(6, 4, 8, 8)          # take-off ledge, 9 up, with a walk-through passage under it;
-	                              # a tile of air between it and the shelf, so a launch never clips it
-	rb.one_way(10, 11, 5)         # service shelf, 8 up: a launch from the rim lands on it
-	var lever := rb.lever("CartLever", 11, 4)
-	lever.one_shot = true
+	var column := rb.shower("ColumnShower", 3, 1, 2, 12, 0.0)  # over the lift column, down to the floor
+	rb.valve("LiftValve", 1, 11, [column], 5.0)
+	rb.solid(6, 4, 8, 7)          # take-off ledge, 9 up, with a 5-tall passage under it
+	rb.rolling_dryer("DryerCart", 6, 13)   # parked in the passage, under the ledge
+	rb.stopper("RimWedge", 11, 13)
 	rb.dye_pool("DyePool", 12, 14, 15, 2)
 	rb.solid(18, 9, 19, 12)       # cabinet: the stop in the middle of the basin
-	# Drying cart: hidden in the dye (behind it) until the lever lifts it 2 tiles, level with
-	# the rim: from there his best jump stays just below the cabinet top. Its hood dryer rides on it and switches on with the lever.
-	var cart := rb.block("DryingCart", 12, 15, 2, 3, Vector2i(0, -2), lever, true)
-	var hood := rb.dryer("CartDryer", 0, 0, 2, 10)
-	hood.active = false
-	rb.node.remove_child(hood)
-	cart.add_child(hood)
-	hood.position = Vector2(0, -11 * TILE)
-	rb.link(lever, "toggled", hood, "set_active")
 	rb.shower("PoolShower", 21, 1, 3, 13, 3.4, 1.0, 1.0)
 	rb.solid(27, 13, 32, 16)      # landing
 	rb.dryer("ReturnDryer", 31, 1, 2, 12)
 	rb.exit(28, 8, DOOR.x, DOOR.y)
-	rb.gate("Dryer column under a timed shower, both friends", ["hair_copter"])
+	rb.gate("Shower on the lift column, piped to a valve", ["valve"])
+	rb.gate("Dryer column, both friends", ["hair_copter"])
 	rb.gate("From the ledge to the cabinet, both friends", ["carry"], {"gap": 9, "drop": 5})
 	rb.gate("From the cabinet past the pool shower, both friends", ["carry"], {"gap": 7, "drop": 4})
-	rb.gate("Service shelf 8 up", ["launch"], {"rise": 8})
-	rb.gate("Cart lever", ["lever"])
-	rb.gate("From the cart over the basin, both friends", ["hair_copter"])
-	rb.hint("Ride the warm air up - or launch {tt}\nto the lever: it raises a drying cart.", Vector2(400, 36), Vector2(420, 52))
+	rb.gate("Dryer cart under the ledge, rolled out to the rim", ["roll"])
+	rb.hint("Dash the valve - or roll the dryer\nout from under the ledge.", Vector2(330, 36), Vector2(360, 52))
 	rb.hint("Showers soak tails:\ncross when it stops.", Vector2(720, 130), Vector2(240, 52))
-	rb.decor("towels", Vector2(325, 13 * TILE))
 	rb.decor("bottle_tall", Vector2(608, 9 * TILE))
 	rb.decor("big_shelf", Vector2(800, 330), DecorPiece.Anchor.WALL)
 	rb.decor("mirror", Vector2(470, 320), DecorPiece.Anchor.WALL)
@@ -157,9 +141,10 @@ func _room_3() -> RoomBuilder:
 
 
 ## Room 4, the chapter's exam "Spin Cycle": four proven pieces in one chain.
-##  1. A rinse curtain that never stops, then a drying dryer, then a gel wall: everyone
-##     walks through soaked, and pompadour has to dry off at the nozzle before his dash
-##     breaks the gel (twin-tails dries there too, or her tails won't glide).
+##  1. A rinse curtain that never stops pours on a ceiling-high gel wall; its valve hangs
+##     high, out of reach from the floor. Twin-tails carries pompadour up the lift dryer
+##     at the start and he sling-dashes the valve (the fling carries on through the
+##     stopped curtain and, dry, through the gel; or they drop and he dashes it).
 ##  2. Room 1's lever shelf: twin-tails rides the solo dryer up to the lever - which here
 ##     powers the big dryer instead of opening a gate.
 ##  3. Room 1's hair-copter carry to the 10-up exit ledge, now under a shower that
@@ -171,14 +156,16 @@ func _room_4() -> RoomBuilder:
 	var rb := RoomBuilder.new(self, room_node("Room4", "4 - Spin Cycle", Color("f1e8f6"), "res://assets/art/l3/bg_l3_01_blow_dry.png"), W, H)
 	rb.spawn(1, 1, 16)
 	rb.spawn(2, 2, 16)
-	rb.shower("RinseCurtain", 3, 1, 2, 15, 0.0)   # always on: no slipping through dry
-	rb.dryer("DryingDryer", 5, 12, 2, 15)
-	rb.gel_wall("GelWall", 7, 10, 2, 6)
+	rb.dryer("LiftDryer", 1, 4, 2, 15)
+	rb.solid(3, 1, 4, 2)          # a bit of wall hanging from the ceiling, the valve under it
+	var rinse := rb.shower("RinseCurtain", 5, 1, 2, 15, 0.0)   # always on, on the gel's face
+	rb.valve("HighValve", 4, 3, [rinse], 5.0)
+	rb.gel_wall("GelWall", 7, 1, 2, 15)   # ceiling-high: no flying over it
 	var solo := rb.dryer("SoloDryer", 10, 4, 2, 15)
 	solo.cycle_on = 2.6
 	solo.cycle_off = 1.6
-	rb.solid(1, 6, 2, 6)          # the dispenser's perch, high on the left wall
-	rb.turret("Dispenser", 1, 5, Vector2.RIGHT, 2.8, 2.5)
+	rb.solid(9, 6, 9, 6)          # the dispenser's perch, past the gel
+	rb.turret("Dispenser", 9, 5, Vector2.RIGHT, 2.8, 2.5)
 	rb.solid(13, 6, 16, 7)        # lever shelf, 10 up: only the warm air gets you there
 	var lever := rb.lever("PowerLever", 15, 5)
 	lever.one_shot = true
@@ -189,14 +176,15 @@ func _room_4() -> RoomBuilder:
 	rb.solid(23, 6, 32, 15)       # exit ledge, 10 up
 	rb.gel_wall("TopGel", 26, 1, 2, 5)
 	rb.exit(29, 1, DOOR.x, DOOR.y)
-	rb.gate("Gel wall behind a rinse curtain and a drying dryer", ["dash_gel"])
+	rb.gate("Lift dryer at the start, both friends", ["hair_copter"])
+	rb.gate("High valve shutting the rinse curtain", ["sling"])
+	rb.gate("Ceiling-high gel wall under the rinse curtain", ["dash_gel"])
 	rb.gate("Lever shelf 10 up", ["glide"])
 	rb.gate("Power lever for the big dryer", ["lever"])
 	rb.gate("Exit ledge 10 up under a shower, both friends", ["hair_copter"], {"rise": 10})
 	rb.gate("Gel wall on the exit ledge, arrive dry", ["dash_gel"])
 	rb.gate("Dispenser sweeping the top", ["parry", "walk"])
-	rb.hint("Soaked! Dry off at the dryer,\nthen dash the gel.", Vector2(30, 240))
-	rb.hint("The lever up there powers the big dryer.\nRide up while the shower is off.", Vector2(290, 290))
+	rb.hint("Sling-dash the high valve.\nThe lever powers the big dryer.", Vector2(290, 290))
 	rb.decor("wall_shelf", Vector2(290, 110), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(470, 16 * TILE))
 	rb.decor("hair_blue", Vector2(764, 16 * TILE))

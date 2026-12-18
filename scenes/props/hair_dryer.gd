@@ -34,6 +34,15 @@ const ON := preload("res://assets/art/props/dryer_on.png")
 const OFF := preload("res://assets/art/props/dryer_off.png")
 
 var _t := 0.0
+var _shape: CollisionShape2D
+
+
+## After size changed (a RollingDryer fits its column under a ceiling): resize the zone.
+func refit() -> void:
+	if _shape == null: return
+	(_shape.shape as RectangleShape2D).size = size
+	_shape.position = size / 2.0
+	queue_redraw()
 
 
 ## Warm air is coming out: switched on, and no shower is pouring on the column.
@@ -69,7 +78,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = Layers.PLAYERS
 	monitorable = false
-	Player.add_rect_shape(self, size, size / 2.0)
+	_shape = Player.add_rect_shape(self, size, size / 2.0)
 	monitoring = active
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

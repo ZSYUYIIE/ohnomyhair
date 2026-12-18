@@ -5,6 +5,8 @@ extends Area2D
 ## off_time 0 = always on. Position is the top-left of the spray zone; the head hangs at its top.
 ## The zone reaches down to the floor, where the water splashes: it never stops in mid-air.
 ## While it pours on a hair dryer, that dryer's warm air stops (HairDryer.blowing()).
+## A WaterValve wired to it (turned -> hold_off) shuts it for a few seconds; the last
+## warn_time of that it drips, like a timed shower about to start.
 
 @export var size := Vector2(96, 448)
 @export var off_time := 1.8
@@ -20,6 +22,7 @@ const ART := preload("res://assets/art/props/shower.png")
 const PRESS := 2600.0
 
 var _t := 0.0
+var _held := 0.0   # seconds a valve keeps it shut
 
 
 func _ready() -> void:
@@ -34,6 +37,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if active: _t += delta
+	_held = maxf(_held - delta, 0.0)
 	if is_active():
 		for body in get_overlapping_bodies():
 			if body is Player:
@@ -45,10 +49,22 @@ func _physics_process(delta: float) -> void:
 
 
 func is_active() -> bool:
-	return active and (off_time <= 0.0 or _cycle_time() >= off_time)
+	return active and _held <= 0.0 and (off_time <= 0.0 or _cycle_time() >= off_time)
+
+
+## A valve shut it: off for `seconds` (a second turn starts the count again).
+func hold_off(seconds: float) -> void:
+	_held = seconds
+	queue_redraw()
+
+
+func held_left() -> float:
+	return _held
 
 
 func _is_warning() -> bool:
+	if _held > 0.0:
+		return active and _held < warn_time
 	var t := _cycle_time()
 	return active and off_time > 0.0 and t >= off_time - warn_time and t < off_time
 

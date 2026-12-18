@@ -189,6 +189,29 @@ class RoomBuilder:
 		d.size = Vector2(w, bottom_row - top_row + 1) * TILE
 		return add(d, name)
 
+	## A dryer on a wheeled cart (pompadour rams it along); its cart stands on tile row
+	## `floor_row`'s top, centred between tile columns col and col+1.
+	func rolling_dryer(name: String, col: int, floor_row: int) -> Node2D:
+		var d := RollingDryer.new()
+		d.position = Vector2((col + 1) * TILE, floor_row * TILE)
+		return add(d, name)
+
+	## A wedge that stops a rolling dryer, centred on tile col, standing on row floor_row.
+	func stopper(name: String, col: int, floor_row: int) -> Node2D:
+		var s := Stopper.new()
+		s.position = Vector2(col * TILE + TILE / 2.0, floor_row * TILE)
+		return add(s, name)
+
+	## A water valve whose wheel is centred on tile (col, row); wire it to its showers.
+	func valve(name: String, col: int, row: int, showers: Array, stop_time := 5.0) -> Node2D:
+		var v := WaterValve.new()
+		v.position = Vector2(col * TILE + TILE / 2.0, row * TILE + TILE / 2.0)
+		v.stop_time = stop_time
+		add(v, name)
+		for s in showers:
+			link(v, "turned", s, "hold_off")
+		return v
+
 	## Shampoo shower spraying over tiles col..col+w-1, rows top_row..bottom_row.
 	## off_time 0 = always on; otherwise sprays on_time out of every off_time + on_time.
 	func shower(name: String, col: int, top_row: int, w: int, bottom_row: int, off_time := 1.8, on_time := 1.6, phase := 0.0) -> Node2D:
