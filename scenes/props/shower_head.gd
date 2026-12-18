@@ -23,6 +23,7 @@ const PRESS := 2600.0
 
 var _t := 0.0
 var _held := 0.0   # seconds a valve keeps it shut
+var _pour := 0.0   # seconds a valve makes it pour, timer or not (the boss room)
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if active: _t += delta
 	_held = maxf(_held - delta, 0.0)
+	_pour = maxf(_pour - delta, 0.0)
 	if is_active():
 		for body in get_overlapping_bodies():
 			if body is Player:
@@ -49,7 +51,14 @@ func _physics_process(delta: float) -> void:
 
 
 func is_active() -> bool:
+	if _pour > 0.0: return true
 	return active and _held <= 0.0 and (off_time <= 0.0 or _cycle_time() >= off_time)
+
+
+## A valve opened it: water for `seconds`, whatever its own timer says.
+func pour(seconds: float) -> void:
+	_pour = seconds
+	queue_redraw()
 
 
 ## A valve shut it: off for `seconds` (a second turn starts the count again).

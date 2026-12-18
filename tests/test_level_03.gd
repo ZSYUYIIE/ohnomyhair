@@ -108,13 +108,19 @@ func _room_2() -> void:
 	await tap(p2, "skill")
 	await _ticks(30)
 	check(is_instance_valid(gel) and gel.is_solid(), "R2: soggy pompadour bounces off the gel")
-	# Out of the water, dry off, then one dash: through the valve, on through the shut rinse, into the gel.
-	await walk_to(p2, o + 24.5 * TILE)
+	# Out of the water, dry off; a dash at the valve stops there (never off the landing
+	# into the dye), then through the shut rinse to the gel.
+	await walk_to(p2, o + 25.2 * TILE)   # just right of the wheel, clear of the rinse
 	check(await wait_until(func(): return not p2.is_wet(), 480), "R2: his hair dries by itself out of the water")
+	_face(p2, o + 20 * TILE)
+	await tap(p2, "skill")
+	await _ticks(20)
+	check((room.get_node("RinseValve") as WaterValve).is_shut(), "R2: a dash at the rinse valve turns it")
+	check(p2.alive and p2.global_position.x > o + 24 * TILE and p2.is_on_floor(), "R2: and stops him at the wheel, still on the landing")
+	await walk_to(p2, o + 28 * TILE - 20, 120, false)
 	_face(p2, o + 40 * TILE)
 	await tap(p2, "skill")
 	await _ticks(30)
-	check((room.get_node("RinseValve") as WaterValve).is_shut(), "R2: the dash turns the rinse valve on its way")
 	check(not is_instance_valid(room.get_node_or_null("GelWall")), "R2: dry pompadour smashes the gel")
 	await enter_exit(room, 2)
 

@@ -415,9 +415,9 @@ func _rush_unit_checks() -> void:
 	check(p1.hp == 2, "no second cut while it is dazed")
 
 
-## The boss fight as ten rounds of its real chain: a parried scissor dazes the bot,
+## The boss fight as rounds of its real chain: a parried scissor dazes the bot,
 ## P2 (pompadour) launches P1 (twin-tails) off their head, P1 steers and glides onto
-## the knob. Each round starts from a fixed setup next to the bot - a dodging,
+## the knob (2 of its 10 health a stomp). Each round starts from a fixed setup next to the bot - a dodging,
 ## parrying bot strong enough to survive the whole fight on its own would test the
 ## bot more than the game. The rules themselves are unit-checked below.
 func _room_4() -> void:
@@ -431,6 +431,7 @@ func _room_4() -> void:
 	# wet/dry behavior and limited healing are covered separately in test_boss_encounter.
 	for player in [p2, p1]: player.make_invincible(180)
 
+	var saw_phase := [false, false, false, false]
 	for round in 10:
 		if not is_instance_valid(boss) or boss.hp <= 0:
 			break
@@ -453,13 +454,16 @@ func _room_4() -> void:
 		var hp_before := boss.hp
 		await launch_and_stomp(p1, p2, boss)
 		check(not is_instance_valid(boss) or boss.hp < hp_before, "R4 round %d: launch + glide stomps its head" % (round + 1))
-		if round == 3:
-			check(boss.phase() == 2 and level.banner.text.begins_with("PHASE 2"), "R4: health 6 starts phase 2 (banner)")
-			check(await wait_until(func(): return backup.robots_left() == 3, 160), "R4: phase 2 calls three backup robots through the vents")
-		elif round == 6:
-			check(boss.phase() == 3 and boss.shots == 5 and level.banner.text.begins_with("PHASE 3"), "R4: health 3 makes it furious: phase 3, 5-scissor bursts")
+		if is_instance_valid(boss) and boss.hp > 0 and not saw_phase[boss.phase()]:
+			saw_phase[boss.phase()] = true
+			if boss.phase() == 2:
+				check(level.banner.text.begins_with("PHASE 2"), "R4: health 6 starts phase 2 (banner)")
+				check(await wait_until(func(): return backup.robots_left() == 3, 160), "R4: phase 2 calls three backup robots through the vents")
+			elif boss.phase() == 3:
+				check(boss.shots == 5 and level.banner.text.begins_with("PHASE 3"), "R4: health 3 makes it furious: phase 3, 5-scissor bursts")
 		await _ticks(30)
-	check(not is_instance_valid(boss) or boss.hp <= 0, "R4: ten stomps defeat the barber bot")
+	check(saw_phase[2] and saw_phase[3], "R4: the fight went through phases 2 and 3")
+	check(not is_instance_valid(boss) or boss.hp <= 0, "R4: five stomps defeat the barber bot")
 	check(await wait_until(func(): return door.is_open, 60), "R4: defeating the bot opens the door")
 	await _ticks(2)
 	check(backup.robots_left() == 0, "R4: its backup robots power down with it")
@@ -494,11 +498,11 @@ func _boss_unit_checks() -> void:
 	check(boss.state == BarberBot.State.DAZED, "a parried scissor (3 s stun) dazes the boss")
 	p2.global_position = boss.global_position + Vector2(0, -BarberBot.SIZE.y - 80)
 	p2.velocity = Vector2.ZERO
-	check(await wait_until(func(): return boss.hp == 9, 90), "falling onto the knob while dazed is a stomp")
+	check(await wait_until(func(): return boss.hp == 8, 90), "falling onto the knob while dazed is a stomp: 2 of its 10")
 	await wait_until(func(): return boss.state == BarberBot.State.WALK, 120)
 	p2.global_position = boss.global_position + Vector2(0, -BarberBot.SIZE.y - 80)
 	await _ticks(60)
-	check(boss.hp == 9, "no stomp damage unless dazed")
+	check(boss.hp == 8, "no stomp damage unless dazed")
 	boss.state = BarberBot.State.CHARGE
 	boss._t = 5.0
 	check(await wait_until(func(): return boss.state == BarberBot.State.DAZED, 240), "a charge into the wall dazes the boss")

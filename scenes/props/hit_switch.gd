@@ -23,6 +23,12 @@ func on_scissor(scissor: Scissor) -> void:
 	queue_redraw()
 
 
+## Hang it up again (the boss room's bell can be rung once per spell).
+func rearm() -> void:
+	pressed = false
+	queue_redraw()
+
+
 const ART := preload("res://assets/art/props/bell_idle.png")
 const RUNG := preload("res://assets/art/props/bell_rung.png")
 

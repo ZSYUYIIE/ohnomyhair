@@ -1,19 +1,21 @@
 class_name BarberBot
 extends CharacterBody2D
 ## L6 (finale) boss: the runaway barber robot. Origin is at the feet.
-## Loop: approach -> charge / aimed burst / marked overhead snips.
+## Loop: approach -> charge / aimed burst. The fight opens with a charge away from the
+## friends into the gel by the corner ledge, so the first daze teaches the stomp.
 ## Ten health: phase 2 at 6, phase 3 at 3. Phase changes notify the arena controller.
-##   1 - base attacks; 2 - showers/roaming backup; 3 - faster attacks and more backup.
-## It only takes damage from being stomped on its head knob while DAZED. It gets dazed by
-## a parried scissor (3 s) or by crashing into a wall at the end of a charge (shorter).
-## Whips, dashes and parry swings just bounce off ("too big").
+## It can only be hurt while DAZED: a stomp on its head knob takes 2, a pompadour dash
+## into it takes 1 (and it stays dazed, so both friends can score), a hair whip keeps it
+## dizzy a second longer. It gets dazed by a parried scissor, by crashing at the end of a
+## charge (longer into gel, which it smashes), and by water: a shower pouring on it shorts
+## it out. Not dazed, every hit clangs off and throws the hitter back.
 ## Each state is a function that returns the next state, or `stay` to remain.
 
 signal defeated
 signal backup_called
 signal phase_changed(number: int)
 
-enum State { WALK, SHOOT, WINDUP, CHARGE, RAIN, DAZED, HURT, DEAD }
+enum State { WALK, SHOOT, WINDUP, CHARGE, DAZED, HURT, DEAD }
 
 const SIZE := Vector2(96, 128)
 ## The charge's damaging core is lower so a full jump (about 114 px) clears it.
@@ -33,11 +35,17 @@ const AIM_LOCK := 0.20
 const AIM_WARNING := 0.65
 const ACCELERATION := 600.0
 const CHARGE_ACCELERATION := 2400.0
-const Rain := preload("res://scenes/enemies/boss_scissor_rain.gd")
 @export var windup_time := 0.7
 @export var charge_speed := 560.0
 @export var charge_timeout := 3.0
 @export var crash_daze_time := 2.0
+## Charging into a gel wall: it sticks in the gel (and smashes it) for longer.
+@export var gel_daze_time := 4.0
+@export var water_daze_time := 3.0
+## After shorting out it shrugs off water for this long.
+@export var water_proof_time := 6.0
+## The fight's first move: a charge away from the friends into the near-side gel.
+@export var opening_charge := true
 ## Long enough to carry your friend over on your head and launch them onto the knob.
 @export var parry_daze_time := 4.0
 @export var hurt_time := 0.8
@@ -57,6 +65,14 @@ var _animation_time := 0.0
 var _pose_age := 0.0
 var _last_pose := -1
 var _gait_distance := 0.0
+var _opening := false
+var _started := false
+var _water_proof := 0.0
+var _clang_wait := 0.0
+var _rammed_frames := {}   # player -> frame of the dash already counted
+## The first daze shows "Jump on its head!" as well as the arrow.
+var _teaching := false
+var _taught := false
 
 
 func _ready() -> void:
@@ -84,13 +100,18 @@ func _physics_process(delta: float) -> void:
 		add_child(_bar)
 	velocity.y += 1800.0 * delta
 	_t -= delta
+	_clang_wait -= delta
+	_water_proof -= delta
+	if not _started:
+		_started = true
+		if opening_charge: _open_with_charge()
+	_check_water()
 	var next: State = state
 	match state:
 		State.WALK: next = _walk(delta)
 		State.SHOOT: next = _shoot()
 		State.WINDUP: next = _windup()
 		State.CHARGE: next = _charge(delta)
-		State.RAIN: next = State.WALK if _t <= 0.0 else State.RAIN
 		State.DAZED: next = _dazed()
 		State.HURT: next = _hurt()
 		State.DEAD: velocity.x = 0.0
@@ -104,6 +125,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _enter(new_state: State) -> void:
+	if state == State.DAZED and new_state != State.DAZED and _teaching:
+		_teaching = false
+		_taught = true
 	state = new_state
 	_pose_age = 0.0
 	if state != State.WALK and state != State.CHARGE:
@@ -116,15 +140,12 @@ func _enter(new_state: State) -> void:
 			_prepare_aim()
 		State.WINDUP:
 			_t = windup_time
-			_face_target()
+			if not _opening: _face_target()
 		State.CHARGE:
 			Sound.play("boss_charge", 0.0)
 			_t = charge_timeout
 		State.HURT:
 			_t = hurt_time
-		State.RAIN:
-			_t = 1.5
-			_call_overhead_snips()
 
 
 # --- States -------------------------------------------------------------------
@@ -138,7 +159,7 @@ func _walk(delta: float) -> State:
 	_hurt_touching_players()
 	if _t > 0.0:
 		return State.WALK
-	var attack: State = [State.WINDUP, State.SHOOT, State.RAIN][_attack_index % 3]
+	var attack: State = [State.WINDUP, State.SHOOT][_attack_index % 2]
 	_attack_index += 1
 	return attack
 
@@ -172,10 +193,20 @@ func _charge(delta: float) -> State:
 	velocity.x = move_toward(velocity.x, facing * charge_speed, CHARGE_ACCELERATION * delta)
 	_hurt_touching_players()
 	if is_on_wall():
-		daze(crash_daze_time)
+		_opening = false
+		var gel := false
+		for i in get_slide_collision_count():
+			var wall := get_slide_collision(i).get_collider()
+			if wall and wall.has_method("smash") and wall.has_method("is_solid") and wall.is_solid():
+				wall.smash(true)
+				gel = true
+		daze(gel_daze_time if gel else crash_daze_time)
 		Sound.play("boss_stomp", 0.05, -4.0)  # the crash into the wall
 		return State.DAZED
-	return State.WALK if _t <= 0.0 else State.CHARGE
+	if _t <= 0.0:
+		_opening = false
+		return State.WALK
+	return State.CHARGE
 
 
 func _dazed() -> State:
@@ -184,6 +215,8 @@ func _dazed() -> State:
 		if body is Player and body.alive and body.velocity.y > 0.0:
 			_stomped_by(body)
 			return State.DEAD if hp <= 0 else State.HURT
+	if hp <= 0:
+		return State.DEAD
 	return State.WALK if _t <= 0.0 else State.DAZED
 
 
@@ -197,26 +230,111 @@ func _hurt() -> State:
 func daze(seconds: float) -> void:
 	if state == State.DEAD or state == State.HURT:
 		return
-	if state != State.DAZED:
+	var was_dazed := state == State.DAZED
+	if not was_dazed:
 		Sound.play("boss_daze")
+		if not _taught: _teaching = true
 	state = State.DAZED
-	_t = seconds
+	_t = maxf(_t, seconds) if was_dazed else seconds
 	velocity.x = 0.0
 
 
-## Only a parried scissor (stun 3 s) is strong enough to daze it.
-func take_hit(_damage: int, stun_time: float = 0.0, _knockback := Vector2.ZERO) -> void:
+func is_dazed() -> bool:
+	return state == State.DAZED
+
+
+## A parried scissor (stun 3 s, golden 6 s) dazes it. Dazed: a pompadour dash hurts it, a
+## whip keeps it dizzy longer. Anything else clangs off and throws the hitter back.
+func take_hit(damage: int, stun_time: float = 0.0, _knockback := Vector2.ZERO) -> void:
+	if state == State.DEAD:
+		return
 	if stun_time >= 2.0:
 		daze(maxf(parry_daze_time, stun_time))  # a golden (hair-caught) scissor dazes longer
+		return
+	if state == State.DAZED:
+		var rammer := _rammer()
+		if damage > 0 and rammer:
+			_rammed_by(rammer)
+		elif damage == 0 and stun_time > 0.0:
+			_t = minf(_t + 1.0, 6.0)   # the whip: dizzy a second longer
+			ClangBurst.at(get_parent(), global_position + Vector2(0, -SIZE.y - 10), 0.6)
+		return
+	_clang()
+
+
+## A dashing pompadour close by (the hit came from his dash, not a parry swing).
+func _rammer() -> Player:
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if p.alive and p.ability is Pompadour and p.ability.rammed_recently() \
+				and absf(p.global_position.x - global_position.x) < SIZE.x / 2.0 + 60.0 \
+				and _rammed_frames.get(p, -1) != p.ability.dash_started_frame():
+			return p
+	return null
+
+
+func _rammed_by(player: Player) -> void:
+	_rammed_frames[player] = player.ability.dash_started_frame()
+	Sound.play("boss_stomp", 0.0, -3.0)
+	ClangBurst.at(get_parent(), global_position + Vector2(signf(player.global_position.x - global_position.x) * SIZE.x * 0.4, -SIZE.y * 0.5), 1.0, Color("e8573f"))
+	player.hit_stop(0.06)
+	_lose(1)
+
+
+## Not dizzy: the hit bounces off with a gold clang where it landed, and throws the
+## nearest friend (the one who hit) back.
+func _clang() -> void:
+	if _clang_wait > 0.0: return
+	var hitter: Player = null
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if p.alive and absf(p.global_position.x - global_position.x) < SIZE.x / 2.0 + 90.0 \
+				and (hitter == null or absf(p.global_position.x - global_position.x) < absf(hitter.global_position.x - global_position.x)):
+			hitter = p
+	if hitter == null: return
+	_clang_wait = 0.3
+	var side := signf(hitter.global_position.x - global_position.x)
+	if side == 0.0: side = -facing
+	Sound.play("parry", 0.0, -2.0)
+	ClangBurst.at(get_parent(), Vector2(global_position.x + side * (SIZE.x / 2.0 + 4.0), clampf(hitter.global_position.y, global_position.y - SIZE.y + 16.0, global_position.y - 16.0)))
+	if hitter.ability.has_method("cancel_dash"):
+		hitter.ability.cancel_dash()
+	if hitter.carried_by == null:
+		hitter.velocity = Vector2(side * 420.0, -240.0)
+		hitter.control_lock = 0.25
+
+
+## Water on its circuits: a shower pouring on it dazes it (then it's waterproof a while).
+func _check_water() -> void:
+	if _water_proof > 0.0 or state in [State.DAZED, State.HURT, State.DEAD]:
+		return
+	var me := Rect2(global_position + Vector2(-SIZE.x / 2, -SIZE.y), SIZE)
+	for shower: ShowerHead in get_tree().get_nodes_in_group("showers"):
+		if shower.is_active() and shower.is_visible_in_tree() and shower.zone().intersects(me):
+			_water_proof = water_proof_time
+			daze(water_daze_time)
+			ClangBurst.at(get_parent(), global_position + Vector2(0, -SIZE.y * 0.6), 1.2, Color("3d8fd6"))
+			return
+
+
+func _open_with_charge() -> void:
+	var target := _nearest_player()
+	facing = -signf(target.global_position.x - global_position.x) if target else 1.0
+	if facing == 0.0: facing = 1.0
+	_opening = true
+	_enter(State.WINDUP)
 
 
 func _stomped_by(player: Player) -> void:
 	Sound.play("boss_stomp", 0.0)
-	var previous_phase := phase()
-	hp -= 1
 	player.launch(96.0)
 	player.make_invincible(1.2)
 	player.hit_stop(0.08)
+	ClangBurst.at(get_parent(), global_position + Vector2(0, -SIZE.y), 1.5)
+	_lose(2)
+
+
+func _lose(amount: int) -> void:
+	var previous_phase := phase()
+	hp = maxi(hp - amount, 0)
 	if hp <= 0:
 		collision_layer = 0
 		Level.banner_for(self, "The assistant is down!", 2.0)
@@ -226,7 +344,7 @@ func _stomped_by(player: Player) -> void:
 		tween.tween_callback(queue_free)
 	elif phase() != previous_phase:
 		if phase() == 2:
-			Level.banner_for(self, "PHASE 2: showers + backup!", 1.8)
+			Level.banner_for(self, "PHASE 2: valves + backup!", 1.8)
 			backup_called.emit()
 		else:
 			_enrage()
@@ -235,7 +353,7 @@ func _stomped_by(player: Player) -> void:
 
 ## The last 30% of health: furious, with additional arena pressure.
 func _enrage() -> void:
-	Level.banner_for(self, "PHASE 3: it's furious!", 1.8)
+	Level.banner_for(self, "PHASE 3: it's furious - ring the bell!", 1.8)
 	walk_speed *= 1.35
 	charge_speed *= 1.2
 	windup_time = 0.5
@@ -251,7 +369,6 @@ func phase() -> int:
 
 func _fire() -> void:
 	var scissor := Scissor.new()
-	scissor.restyles = true
 	scissor.position = position + Vector2(facing * (SIZE.x / 2 + 16), -30)
 	var offset := _aim_point - (get_parent() as Node2D).to_global(scissor.position)
 	scissor.direction = offset.normalized() if offset.length() > 1.0 else Vector2(facing, 0)
@@ -270,21 +387,6 @@ func _prepare_aim() -> void:
 		facing = signf(_aim_point.x - global_position.x)
 	_aim_locked = false
 	_t = maxf(AIM_WARNING - (0.1 if phase() == 3 else 0.0), shot_gap)
-
-
-func _call_overhead_snips() -> void:
-	# Snapshot both positions once: move sideways after the marks appear to escape.
-	# This reaches the high corner shelves without changing their collision.
-	var marks: Array[Vector2] = []
-	for player: Player in get_tree().get_nodes_in_group("players"):
-		if not player.alive: continue
-		if marks.any(func(at: Vector2): return absf(at.x - player.global_position.x) < 80.0): continue
-		marks.append(player.global_position)
-		var warning := Rain.new()
-		warning.boss = self
-		warning.target = player.global_position
-		warning.delay = 0.95 if phase() == 3 else 1.15
-		get_parent().add_child(warning)
 
 
 func _face_target() -> void:
@@ -316,15 +418,27 @@ const Doodle := preload("res://scenes/enemies/assistant_doodle.gd")
 func _draw() -> void:
 	Doodle.paint(self, State.keys()[state].to_lower(), _animation_time, _pose_age, facing, absf(velocity.x) > 1.0, phase() == 3, _gait_distance)
 	if state == State.SHOOT and _shots_left > 0:
+		# The aim, in wax: a broken red line from the scissors to a loop round the target
+		# (it stops wobbling once the aim is locked).
 		var aim := to_local(_aim_point)
 		var muzzle := Vector2(facing * (SIZE.x / 2 + 16), -30)
-		var tint := Color("df6b72") if _aim_locked else Color("b0306a")
-		for i in 8:
-			draw_line(muzzle.lerp(aim, i / 8.0), muzzle.lerp(aim, (i + 0.45) / 8.0), Color(tint, 0.55), 1.5, true)
-		draw_arc(aim, 13, 0, TAU, 24, tint, 2, true)
+		var tint := Color("b8241c") if _aim_locked else Color("d23a2f", 0.8)
+		var n := maxi(2, int(muzzle.distance_to(aim) / 22.0))
+		for i in n:
+			if i % 2 == 0:
+				Crayon.line(self, muzzle.lerp(aim, float(i) / n), muzzle.lerp(aim, float(i + 1) / n), tint, 3.5)
+		Crayon.loop(self, Rect2(aim - Vector2(26, 32), Vector2(52, 64)), tint, 3.5, 5, 1.85, 0.4 if _aim_locked else 1.0)
 	var top := -SIZE.y
 	if state == State.DAZED:
-		draw_string(UiTheme.heading_font(), Vector2(-44, top - 14), "STOMP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f1c40f"))
+		# Dizzy: a gold loop round the knob and a bobbing arrow onto it.
+		Crayon.loop(self, Rect2(-34, top - 14, 68, 40), Crayon.GOLD, 4.0, 7)
+		var bob := sin(_animation_time * 6.0) * 6.0
+		var tip := top - 20.0 + bob
+		Crayon.line(self, Vector2(0, tip - 62), Vector2(1, tip), Crayon.INK, 6.0)
+		Crayon.line(self, Vector2(-17, tip - 18), Vector2(1, tip), Crayon.INK, 6.0)
+		Crayon.line(self, Vector2(18, tip - 17), Vector2(1, tip), Crayon.INK, 6.0)
+		if _teaching:
+			Crayon.letters(self, "Jump on its head!", Vector2(-62, top - 98), 24)
 
 
 ## Boss health bar at the top of the screen: name, phase and one red block per hair left.

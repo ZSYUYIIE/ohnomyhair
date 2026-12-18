@@ -57,6 +57,8 @@ func _physics_process(delta: float) -> void:
 			direction = -1.0
 		elif global_position.x < _start_x - patrol_range:
 			direction = 1.0
+		if is_on_floor() and _dye_ahead():
+			direction *= -1.0   # a patrol turns at the dye's edge too
 		velocity.x = direction * speed
 		_hurt_touching_players()
 	move_and_slide()

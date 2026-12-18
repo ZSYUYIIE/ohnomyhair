@@ -43,6 +43,17 @@ func dash_direction() -> float:
 	return _dash_dir
 
 
+## Stop a dash short (it bounced off something too big to ram).
+func cancel_dash() -> void:
+	_dash_left = 0.0
+	_slinging = false
+
+
+## The physics frame the latest dash began on (one dash = one hit).
+func dash_started_frame() -> int:
+	return _dash_frame
+
+
 func _init() -> void:
 	body_color = Color("a9d4ff")
 	display_name = "Pompadour"
