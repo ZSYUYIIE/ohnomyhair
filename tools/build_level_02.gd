@@ -74,8 +74,8 @@ func _room_1() -> RoomBuilder:
 	rb.gate("Gel wall shielding the start", ["dash_gel"])
 	rb.gate("Dispenser on the body line", ["parry"])
 	rb.gate("Ceiling bell", ["catch_toss"])
-	rb.hint("{pomp}: {pomp.attack} parries scissors.\nSend the blue scissor to your friend.", Vector2(40, 130), Vector2(310, 76))
-	rb.hint("{tt}: hold {tt.skill} to catch blue scissors;\nrelease to toss them into the bell.", Vector2(330, 130), Vector2(390, 76))
+	# Where each of them stands, and what to press there, comes from the shadows on the floor.
+	rb.hint("Send a scissor back to your friend,\nthen up into the bell.", Vector2(40, 130), Vector2(310, 76))
 	rb.decor("mirror", Vector2(96, 320), DecorPiece.Anchor.WALL)
 	rb.decor("ch2_coat_hooks", Vector2(330, 290), DecorPiece.Anchor.WALL)
 	rb.decor("bottles_group", Vector2(690, 14 * TILE))

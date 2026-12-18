@@ -263,6 +263,17 @@ static func has_seen_ending() -> bool:
 	return _load().get_value("story", "ending_seen", false)
 
 
+## Where-to-stand shadows (StandMark) are shown until the friend first gets there, per save.
+static func stand_seen(key: String) -> bool:
+	return _load().get_value("stand_marks", key, false)
+
+
+static func mark_stand_seen(key: String) -> void:
+	var cfg := _load()
+	cfg.set_value("stand_marks", key, true)
+	cfg.save(save_path)
+
+
 static func mark_ending_seen() -> void:
 	var cfg := _load()
 	cfg.set_value("story", "ending_seen", true)

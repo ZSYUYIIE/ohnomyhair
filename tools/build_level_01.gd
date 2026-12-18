@@ -153,7 +153,7 @@ func _room_4() -> RoomBuilder:
 	rb.gate("Spring lever step, timed", ["lever"])
 	rb.gate("Regrowing gel curtain over dye", ["sling"])
 	rb.gate("Regrowing gel wall", ["dash_gel"])
-	rb.hint("Launch {tt} up. Her lever only holds\nthe step for a moment: wait on the stripes!", Vector2(40, 60))
+	rb.hint("Launch {tt} up. Her lever only holds\nthe step for a moment: wait on it!", Vector2(40, 60))
 	rb.hint("Sling through the curtain, then dash the wall -\nboth grow back, so stay close!", Vector2(400, 50))
 	rb.decor("poster", Vector2(84, 262), DecorPiece.Anchor.WALL)
 	rb.decor("clock", Vector2(160, 170), DecorPiece.Anchor.WALL)

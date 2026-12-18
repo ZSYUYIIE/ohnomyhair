@@ -43,7 +43,7 @@ func _ready() -> void:
 	var old_decor := get_node_or_null("Decor")
 	if old_decor is CanvasItem: old_decor.hide()
 	for child in get_children():
-		if String(child.name).contains("Stripes"): _crayon_stripes(child)
+		if child is Node2D and ["Stripes", "Catch", "WaitHere"].any(func(w): return String(child.name).contains(w)): StandMark.replace(child)
 		if child is Label and String(child.name).begins_with("Hint"):
 			_tutorials.append(child)
 			style_hint(child, view_size)
@@ -57,19 +57,6 @@ func _ready() -> void:
 	timer.timeout.connect(_update_tutorials)
 	add_child(timer)
 	timer.start()
-
-
-## Floor marks (parry here, catch here) are authored as small boxes: redraw them as dashes.
-func _crayon_stripes(holder: Node2D) -> void:
-	for box in holder.get_children():
-		if not box is ColorRect: continue
-		var dash := Node2D.new()
-		dash.position = box.position
-		var tilt := sin(box.position.x * 1.3) * 1.6
-		var color: Color = box.color
-		dash.draw.connect(func(): Crayon.line(dash, Vector2(-1, 2.0 - tilt), Vector2(box.size.x + 1.0, 2.0 + tilt), color, 5.0))
-		holder.add_child(dash)
-		box.hide()
 
 
 ## Paper note: no wrapping (authored line breaks), sized to the text by the Label itself.
